@@ -18,6 +18,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.vaibhav.springreactdemo.product.ProductNotFoundException;
@@ -76,6 +77,13 @@ public class ApiExceptionHandler {
     public ProblemDetail handleRateLimit(LoginRateLimitException exception, HttpServletRequest request) {
         return problem(HttpStatus.TOO_MANY_REQUESTS, "Too many login attempts",
                 "Please wait before trying to log in again.", request);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleArgumentTypeMismatch(MethodArgumentTypeMismatchException exception,
+            HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "Invalid request parameters",
+                "Request parameters are invalid.", request);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

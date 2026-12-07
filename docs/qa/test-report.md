@@ -1596,3 +1596,595 @@ Paths below are under backend/springreactdemo/src/test/java/com/vaibhav/springre
 Only the QA report was changed for this assessment. New file names above are proposals, not existing deliverables. README/root-roadmap test inventory and the successful-getById coverage clarification need separate documentation approval before editing. No I4 batch is approved yet; no test execution/implementation or I5 work has started.
 
 Next approval: Implement only I4 Batch A's five proposed cases in the new AuthAbuseSecurityIntegrationTest.java, with README coverage-wording clarification and TEST-CODIFICATION-PLAN.md inventory/progress updates (yes / skip / stop)? Preserve all existing tests and gates, add no dependencies and change no production code. Show the diff before requesting focused/full build and owned-container execution approval. Batches B/C and any production fixes remain separate gates.
+
+## I4 Batch A implementation — 2026-12-07
+
+[I4-A-IMPLEMENTATION] JWT/login-abuse regression implementation - PASSED
+
+What I ran: Read the repository/security/QA instructions and relevant source;
+confirmed a clean showcase-app branch before editing; added the approved test
+class, corrected README coverage wording, updated the root roadmap and checked
+diff whitespace and editor diagnostics. No Maven, tests or containers ran.
+
+Result: Added AuthAbuseSecurityIntegrationTest with five scenario groups (ten
+planned JUnit invocations): alg=none rejection with signed positive control;
+expired/tampered-cookie recovery with CSRF enforcement; real login throttling
+including forwarding-header non-bypass and independent-peer control; identical
+unknown-user/wrong-password problems; operator-object/unknown-login-field 400s.
+The real MVC/security/DAO/BCrypt/JWT/limiter path is retained with mocked
+UserRepository/ProductService and the owned Mongo import/isolation initializer.
+All sensitive fixture values are runtime-generated and kept in memory; MockMvc
+printing is disabled and assertions/parser failures do not dump response values.
+README now distinguishes the existing getById not-found test from its missing
+successful-return coverage. Production source, dependencies, existing tests,
+coverage gates and development services were unchanged.
+
+This is implementation-only status, not an I4 execution pass. Compilation and
+all ten test outcomes remain UNRUN. Batches B/C remain separately gated.
+
+Next approval: Run I4-A-FOCUSED with offline Maven and owned Mongo Testcontainers
+using cached images only (no downloads), bounded to four minutes? Proposed
+module command: ./mvnw -o -B -ntp -Dtest=AuthAbuseSecurityIntegrationTest
+-Dspring.test.mockmvc.print=NONE test. Build outputs and ephemeral owned test
+containers may be created; no development-service restart/data changes or Git
+operations. Report any missing cache/Docker prerequisite instead of downloading
+or weakening isolation. Full clean verify requires separate approval.
+
+## I4 Batch A focused verification — 2026-12-07
+
+[I4-A-FOCUSED] JWT/login-abuse regression verification - PASSED
+
+What I ran: Offline Maven test for AuthAbuseSecurityIntegrationTest only,
+with explicit secret-free Maven settings, MockMvc printing NONE, a 185-second
+Maven process bound and a database/credential/configuration-free child
+environment. Checked cached images, local Docker, owned-container cleanup,
+development Mongo state and source preservation. No real credentials were used.
+
+Result: Ten tests passed; zero failures, errors or skips; BUILD SUCCESS.
+Maven time was 22.524 seconds, test-class time 15.84 seconds and overall runner
+time 35.0 seconds. Compilation and all five scenario groups completed.
+Two owned containers started; zero new Testcontainers resources remained.
+Development Mongo identity/state/start time/health and source HEAD/status/
+contents were unchanged. No downloads or existing-service restarts occurred.
+
+Harness note: The first one-shot Node wrapper failed on ambiguous module
+format before Maven or container startup. The corrected explicit ES-module
+invocation ran the approved test successfully; no repository code changed to
+resolve that tooling issue. Sandbox restrictions required approved outside-
+sandbox access to the existing Maven cache and local Docker socket.
+
+The root roadmap now records this focused result. No production, dependency,
+existing-test or coverage-gate changes were made. Full clean verify and I4
+Batches B/C remain unrun and require separate approval.
+
+Next approval: Run I4-A-FULL-VERIFY offline, bounded to four minutes, including
+all backend regressions, packaging and existing JaCoCo gates, with cached images
+and owned Mongo Testcontainers only? It may create build outputs and temporary
+owned containers; no downloads, development-service changes or Git operations.
+
+## I4 Batch A full verification — 2026-12-07
+
+[I4-A-FULL-VERIFY] Full backend regression verification - PASSED
+
+What I ran: Offline ./mvnw clean verify with explicit secret-free Maven settings,
+MockMvc printing NONE and a 185-second Maven process bound. Reused the reviewed
+I3 verification safeguards in memory with the expected total updated to 306
+(296 existing plus ten Batch A), an explicit ten-case Batch A result check and
+source fingerprints extended to the new test and QA report. No runner file or
+test assertion was modified. Maven's child environment excluded database,
+development credentials, JWT, Spring and JVM configuration overrides.
+
+Result: 306 tests passed; zero failures, errors or skips; BUILD SUCCESS.
+All ten Batch A cases and owned Mongo ping/isolation/product persistence,
+auditing/version/cleanup regressions passed. Packaging and JaCoCo HTML/XML
+completed; jacoco-check executed and all existing coverage gates were met.
+Maven time was 42.417 seconds; overall runner time was 53.4 seconds.
+Six owned containers started and zero new Testcontainers resources remained;
+development Mongo identity/state/start time/health and source HEAD/status/
+contents were unchanged. No downloads or existing-service changes occurred.
+
+Recorded the result and next Batch B inventory in the root roadmap. This is a
+working-tree Batch A pass, not a fresh-clone result or completion of all I4.
+No production code, dependencies, existing tests or coverage gates changed.
+
+Next approval: Implement I4 Batch B's previously proposed nine CORS/CSRF/HTTP/
+cookie/configuration contract groups and update the roadmap/QA documentation?
+New WebSecurityContractIntegrationTest and AuthCookiePolicyTest plus additive
+SecurityConfigurationTest cases only; retain every existing assertion. No
+production/dependency/gate changes; show the diff before seeking separate
+runtime/container approval. Batch C remains separately gated.
+
+## I4 Batch B implementation — 2026-12-07
+
+[I4-B-IMPLEMENTATION] HTTP/configuration regression implementation - PASSED
+
+What I ran: Read repository/security/QA instructions and relevant source;
+confirmed showcase-app and preserved the existing Batch A working-tree edits;
+added WebSecurityContractIntegrationTest and AuthCookiePolicyTest, extended
+SecurityConfigurationTest additively, updated the root roadmap and performed
+static diff/editor checks. No Maven, tests or containers ran.
+
+Result: Nine approved contract groups are represented by 54 additional planned
+invocations: 36 real-chain integration cases, eight profile-cookie units and
+ten additive CORS configuration units. The focused three-class selection also
+includes the original wildcard test (55 planned results). Existing assertions,
+production code, dependencies and coverage gates are unchanged.
+Runtime-generated fixtures remain in memory; printing and sensitive-value
+failure dumps are avoided. The Boot test retains owned Mongo isolation and
+does not override CORS/management/docs YAML or use development credentials/data.
+MockMvc header/cookie checks do not establish browser/ingress wire behavior.
+
+This is implementation-only status. Compilation and runtime outcomes remain
+UNRUN; no Batch B pass or 360-test full-build result is claimed.
+
+Next approval: Run I4-B-FOCUSED offline for WebSecurityContractIntegrationTest,
+AuthCookiePolicyTest and SecurityConfigurationTest (55 planned invocations),
+bounded to four minutes, with cached images and owned Mongo Testcontainers
+only? It may create build outputs and temporary containers. No downloads,
+existing-service restarts, development-data changes or Git operations. Show
+failures without weakening expectations; any production fix requires separate
+approval. Full verification and Batch C remain separately gated.
+
+## I4 Batch B focused verification — 2026-12-07
+
+[I4-B-FOCUSED] HTTP/configuration regression verification - FAILED
+
+What I ran: Offline Maven test for WebSecurityContractIntegrationTest,
+AuthCookiePolicyTest and SecurityConfigurationTest, with explicit secret-free
+settings, MockMvc printing NONE, a 185-second Maven process bound and no
+database/development-credential/configuration environment overrides. Read-only
+cached Spring metadata was inspected afterward; no additional tests ran.
+
+Result: 55 tests completed: 50 passed, five assertion failures, zero errors or
+skips; Maven time 23.471 seconds, overall runner time 35.9 seconds.
+WebSecurityContractIntegrationTest: 36 tests/one failure; AuthCookiePolicyTest:
+eight tests/four failures; SecurityConfigurationTest: 11 tests/no failures.
+Compilation succeeded. Two owned containers started, zero new resources
+remained, and development Mongo identity/state/start time/health and source
+HEAD/status/contents were unchanged. No downloads or existing-service changes.
+
+Failures, likely causes and proposed corrections (NOT applied):
+
+- AuthCookiePolicyTest.csrfCookieRemainsReadableWithProfileAppropriateSecureFlag,
+  line 70, all four profiles: combined root-path/SameSite assertion failed.
+  Cached dependency metadata confirms the standard servlet cookie retains its
+  SameSite attribute but the mock header renderer includes SameSite specially
+  only for MockCookie. Inspect the saved cookie object/attribute in this unit,
+  retaining every original flag/scope/value check and the access/logout header
+  checks. This is a proposed test-harness correction, not weakened policy.
+- WebSecurityContractIntegrationTest.healthIsPublicAndShowsOnlyStatus, line 277:
+  HTTP 200 passed but exact status-only payload equality failed. Actual payload
+  was not captured by the secret-safe harness; its discrepancy is unconfirmed.
+  Add a sanitized top-level-key/allowlisted-status diagnostic while retaining
+  the exact assertion, then decide whether any separately approved production
+  fix is needed. Do not assume a cause or accept extra fields without evidence.
+
+Recorded this failure and proposals in the root roadmap. No test assertions or
+production code were modified after failure. Packaging/JaCoCo gates and full
+Batch B verification remain unrun; no passing I4 result is claimed.
+
+Next approval: Apply only the cookie-unit harness correction and sanitized
+health diagnostic, retaining all original contracts? Show the diff before
+requesting separate permission to rerun I4-B-FOCUSED. Production corrections,
+full verification and Batch C require separate approval.
+
+## I4 Batch B approved test-only correction/diagnostic — 2026-12-07
+
+[I4-B-TEST-HARNESS] Cookie inspection correction and health diagnostic - PASSED
+(implementation only)
+
+What I ran: Confirmed showcase-app and preserved existing changes; applied the
+approved edits to AuthCookiePolicyTest and WebSecurityContractIntegrationTest,
+updated the root roadmap and performed static diff/editor checks. No Maven,
+runtime tests, containers, downloads or services ran.
+
+Result: CSRF cookie units now inspect the saved servlet Cookie and its exact
+SameSite=Lax attribute, retaining single-cookie/header presence, name, root
+path, readable, profile-Secure and generated-value assertions. The access and
+logout raw-header tests are unchanged. The health assertion remains exact
+status-only/UP, with a lazy failure diagnostic limited to allowlisted top-level
+key names/statuses, a bounded unknown-key count and fixed shape labels.
+No arbitrary keys, nested values, response body, class names, credentials,
+tokens or cookie values enter the diagnostic. Production code, dependencies,
+coverage gates and other tests are unchanged.
+
+Latest runtime evidence remains 50 passes/five failures; the revised tests are
+UNRUN. Health root cause is still unconfirmed and no production fix is applied.
+
+Next approval: Rerun I4-B-FOCUSED offline for the same three classes (55 expected
+results), bounded to four minutes, using cached images and owned Mongo only?
+Build outputs and temporary owned containers are expected; no downloads,
+existing-service restarts, development-data changes or Git operations. Report
+sanitized health diagnostics if it still fails, without relaxing the contract.
+
+## I4 Batch B focused rerun — 2026-12-07
+
+[I4-B-FOCUSED-RERUN] HTTP/configuration regression verification - FAILED
+
+What I ran: Offline Maven test for the same three classes, with explicit
+secret-free settings, MockMvc printing NONE, a 185-second Maven process bound,
+owned Mongo and no database/development-credential/configuration environment
+overrides. Extracted only the allowlisted health diagnostic. Read cached Boot
+4.1.2 health metadata afterward; no additional test/service operations ran.
+
+Result: 55 tests: 54 passes, one failure, zero errors/skips. Maven time 20.218
+seconds; overall runner time 32.6 seconds. Cookie-policy tests passed 8/8,
+configuration tests 11/11, and web-security integration tests 35/36.
+Two owned containers started; zero new Testcontainers resources remained;
+development Mongo identity/state/start time/health and source HEAD/status/
+contents were unchanged. No downloads or existing-service changes occurred.
+
+Remaining failure: WebSecurityContractIntegrationTest.healthIsPublicAndShowsOnlyStatus,
+line 278. Safe diagnostic: knownKeys=[status, groups]; otherKeyCount=0;
+status=UP; statusShape=string. No nested data/group names/raw response printed.
+The four cookie failures are resolved by the approved test-only inspection
+correction. The remaining failure is the strict public-health representation,
+not Mongo connectivity: status is UP but an additional groups field is exposed.
+
+Cached Boot metadata confirms probes default to enabled and there is no
+management.endpoint.health.show-groups property. The root health descriptor
+exposes groups independently of hidden details/components. Proposed correction,
+NOT applied: narrowly scope response advice to GET /actuator/health and return
+only its status, preserving HTTP status/headers, enabled probes and other
+responses. Add scope/status-preservation regressions and the related public-
+health documentation. Keep the exact status-only assertion; do not disable
+probes or add an unsupported configuration property to make the test pass.
+
+Next approval: Implement this minimal production health-response correction,
+targeted tests and README/SECURITY/roadmap/QA documentation? Show the diff before
+separately requesting rerun/container approval. Full verification and Batch C
+remain unrun and separately gated. No production fix or assertion relaxation
+has been applied.
+
+## I4 Batch B approved health-response implementation — 2026-12-07
+
+[I4-B-HEALTH-IMPLEMENTATION] Status-only public health response - PASSED
+(implementation only)
+
+What I ran: Confirmed showcase-app and preserved existing changes; inspected
+the cached Boot health API without downloads; added PublicHealthResponseAdvice
+and 21 Docker-free regression cases in PublicHealthResponseAdviceTest. Updated
+README/SECURITY/root-roadmap guidance and performed static diff/editor checks.
+No Maven, runtime tests, containers or existing services ran.
+
+Result: Only actual Boot health descriptor bodies for root GET /actuator/health
+are projected to a status-only DTO, with servlet context prefixes supported.
+Actuator's response marker is retained; original HTTP codes/headers, probes,
+security rules, subpaths, other methods and non-health/ProblemDetail bodies
+are untouched. Unit cases assert exact serialized fields, four status/code
+combinations, independent header snapshots and the scope boundaries. The
+strict Boot integration assertion is unchanged; no dependency/gate changes.
+Documentation explicitly marks runtime verification pending and notes that a
+manual backend restart is needed after verification, not for isolated tests.
+
+Latest runtime evidence remains 54 passes/one failure; this implementation and
+all 21 added cases are UNRUN. No production health pass is claimed yet.
+
+Next approval: Run I4-B-FOCUSED-HEALTH offline for the same three Batch B classes
+plus PublicHealthResponseAdviceTest (76 expected results), bounded to four
+minutes, using cached images and owned Mongo only? Expected side effects:
+build outputs and temporary owned containers; no downloads, development-data
+changes, existing-service restarts or Git operations. Full verification and
+Batch C remain separately gated.
+
+## I4 Batch B focused health verification — 2026-12-07
+
+[I4-B-FOCUSED-HEALTH] Status-only health and security verification - FAILED
+
+What I ran: Offline Maven focused test for WebSecurityContractIntegrationTest,
+AuthCookiePolicyTest, SecurityConfigurationTest and PublicHealthResponseAdviceTest;
+explicit secret-free settings, MockMvc printing NONE, owned Mongo, a 185-second
+Maven process bound and no database/credential/configuration environment
+overrides. Inspected safe error-type/fixture diagnostics without printing raw
+reports or response bodies. No additional test run occurred.
+
+Result: 76 tests: 60 passes, zero assertion failures, 16 errors, zero skips.
+Compilation succeeded; Maven time 24.207 seconds, overall runner time 36.7
+seconds. All 55 Batch B cases passed: web integration 36/36 (including the
+unchanged real Boot exact status-only health test), cookie policy 8/8,
+configuration 11/11. Advice units passed 5/21, with 16 fixture-setup errors.
+Two owned containers started, zero new resources remained; development Mongo
+identity/state/start time/health and source HEAD/status/contents were unchanged.
+No downloads or existing-service changes occurred.
+
+Root cause: Mockito rejects directly mocking Boot's sealed abstract
+HealthDescriptor. The failing unit fixtures cannot be constructed; this is
+not a failed HTTP status-only health result. Proposed correction (NOT applied):
+replace the four mock(HealthDescriptor.class) fixture sites with mocks of the
+concrete final SystemHealthDescriptor root subtype, retaining the base-typed
+variables and every existing scope/status/header/serialization assertion.
+No production, dependency, global Mockito or coverage changes are needed.
+
+The root roadmap records this result. Full verification remains unrun; do not
+treat real Boot health success as a complete unit or full-build pass. The
+running backend is unchanged and still awaits manual restart after verification.
+
+Next approval: Apply only the four unit-fixture replacements and matching
+roadmap/QA documentation, then show the diff before requesting permission for
+another focused run? No fixes have been applied after this result.
+
+## I4 Batch B approved unit-fixture correction — 2026-12-07
+
+[I4-B-UNIT-FIXTURE-IMPLEMENTATION] Concrete health descriptor fixtures - PASSED
+(implementation only)
+
+What I ran: Confirmed showcase-app and preserved existing edits; replaced the
+four sealed-base mock targets in PublicHealthResponseAdviceTest with the
+concrete final SystemHealthDescriptor subtype. Added its import and a short
+explanatory comment. Updated the root roadmap and performed static editor,
+whitespace and assertion/production-source preservation checks.
+
+Result: All four fixture variables retain the HealthDescriptor base type;
+all assertions and the 21 unit invocations are unchanged. The sealed-base mock
+sites are gone. Production advice, dependencies, global Mockito configuration
+and coverage gates are unchanged. No Maven, tests, containers, downloads or
+existing-service operations ran. Latest runtime evidence remains 60 passes/
+16 setup errors; no corrected-fixture or full-build pass is claimed.
+
+Next approval: Rerun I4-B-FOCUSED-HEALTH offline across the same four classes
+(76 expected results), bounded to four minutes, with cached images and owned
+Mongo only? Build outputs and temporary owned containers are expected; no
+downloads, development-data changes, existing-service restarts or Git actions.
+Full verification and Batch C remain separately gated.
+
+## I4 Batch B corrected focused health rerun — 2026-12-07
+
+[I4-B-FOCUSED-HEALTH-RERUN] Health/security regression verification - PASSED
+
+What I ran: Offline Maven focused test across the same four classes, with
+explicit secret-free settings, MockMvc printing NONE, a 185-second Maven
+process bound and database/development-credential/configuration environment
+overrides absent. Retained local Docker/cache/source-preservation/cleanup
+safeguards and verified fresh per-class Surefire reports.
+
+Result: 76 tests passed; zero failures, errors or skips; BUILD SUCCESS.
+WebSecurityContractIntegrationTest passed 36/36, AuthCookiePolicyTest 8/8,
+SecurityConfigurationTest 11/11 and PublicHealthResponseAdviceTest 21/21.
+The strict real Boot status-only health and unit scope/status/header/
+serialization assertions passed without relaxation. Maven time was 20.269
+seconds; overall runner time 32.6 seconds. Two owned containers started,
+zero new resources remained; development Mongo identity/state/start time/
+health and source HEAD/status/contents were unchanged. No downloads or
+existing-service changes occurred.
+
+Updated README/SECURITY/roadmap to distinguish focused success from still-
+pending full verification and running-backend activation. Existing failures
+remain historical evidence. Packaging and JaCoCo gates did not run in this
+focused selection; no full-build or complete-I4 pass is claimed.
+
+Next approval: Run I4-B-FULL-VERIFY offline (381 expected results), including
+packaging and all existing JaCoCo gates, bounded to four minutes, with cached
+images and owned Mongo only? Build outputs and temporary owned containers are
+expected; no downloads, development-data changes, existing-service restarts or
+Git operations. Manual backend restart follows successful full verification;
+Batch C remains separately gated.
+
+## I4 Batch B full verification — 2026-12-07
+
+[I4-B-FULL-VERIFY] Full backend regression verification - PASSED
+
+What I ran: Offline ./mvnw clean verify with explicit secret-free settings,
+MockMvc printing NONE, a 185-second Maven process bound, cached images and
+owned Mongo. Retained all reviewed Docker/environment/source/cleanup checks;
+required 381 aggregate results and the exact passing counts for the five
+Batch A/B/health test classes. No database/development-credential/configuration
+overrides entered the Maven child environment.
+
+Result: 381 tests passed; zero failures, errors or skips; BUILD SUCCESS.
+Packaging and JaCoCo HTML/XML completed; jacoco-check executed with all
+unchanged coverage gates met. Owned Mongo ping/isolation and actual product
+persistence/auditing/version/cleanup regressions passed. Maven time was 48.395
+seconds; overall runner time 59.4 seconds. Seven owned containers started,
+zero new resources remained; development Mongo identity/state/start time/
+health and source HEAD/status/contents were unchanged. No downloads or
+existing-service operations occurred.
+
+Updated README/SECURITY/roadmap with the full result and activation boundary.
+This is working-tree verification, not a new fresh-clone result or complete
+I4 status. Prior failures remain recorded. No code/assertion/gate changes or
+agent Git mutations were made during verification.
+
+Backend restart handoff: full verification PASSED, so the user may now stop
+and restart only the backend manually in its existing VS Code terminal with
+the usual dev environment/command. No Mongo or frontend restart is required.
+The agent has not restarted anything or claimed the running process includes
+the correction. Await the user's restart/UP confirmation.
+
+Next approval: after restart, run I4-B-RUNTIME-HEALTH, a read-only GET to
+http://localhost:8080/actuator/health validating HTTP status and exact
+status-only JSON, without printing credentials, cookies or internal details?
+No writes, downloads or service operations. Batch C remains separately gated.
+
+## I4 Batch B post-restart runtime health — 2026-12-07
+
+[I4-B-RUNTIME-HEALTH] Anonymous local status-only health verification - PASSED
+
+What I ran: One approved anonymous GET to http://localhost:8080/actuator/health
+after the user confirmed the manual backend restart. Checked HTTP status,
+JSON content type and exact status-only/UP shape in memory; no credentials
+sent, redirects followed or raw response/header/cookie values printed.
+
+Result: HTTP 200; JSON content type; exactly one status field with value UP;
+no groups, components, details or unknown fields. Request elapsed 242 ms.
+No data writes, downloads, containers or agent service operations occurred.
+The sandbox initially denied socket access with EPERM; approved outside-
+sandbox execution succeeded. This was a tooling restriction, not an API failure.
+
+Updated README/SECURITY/root-roadmap with confirmed local activation. Batch B
+is complete: 76 focused cases, 381 full-build tests, packaging/JaCoCo gates and
+the post-restart local health contract passed. This is not completion of I4;
+Batch C still needs separate implementation and runtime approvals.
+
+Next approval: Implement Batch C's four previously proposed product query/
+typed-input/strict-write/owned-persistence groups and matching documentation?
+Additive ProductServiceTest cases plus ProductWriteSecurityIntegrationTest;
+no production/dependency/gate changes, and preserve every existing assertion.
+Show the diff before separately requesting builds or owned-container use.
+If the new 400-contract tests uncover a current 500, report it and seek a
+separate production fix rather than weakening the expected behavior.
+
+## I4 Batch C implementation — 2026-12-07
+
+[I4-C-IMPLEMENTATION] Product query and persistence security regressions - PASSED
+(implementation only)
+
+What I ran: Read project/security/QA rules and relevant product source/tests;
+confirmed showcase-app and preserved existing edits. Added four parameterized
+ProductServiceTest query cases and ProductWriteSecurityIntegrationTest; updated
+README/root-roadmap and performed static editor/whitespace plus existing-test/
+production-source preservation checks. No Maven, runtime tests or containers.
+
+Result: 31 additional planned invocations cover all four approved groups.
+The HTTP class has 27 cases: 15 malformed/operator/filter cases; six invalid
+POST fields; five invalid PUT fields with full persisted snapshots unchanged;
+one generated-field/current-update/stale-409 lifecycle. Query units capture
+both count/find shapes, typed bounds, scalar strings and bounded/stable paging.
+All eight previous service test bodies and production files are unchanged.
+Real Boot/security/service/repository/auditing use owned Mongo only; exact
+qa-name/category fixtures are cleaned in finally and restore the owned
+baseline, not the development count. Runtime fixtures use no real credentials;
+MockMvc printing/body/token/cookie dumps are avoided.
+
+Compilation/runtime outcomes are UNRUN. Static counts: 39 focused results
+expected (12 service + 27 integration), or 412 in a later full build. No
+production/dependency/gate changes or assertions weakened; no backend restart
+needed. Current typed-parameter gaps, if exposed, still require 400 and separate
+approval for a production fix rather than relaxed expectations.
+
+Next approval: Run I4-C-FOCUSED offline across those two classes, bounded to
+four minutes, using cached images and owned Mongo only? Expected side effects:
+build outputs and temporary owned containers/qa fixtures, with verified cleanup;
+no downloads, development-data changes, existing-service restarts or Git
+operations. Report failures before seeking fixes/full verification approval.
+
+## I4 Batch C focused verification — 2026-12-07
+
+[I4-C-FOCUSED] Product query and persistence security regressions - FAILED
+
+What I ran: Offline Maven test for ProductServiceTest and
+ProductWriteSecurityIntegrationTest, with explicit secret-free settings,
+MockMvc printing NONE, a 185-second process bound and cached images only.
+Required fresh reports for exactly these two classes (39 expected results);
+retained reviewed local-Docker/environment/source/cleanup checks. No database,
+development credentials or configuration overrides entered the child.
+
+Result: 39 tests ran: 30 passed, nine failed, zero errors/skips. Compilation
+succeeded. Service tests: 8/12 passed; HTTP/persistence tests: 22/27 passed.
+Two malformed-price cases returned 500, and three malformed/overflowing
+page/size cases returned 200, all instead of 400 (HTTP test line 117).
+Four service cases failed at line 193: plain Document versus Spring Data
+EmptyDocument, both empty. Exact count/find query-shape assertions before
+that line passed; later find paging/sort assertions were not reached.
+
+All eight existing service tests, ten other HTTP filter cases, six strict
+POST rejections, five rejected-PUT snapshot checks and the real generated-
+fields/current-update/stale-409 lifecycle passed. Fixture cleanup and owned
+baseline-count checks passed. Maven time: 20.680 seconds; overall: 33.1 seconds.
+Two owned containers started; zero new resources remained. Development Mongo
+identity/state/start time/health and source HEAD/status/contents were unchanged.
+No downloads, application restarts, development data changes or Git mutations.
+Packaging and full JaCoCo gates were not run; this does not complete I4.
+
+Likely cause and proposed fix: handle argument conversion exceptions as the
+existing sanitized 400 ProblemDetail, and validate raw numeric page/size inputs
+so resolver defaults cannot hide malformed/overflowing values. Preserve
+existing valid pagination behavior, caps and error type/title/status/field
+contracts. Correct the test's empty-sort representation comparison to a direct
+emptiness assertion, retaining every other query/bounds/sort check. No code,
+assertions, dependencies or coverage gates were changed during this run.
+README/root-roadmap updated with the actual failure and outstanding scope.
+
+Next approval: implement these minimal production/test corrections and matching
+documentation, then show the diff before separately seeking permission to
+rerun I4-C-FOCUSED? No backend restart is needed for documenting this result.
+
+## I4 Batch C approved correction — 2026-12-07
+
+[I4-C-CORRECTION] Minimal parameter handling and empty-sort assertion - PASSED
+(implementation/static checks only; runtime UNRUN)
+
+What I ran: Read project/security/QA rules, checked showcase-app and preserved
+existing changes; applied the approved two production corrections, one
+equivalent test assertion correction, additive boundary/compatibility cases
+and README/SECURITY/root-roadmap updates. Reviewed the production diff and ran
+editor diagnostics, whitespace and source-preservation checks. No Maven/tests.
+
+Result: Conversion errors now select the existing sanitized 400 parameter
+ProblemDetail instead of the generic 500 handler; no new error type/title/fields
+or logging was added. Raw page/size validation rejects malformed, blank,
+overflowing or out-of-range integers rather than accepting resolver defaults.
+Omitted values keep defaults; service size/offset caps and sorts are unchanged.
+The count-sort assertion now checks emptiness, not document implementation
+equality. Every other assertion in that file and all five existing HTTP test/
+cleanup method bodies are unchanged by source fingerprint checks.
+
+Six rejection cases and four valid/default/cap cases were added. Static
+inventory is now 49 focused invocations (12 service + 37 integration), or
+422 for a later full build. Editor diagnostics and whitespace checks passed.
+Unrelated production/service/security/health code, dependencies and coverage
+gates were unchanged. No downloads, data changes, containers, service restarts
+or Git mutations occurred. This is not a runtime pass; the preceding 39-case
+run remains FAILED until a separately approved rerun supplies new evidence.
+
+Next approval: Run I4-C-FOCUSED offline for the two product classes (49 expected
+results), within four minutes, using cached images and owned Mongo only?
+Side effects: build outputs, temporary owned containers and exact qa-fixtures
+with cleanup/count restoration checks; no development database changes,
+downloads or existing-service operations. Full verification and later manual
+backend restart remain separately gated; do not restart yet.
+
+## I4 Batch C corrected focused rerun — 2026-12-07
+
+[I4-C-FOCUSED] Product query and persistence security regressions - PASSED
+
+What I ran: Approved offline Maven test for ProductServiceTest and
+ProductWriteSecurityIntegrationTest, explicit secret-free settings, MockMvc
+printing NONE and a 185-second process bound. Required fresh reports for
+exactly 49 results; retained all local-Docker/environment/source/cleanup
+checks. Only cached artifacts/images were used, and the child received no
+database/development credentials or configuration overrides.
+
+Result: 49 tests passed, zero failures/errors/skips; BUILD SUCCESS. Service
+tests passed 12/12 and HTTP/persistence tests 37/37, including all nine
+previously failing invocations. All 21 invalid-filter 400/ProblemDetail/no-echo
+cases, four valid/default/cap checks, four full count/find query checks, six
+strict POST rejections, five persisted-PUT snapshots and the generated-field/
+current-update/stale-409 lifecycle passed. Owned fixture cleanup and baseline
+count restoration checks passed.
+
+Maven time: 17.698 seconds; overall runner: 30.1 seconds. Two owned containers
+started; zero new resources remained. Development Mongo identity/state/start
+time/health and source HEAD/status/contents were unchanged. No downloads,
+development database changes, existing-service operations, additional fixes
+or Git mutations. Packaging and full JaCoCo gates were not run. The prior
+failure is retained as history; this is a new passing focused result, not
+complete I4/full-build/fresh-clone/local-runtime evidence.
+
+README/SECURITY/root-roadmap updated with the passing scope and pending
+activation boundary. No production or test code was changed during the rerun.
+
+Next approval: Run I4-C-FULL-VERIFY offline (./mvnw clean verify), expecting
+422 tests plus packaging and the unchanged JaCoCo gates, within four minutes?
+Side effects: regenerated build/coverage outputs, temporary owned Mongo
+containers and qa-fixtures with cleanup/count checks. Cached images only;
+no downloads, development data/service changes or Git operations. Backend
+restart remains a later user-controlled step after full verification.
+
+## I4 Batch C full-verification decision — 2026-12-07
+
+[I4-C-FULL-VERIFY] Full backend build and coverage gates - SKIPPED
+
+What I ran: No verification command. Recorded the user's explicit skip;
+checked Git status and updated this report and the root roadmap only.
+
+Result: The corrected focused run remains PASSED at 49 tests with zero
+failures/errors/skips. The proposed 422-test full build, packaging and JaCoCo
+gates were not executed on this correction. No tests, downloads, containers,
+data writes, service restarts, source-code edits or Git mutations occurred.
+I4 is not fully verified, and the running backend has not been confirmed to
+include the Batch C correction. The skip is not a passing full-build result.
+
+Next approval: proceed to I5's read-only frontend test/coverage setup assessment
+and propose any missing component tests/dependencies before execution or edits?
+No package installation, coverage run, browser use or service operations are
+included in that assessment. Full backend verification remains outstanding.

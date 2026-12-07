@@ -2,19 +2,27 @@ package com.vaibhav.springreactdemo.product;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
+import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.ArgumentCaptor;
@@ -148,6 +156,46 @@ class ProductServiceTest {
                 () -> productService.search(null, null, null, null, PageRequest.of(101, 100)));
         assertThrows(IllegalArgumentException.class,
                 () -> productService.search(null, null, null, null, PageRequest.of(0, 20, Sort.by("passwordHash"))));
+    }
+
+    static Stream<Arguments> operatorLikeSearchValues() {
+        return Stream.of(
+                Arguments.of("{\"$ne\":null}", "  (a+)+$  "),
+                Arguments.of("{\"$where\":\"this.stock > 0\"}", "  .*  "),
+                Arguments.of("{\"$gt\":\"\"}", "  ^qa-(a|aa)+$  "),
+                Arguments.of("{\"$regex\":\".*\"}", "  {\"$ne\":null}  "));
+    }
+
+    @ParameterizedTest(name = "{index}: operator-like strings remain bound values")
+    @MethodSource("operatorLikeSearchValues")
+    void operatorLikeCategoryAndRegexLikeTextStayBoundInBothQueries(String category, String textQuery) {
+        when(mongoTemplate.count(any(Query.class), eq(Product.class))).thenReturn(1L);
+        when(mongoTemplate.find(any(Query.class), eq(Product.class))).thenReturn(List.of());
+        BigDecimal min = new BigDecimal("10.00");
+        BigDecimal max = new BigDecimal("100.00");
+
+        productService.search(category, min, max, textQuery,
+                PageRequest.of(2, 20, Sort.by(Sort.Direction.ASC, "price")));
+
+        ArgumentCaptor<Query> countQuery = ArgumentCaptor.forClass(Query.class);
+        ArgumentCaptor<Query> findQuery = ArgumentCaptor.forClass(Query.class);
+        verify(mongoTemplate).count(countQuery.capture(), eq(Product.class));
+        verify(mongoTemplate).find(findQuery.capture(), eq(Product.class));
+        Document expected = new Document("category", category)
+                .append("price", new Document("$gte", min).append("$lte", max))
+                .append("$text", new Document("$search", textQuery.trim()));
+        assertTrue(expected.equals(countQuery.getValue().getQueryObject()),
+                "Count query must contain only typed price bounds, scalar category and text-search value");
+        assertTrue(expected.equals(findQuery.getValue().getQueryObject()),
+                "Find query must bind the same values without raw operator merge or regex execution");
+        assertEquals(0, countQuery.getValue().getSkip());
+        assertEquals(0, countQuery.getValue().getLimit());
+        assertTrue(countQuery.getValue().getSortObject().isEmpty(), "Count query must not contain sort fields");
+        assertEquals(40, findQuery.getValue().getSkip());
+        assertEquals(20, findQuery.getValue().getLimit());
+        assertEquals(new Document("price", 1).append("id", 1), findQuery.getValue().getSortObject());
+        verifyNoInteractions(productRepository);
+        verifyNoMoreInteractions(mongoTemplate);
     }
 
     private ProductRequest validRequest() {

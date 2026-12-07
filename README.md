@@ -190,6 +190,42 @@ From `backend/springreactdemo/`, run:
 ./mvnw clean verify
 ```
 
+The I4 Batch C focused offline run **FAILED: 39 tests, 30 passed, nine failed,
+zero errors/skips** (2026-12-07). Five HTTP cases exposed malformed prices
+returning 500 and malformed/overflowing page or size values silently returning
+200 instead of 400. Four service cases reached an empty-sort assertion that
+compares different empty document implementations; their preceding exact
+count/find query-shape assertions passed. The subsequently approved correction
+passed its focused offline rerun: **49 tests, zero failures/errors/skips**
+(2026-12-07; Maven 17.698 seconds, overall runner 30.1 seconds). The earlier
+failure remains recorded rather than waived.
+[ProductServiceTest](backend/springreactdemo/src/test/java/com/vaibhav/springreactdemo/product/ProductServiceTest.java)
+adds four Docker-free query-capture cases, preserving its eight existing tests.
+[ProductWriteSecurityIntegrationTest](backend/springreactdemo/src/test/java/com/vaibhav/springreactdemo/product/ProductWriteSecurityIntegrationTest.java)
+now contains 37 real HTTP/security/service/repository/auditing cases against owned
+Mongo: malformed filters, strict unknown-field rejection, persisted GET
+snapshots, generated fields and stale-version conflicts. It uses runtime-signed
+synthetic ADMIN cookies, not development credentials. Exact `qa-` fixture
+cleanup runs in `finally` and restores the owned database's initial count;
+it neither assumes nor modifies the development database's 500 products.
+The corrected focused run compiled successfully, cleaned both temporary owned containers
+and left development Mongo and source files unchanged. Packaging and full
+coverage gates were not run. Further execution, containers and any production
+fixes remain separately QA-gated. The correction maps argument-conversion
+failures to the existing sanitized 400 parameter ProblemDetail, validates raw
+pagination integers and checks empty count-query sorting without relying on
+document implementation equality. If supplied, `page` must be a non-negative
+32-bit integer and `size` a positive 32-bit integer; blank, malformed and
+overflowing values return 400. Omitted values retain defaults (page 0, size 20),
+valid large sizes remain capped at 100, and the offset cap remains 10,000.
+Six additional invalid-pagination cases and four default/valid/cap checks
+guard this behavior without changing existing assertions. All 49 focused
+results passed (12 service + 37 integration), including all 21 invalid-filter
+cases, four valid/default/cap cases and the actual persistence/version checks.
+A later full build expects 422 tests and has not run on the correction.
+A manual backend restart will be needed to activate it locally after full
+verification; none was performed.
+
 Test-scoped `spring-boot-testcontainers` `4.1.2` and
 `testcontainers-mongodb` `2.0.5` are managed by the existing Boot parent.
 [The shared test configuration](backend/springreactdemo/src/test/java/com/vaibhav/springreactdemo/support/MongoContainerTestConfiguration.java)
@@ -324,9 +360,11 @@ Measured baseline from the 296-test fresh-clone build of `9e38c62`:
 | Security package           | 93.49% (244/261) |   75.56% (68/90) |
 
 These role groups overlap the security package and must not be added together.
-The weakest selected class, `ProductService`, has 80.56% line coverage; its
-`getById` and `getStats` methods are uncovered. `LoginRateLimiter` has 73.68%
-line coverage and 68.18% branch coverage, including unexecuted expired-client
+The weakest selected class, `ProductService`, has 80.56% line coverage. Its
+`getByIdThrowsWhenProductDoesNotExist` test covers the not-found path, but the
+successful-return path of `getById` and the `getStats` method remain uncovered.
+`LoginRateLimiter` has 73.68% line coverage and 68.18% branch coverage,
+including unexecuted expired-client
 cleanup. These gaps remain visible, not excluded. The initial security branch
 gate uses its measured 75.56% rounded down to 75%; raising it needs further
 tests and approval.
@@ -665,11 +703,26 @@ In another terminal, check the aggregate Actuator health status:
 curl --fail http://localhost:8080/actuator/health
 ```
 
-Expect aggregate `status: "UP"` when the application and its enabled health
-indicators, including MongoDB, are healthy. The public response hides component
-names and details (it may include health-group names), so this command does not
-display a named MongoDB indicator or connection details. Keep those details
-hidden; do not expose additional Actuator endpoints for this check.
+The public contract is exactly `{"status":"UP"}` when the application and its
+enabled health indicators, including MongoDB, are healthy. The narrowly scoped
+[health response advice](backend/springreactdemo/src/main/java/com/vaibhav/springreactdemo/api/PublicHealthResponseAdvice.java)
+projects only `GET /actuator/health` to a status-only DTO. It hides group names
+as well as component/connection details, without changing the original HTTP
+status or headers. Health evaluation, enabled probes, probe subpaths and access
+rules remain unchanged; do not expose additional Actuator endpoints for this
+check. Unhealthy status codes are not converted to HTTP 200.
+
+The I4 correction passed focused offline verification: 76 tests, zero failures,
+errors or skips, including the real Boot status-only response and scope/status
+preservation units. Full offline `clean verify` subsequently passed 381 tests
+with zero failures/errors/skips, packaging and all unchanged JaCoCo gates
+(Maven time 48.395 seconds). This verifies the working tree, not a fresh clone.
+After the user manually restarted the backend, a separately approved anonymous
+GET to `http://localhost:8080/actuator/health` passed on 2026-12-07: HTTP 200,
+JSON content type and exactly `{"status":"UP"}`, with no group/component/
+detail fields. The correction is active on that restarted local backend.
+No MongoDB/frontend restart was performed by the agent; automated tests used
+their own contexts and left development services unchanged.
 
 To stop MongoDB without deleting its named data volume, run
 `docker compose down`. Use `docker compose down -v` only when intentionally

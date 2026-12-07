@@ -77,12 +77,29 @@ public class ProductController {
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             HttpServletRequest request) {
         validateSearchParameterNames(request.getParameterMap());
+        // Pageable resolution may silently replace malformed input with defaults.
+        validatePaginationValue(request.getParameter("page"), 0, "page must be a non-negative integer.");
+        validatePaginationValue(request.getParameter("size"), 1, "size must be a positive integer.");
         return productService.search(category, minPrice, maxPrice, textQuery, pageable);
     }
 
     @GetMapping("/stats")
     public List<ProductCategoryStatsResponse> getStats() {
         return productService.getStats();
+    }
+
+    private void validatePaginationValue(String value, int minimum, String errorMessage) {
+        if (value == null) {
+            return;
+        }
+        try {
+            if (Integer.parseInt(value) >= minimum) {
+                return;
+            }
+        } catch (NumberFormatException ignored) {
+            // Do not expose the submitted value or the conversion exception.
+        }
+        throw new IllegalArgumentException(errorMessage);
     }
 
     private void validateSearchParameterNames(Map<String, String[]> parameters) {

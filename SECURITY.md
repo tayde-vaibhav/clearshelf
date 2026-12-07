@@ -56,11 +56,33 @@
   multi-instance production deployments.
 - MongoDB search filters are validated, sort fields are allowlisted, page
   offsets and sizes are bounded, and text search uses the declared text index.
+  The approved I4 Batch C correction additionally validates raw pagination
+  before silently defaulted resolver values reach the service: supplied `page`
+  must be a non-negative 32-bit integer and `size` a positive 32-bit integer.
+  Blank/malformed/overflowing values are rejected; omitted values retain their
+  defaults, valid sizes remain capped at 100, and the offset cap stays 10,000.
+  Argument-conversion failures use the existing 400
+  `urn:problem:invalid-request-parameters` contract with a fixed public detail,
+  never the submitted value or conversion exception. The correction passed
+  focused offline verification (49 tests, zero failures/errors/skips), including
+  real MVC/security/service/repository paths in owned Mongo. Full verification
+  and a later manual backend restart remain pending; this is not yet a claim
+  about the running development backend.
 - Product responses expose a server-managed version. PUT requests must include
   the version they read; stale versions and concurrent Mongo writes return
   HTTP 409 ProblemDetail rather than silently overwriting changes. The client
   must use the new version returned after each successful update.
 - Only the Actuator health endpoint is exposed, with health details hidden.
+  The I4 correction additionally projects root `GET /actuator/health` to a
+  status-only DTO through
+  [PublicHealthResponseAdvice](backend/springreactdemo/src/main/java/com/vaibhav/springreactdemo/api/PublicHealthResponseAdvice.java),
+  removing group metadata without changing status codes, headers, enabled
+  probes or endpoint authorization. Other paths/methods and ProblemDetail
+  bodies are not rewritten. The correction passed focused verification (76
+  tests) and full offline backend verification (381 tests, packaging and all
+  JaCoCo gates), with zero failures/errors/skips. After the user's manual
+  restart, the approved anonymous localhost runtime check also passed:
+  HTTP 200 with exactly `{"status":"UP"}` and no group/component/detail fields.
   Spring Security's default security headers remain enabled, including
   content-type options, frame protection, and HTTPS-only HSTS; framing is set
   to `DENY`.
