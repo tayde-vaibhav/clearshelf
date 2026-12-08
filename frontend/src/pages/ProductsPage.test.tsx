@@ -80,6 +80,7 @@ it('debounces search for 350ms, trims it and resets the page', async () => {
   await act(async () => { await vi.advanceTimersByTimeAsync(349) })
   expect(requests).toHaveLength(previous)
   await act(async () => { await vi.advanceTimersByTimeAsync(1) })
+  await act(async () => { await vi.runOnlyPendingTimersAsync() })
   vi.useRealTimers()
   await waitFor(() => expect(requests.at(-1)?.get('q')).toBe('desk'))
   expect(requests.at(-1)?.get('page')).toBe('0')

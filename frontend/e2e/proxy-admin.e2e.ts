@@ -16,8 +16,11 @@ test('4C2.admin-cookie-session-reads-and-logout', async ({ page, context }) => {
   await context.route('**/*', route => {
     const request = route.request()
     const url = new URL(request.url())
-    if (url.origin !== UI_ORIGIN) return route.abort('blockedbyclient')
     const method = request.method()
+    const reviewedFont = method === 'GET'
+      && (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com')
+    if (reviewedFont) return route.continue()
+    if (url.origin !== UI_ORIGIN) return route.abort('blockedbyclient')
     const api = url.pathname === '/api' || url.pathname.startsWith('/api/')
     const read = method === 'GET' && (!api || [
       '/api/v1/auth/me', '/api/v1/auth/csrf', '/api/v1/products', '/api/v1/products/stats',

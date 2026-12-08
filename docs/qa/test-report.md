@@ -3093,3 +3093,110 @@ above refer to the preceding branding verification. Standalone frontend runtime
 activation is not claimed: user must manually restart the frontend after build;
 backend/Mongo need no restart. I6 remains unstarted and will resume only with
 separate approval when the user is ready this evening.
+
+## I6 E2E stability - 2026-12-08
+
+[I6] E2E stability - FAILED
+
+- Preflight: frontend HTTP 200; backend HTTP 200; exported credential variables present; Playwright retries 0.
+- Run 1: 10 passed entries (including setup), then `QA_RATE_LIMITED`; process exit 1.
+- Runs 2-3: not run because the backend rate limiter blocked continuation.
+- Brand scan: current E2E assertions inspected use `Clearshelf`; no `Fieldnote` assertion found.
+- Cause: live backend login rate limit; proposed fix: user restarts backend with the approved temporary two-minute `LOGIN_RATE_LIMIT_WINDOW`, then separately approves rerun.
+
+I6 rerun after user restart - FAILED
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Run 1: 10 passed reporter entries, then `QA_RATE_LIMITED`; exit 1.
+- Run 2: 0 passed entries; first test `E2.anonymous-invalid` was `QA_RATE_LIMITED`; exit 1.
+- Run 3: 0 passed entries; first test `E2.anonymous-invalid` was `QA_RATE_LIMITED`; exit 1.
+- No flaky test could be isolated; all failures share the live login limiter. No fix applied.
+
+I6 second rerun after shorter limiter window - FAILED
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Run 1: 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- Run 2: 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- Run 3: 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- No flaky test identified; the same sanitized setup failure repeated. Clearshelf assertions remain current; no production fix applied.
+
+I6 E5/setup diagnosis - 2026-12-08
+
+- Isolated `E5.create-edit-validation-and-conflict`: PASSED.
+- Isolated `4C2.admin-cookie-session-reads-and-logout`: failed in setup with sanitized `QA_CHECK_FAILED`.
+- Cause: 4C2 requires the standalone nonce server (`app-style-nonce` and no Vite client); the active frontend is Vite development mode.
+- Proposed correction: user-run the existing built frontend with `npm start` on port 5173, then rerun I6. No code fix applied.
+
+I6 rerun with standalone frontend - FAILED
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Candidate markers: nonce present with length 32; Vite client absent; `Cache-Control: no-store` present.
+- Runs 1-3: each had 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- Isolated `4C2.admin-cookie-session-reads-and-logout`: setup `QA_CHECK_FAILED`.
+- Earlier Vite-mode diagnosis is disproved; remaining cause is not exposed by the safe reporter. Proposed fix: targeted non-secret 4C2 assertion diagnosis; no code fix applied.
+
+I6 targeted 4C2 diagnosis - 2026-12-08
+
+- Functional 4C2 diagnostic: login 200; product count 500; stats total 500; reload 200; logout 204; post-logout 401; cookie/security booleans passed.
+- Counter diagnostic: two external font requests are blocked by the 4C2 route, while the test expects zero blocked requests.
+- Source: `frontend/src/styles.css` imports Google Fonts; the standalone runner command variables do not disable that import.
+- Proposed correction requires separate approval: remove/avoid the external font import for this QA path or revise 4C2 to explicitly allow the reviewed font origins. No code/test change applied.
+
+I6 reviewed-font adjustment verification - FAILED
+
+- Applied test-only allowance for GET requests to the two reviewed font origins in `proxy-admin.e2e.ts`.
+- Isolated 4C2 still failed with sanitized `QA_CHECK_FAILED`; counters independently measured as 0 blocked, 1 login, 1 logout, 0 WebSockets, 0 page errors.
+- Functional non-secret diagnostic remained passing; the exact remaining fixture/assertion failure is not exposed by the repository sanitizer.
+- No production code or frontend runner command change applied. Further diagnosis requires a separately approved temporary safe checkpoint or test adjustment.
+
+I6 temporary checkpoint diagnosis - 2026-12-08
+
+- Temporary source-line-only checkpoints were added and removed from test support; no diagnostic artifacts remain.
+- The repository sanitizer removed the underlying 4C2 error before reporter delivery, so no assertion line could be identified.
+- Independent non-secret reproduction passed all functional checks and all five 4C2 counters; isolated repository 4C2 remains `QA_CHECK_FAILED`.
+- Retained only the approved reviewed-font-origin allowance in `proxy-admin.e2e.ts`; no production or runner-command change applied.
+
+I6 timing diagnosis - 2026-12-08
+
+- Clean isolated 4C2 after removing diagnostics: FAILED with `QA_CHECK_FAILED`.
+- The same test passed only while temporary allowlisted stage output was inserted, then failed again after removal.
+- This demonstrates a timing-sensitive test/fixture race, not missing credentials, frontend bootstrap, backend health, or product data.
+- Proposed correction: add a deterministic readiness synchronization at the affected 4C2 boundary; do not use arbitrary sleeps or retain diagnostic logging. No fix applied.
+
+I6 approved-fix verification - 2026-12-08
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Applied and tested explicit font readiness plus network-idle waits; isolated 4C2 still failed with sanitized `QA_CHECK_FAILED`.
+- Ineffective waits were reverted; the reviewed-font-origin allowance remains as the approved test-only adjustment.
+- I6 remains FAILED; further changes require separate approval for sanitized fixture-level diagnosis.
+
+I6 approved fixture diagnosis - 2026-12-08
+
+- Temporary coarse diagnostic emitted only a category; result was `unknown` because the sanitizer/runner did not expose the originating assertion.
+- No diagnostic code remains in test support.
+- I6 remains FAILED; no safe evidence identifies a justified code fix.
+
+I6 alternate diagnosis - 2026-12-08
+
+- Temporary source-location capture produced no file, indicating the failure occurs before the guarded fixture teardown is entered.
+- Temporary diagnostic code and files were removed.
+- I6 remains FAILED; the remaining failure is outside the safely observable fixture path.
+
+I7 one-command verifier - FAILED - 2026-12-08
+
+- Added executable `scripts/verify.sh`; it is fail-fast, does not read `.env`, supports backend/frontend-only modes, and makes E2E opt-in.
+- Frontend lint: PASSED; frontend E2E typecheck: PASSED.
+- Frontend unit tests: FAILED, 398 passed and 1 failed (`ProductsPage.test.tsx`, debounce search assertion); build was not run because the verifier stopped at the first failure.
+- Backend verify was not run by the agent; exact command is `./scripts/verify.sh --backend-only`.
+
+I7 one-command verifier - PASSED - 2026-12-08
+
+- Focused ProductsPage test: 6/6 passed after the approved pending-timer flush; no production code changed.
+- Frontend verifier: lint passed; E2E typecheck passed; 22 test files and 399 unit tests passed; build passed.
+- Verifier completed with `VERIFY PASSED` and exit 0; E2E remains opt-in and backend remains user-run.
+
+I8 testing guide - PASSED - 2026-12-08
+
+- Added root `TESTING.md` covering backend, frontend, E2E, accessibility, responsive checks, required variables, QA data rules, failure interpretation, and sanitized results.
+- Forbidden-content scan passed: no secrets, hostnames, IP addresses, local paths, or remediation-plan findings.
+- Markdown and repository diff validation passed.
