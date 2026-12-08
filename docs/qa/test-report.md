@@ -2489,3 +2489,562 @@ ignored verification/build/cache artifacts changed. No reusable network grant.
 Next approval: Resume I5's read-only frontend test/coverage setup assessment?
 No installs, coverage execution, component-test/MSW implementation, threshold
 enforcement, app-data writes or service operations in that assessment.
+
+## I5 frontend coverage: read-only setup assessment — 2026-12-08
+
+[I5-ASSESS] Frontend test and coverage setup assessment - PASSED
+
+What I ran: Read-only Git status, package/lockfile and installed-package metadata,
+test/configuration inventory, application/auth/list/form sources and existing
+unit/browser suites. No tests or network requests executed. This report append
+is the pre-approved QA evidence write; no application/configuration files changed.
+
+Result: showcase-app was clean after user commit 0ab7b75. Vitest 5.1.0 is
+installed. Neither a coverage provider/configuration/report nor React Testing
+Library, user-event, jest-dom, MSW or a DOM environment is present. Actual
+application coverage is unknown, not zero. The previous 342 passing tests in
+15 files are historical evidence, not a fresh I5 result or a UI coverage score.
+Existing Node/server/harness tests must remain separate from DOM component tests.
+
+Component-test gaps and proposed committed cases:
+- Login/auth: session loading/restoration, CSRF-before-login, success/failure,
+  logout and global 401 clearing/redirect. Existing browser evidence: auth.e2e.ts.
+- Routes/roles: anonymous redirects, USER denied create/edit routes and write
+  controls, ADMIN controls allowed. Existing browser evidence: roles.e2e.ts.
+- Product list: loading/empty/error/retry, 350ms debounced search, category/price
+  filters, pagination and sorting with asserted API parameters. Existing browser
+  evidence: product-list.e2e.ts.
+- Product form: client validation and server field errors, declared-fields-only
+  POST, version-aware PUT, and 409 preserving entered values without silent
+  retry/overwrite. Existing browser evidence: product-form.e2e.ts. Existing API
+  client and price-validation unit tests do not replace these component cases.
+
+Proposed infrastructure: Vitest-compatible coverage-v8, React Testing Library,
+user-event, jest-dom, jsdom and MSW as development-only dependencies, with exact
+compatible versions subject to an approved official-documentation lookup.
+Use Node-only MSW handlers, synthetic credentials and isolated QueryClients;
+fail on unhandled requests, reset handlers/state and clean up after each test.
+No live API, real credentials, service startup, browser worker or database writes.
+Keep existing Node tests in Node and component tests in a DOM environment.
+Measure all eligible application source, including untested modules, separately
+from server/QA-helper coverage. Do not exclude hard-to-test application code.
+
+Proposed sequence: approve read-only compatibility lookup; then approve exact
+development dependencies/test setup and baseline coverage execution; then approve
+MSW-backed component batches and remeasurement. An 80% target is provisional
+only; propose realistic metrics after measurement, with separate approval before
+enforcing any build threshold. I5 overall remains in progress, not PASSED.
+
+Safety: no secrets or local .env files accessed, package installs, test runs,
+network traffic, service operations, production edits or Git mutations.
+
+Next approval: I5-A read-only official version/compatibility lookup (NEEDS NETWORK;
+no installation, execution or configuration edits).
+
+## I5-A official dependency compatibility lookup — 2026-12-08
+
+[I5-A] Read-only test-tool compatibility lookup - PASSED
+
+What I ran: Official Vitest, Testing Library, MSW and jsdom documentation
+lookups; read-only npm registry version/peer/engine queries; local Node and
+lockfile version inspection. Initial sandbox registry query did not complete
+and was cancelled; approved metadata queries then completed outside the sandbox.
+No packages were installed and no test, build or service command ran.
+
+Result: Node v22.22.1; locked React/DOM 19.3.1, React types 19.3.0,
+Vitest 5.1.0, Vite 8.3.5 and TypeScript 6.0.3. Proposed exact development
+dependency pins, checked against publisher metadata:
+- @vitest/coverage-v8 5.1.0: exact Vitest 5.1.0 peer; browser peer optional.
+- @testing-library/react 16.3.3: React/DOM/types 18 or 19 and DOM library 10.
+- @testing-library/dom 10.4.2: Node >=18; explicitly include required peer.
+- @testing-library/user-event 14.6.14: DOM library >=7.21.4; Node >=12.
+- @testing-library/jest-dom 8.0.0: Vitest >=5 <6, DOM library >=10 <11,
+  Node >=22; use its Vitest-specific setup import.
+- msw 3.0.10: Node >=22.12.0; optional Vite >=6 / TypeScript >=5.9 peers fit.
+- jsdom 29.1.1: Node ^20.19.0 || ^22.13.0 || >=24.0.0 fits current runtime.
+  This is an intentional compatible pin, not the latest release: current
+  jsdom 31.0.1 requires ^22.22.2 || ^24.15.0 || >=26.0.0 and excludes this Node.
+No Node upgrade or optional browser/canvas/GraphQL package is proposed.
+Declared compatibility is verified; installation/transitive resolution and
+runtime compatibility remain to be tested in the next approved step.
+
+Official guidance supports separate Vitest projects for Node versus DOM tests,
+MSW setupServer from msw/node with lifecycle cleanup, and explicit coverage
+include patterns so unimported source is measured. No browser worker or
+production network mocking is needed. Preserve existing tests and app behavior.
+
+Sources:
+- https://main.vitest.dev/guide/coverage
+- https://main.vitest.dev/guide/projects
+- https://main.vitest.dev/config/coverage
+- https://testing-library.com/docs/react-testing-library/intro/
+- https://github.com/testing-library/jest-dom#with-vitest
+- https://mswjs.io/guides/integrations/node
+- https://github.com/jsdom/jsdom/releases
+- Publisher metadata: npm view <package>@<version> version peerDependencies
+  peerDependenciesMeta engines --json (exact pins above).
+
+Safety: no secrets/.env access, app-data writes, app/service operations,
+application/config changes or Git mutations. Only this pre-approved report
+was appended; actual coverage remains unmeasured and I5 remains in progress.
+
+Next approval: I5-B infrastructure and baseline only: install the exact pinned
+dev dependencies above; update frontend package manifest/lock; add isolated
+Vitest Node/DOM configuration, test-only MSW/provider setup and a setup smoke
+test; add a coverage script and short README testing instructions; run existing
+tests plus setup smoke, baseline coverage, lint, TypeScript and production build.
+Generated coverage/build outputs stay ignored; enforce no coverage threshold.
+No production component edits, application services, real API/DB traffic,
+credentials or component behavior-test batches in this step. Downloads and
+local dependency/config/report/build-artifact writes require this approval.
+
+## I5-B infrastructure and baseline — 2026-12-08
+
+[I5-B] Frontend test infrastructure and baseline coverage - BLOCKED
+
+What I ran: Added the approved exact development dependency declarations,
+isolated Node/DOM Vitest projects, application-source coverage configuration,
+test typechecking command/config, MSW fail-closed lifecycle setup, isolated
+QueryClient/router render helper, three setup smoke cases, and README guidance.
+Attempted npm install --ignore-scripts --no-audit --no-fund with bounded network
+timeouts; after diagnosing the executable mismatch, tried existing system npm
+with the same peer checks and safety flags. Ran existing Node tests, lint and
+test TypeScript checking. No existing tests/assertions or production code changed.
+
+Result: Existing Node suite PASSED: 342 tests across 15 files. Lint PASSED.
+Both npm installers failed in Arborist loadPeerSet with Cannot read properties
+of null (reading 'edgesOut'). External default Node/npm: 22.23.4/10.9.9;
+sandbox Node/npm: 22.22.1/9.2.0. Explicit system npm retry also failed. All
+seven new direct test-tool packages remain unresolved; lockfile unchanged.
+Test typechecking FAILED with eight missing-module/matcher diagnostics caused
+by the absent dependencies. Component smoke tests, coverage, E2E typecheck and
+production build were not run; no baseline percentage or threshold claimed.
+
+Likely cause: npm dependency-graph/peer resolution failure (not a demonstrated
+incompatible peer range). The final resolver activity involved optional peer
+resolution including Vite; this alone does not establish the offending package.
+Proposed next step: separately approved isolated minimal-manifest resolver
+diagnosis to identify the conflicting graph/metadata, then retry the exact pins.
+Do not use --force/--legacy-peer-deps, delete the existing lockfile/dependencies,
+upgrade npm/Node or change approved versions without separate approval.
+
+Diff summary: package.json has pinned dev tools and coverage/test-typecheck
+scripts; new vitest.config.ts and tsconfig.test.json; new test/{server.ts,
+setup.ts,render.ts,setup.test.tsx}; README setup and explicit blocked-status note;
+this QA report appended. Application source, existing Vite config/security
+policy, backend, database, Git index and package-lock.json unchanged. Draft
+component setup is not yet runtime-verified; default test execution now also
+selects its component project and will require the missing dependencies.
+
+Safety: registry-only install/metadata traffic; lifecycle scripts/audit disabled;
+no real credentials, secret files, live application API/DB traffic, browser
+downloads or service operations. No application restart required. No commits.
+
+Next approval: investigate I5-B dependency resolver in an isolated temporary
+manifest, without tool upgrades or bypassing peer validation, then report the
+minimum correction before applying any change outside the approved exact pins.
+
+## I5-B resolver investigation — 2026-12-08
+
+[I5-B-RESOLVER] Isolated npm dependency-resolution investigation - PASSED
+
+What I ran: Temporary minimal manifests and lockfile-only npm resolutions with
+peer validation enabled, lifecycle scripts/audit disabled and bounded registry
+timeouts. Compared DOM, MSW/Vite, coverage/Vitest, matcher/Vitest and Vitest-only
+graphs. Inspected only package names/stack frames from resolver logs and public
+publisher peer metadata. Finally resolved temporary copies of the full project
+manifest and existing lockfile with the proposed single Vitest alignment.
+
+Result: DOM tools and MSW/Vite probes PASSED. Coverage/Vitest, matcher/Vitest
+and even plain Vitest 5.1.0/Vite 8.3.5 reproduced edgesOut failure without any
+project lockfile or installed dependencies. Therefore existing repository files
+or node_modules corruption is not required to reproduce the failure. Resolver
+activity included optional browser 5.1.2 packages while requested Vitest was
+5.1.0; publisher metadata confirms browser 5.1.2 requires Vitest 5.1.2.
+This localizes the failure to npm peer-graph resolution around Vitest; it does
+not establish the exact upstream npm implementation defect.
+
+The single temporary override vitest: 5.1.0 PASSED; overriding only
+@vitest/browser did not. An initial multi-override reference form using $vitest
+failed with Unable to resolve reference; the successful candidate uses the
+literal exact version. The full manifest plus copied original lockfile then
+PASSED lockfile-only resolution in eight seconds with direct Vitest pinned
+5.1.0 and overrides.vitest set to 5.1.0. Comparison: zero existing package
+version changes, zero removed entries, 106 new entries; Vitest and coverage
+provider both resolve to 5.1.0. Installation/runtime remain unverified.
+
+Proposed minimum repository correction, NOT APPLIED: change the existing
+Vitest range ^5.1.0 to its already-installed version 5.1.0; add the single
+top-level overrides entry vitest: 5.1.0. This aligns nested references without
+adding browser packages, bypassing peer checks, upgrading tools or deleting
+existing dependencies/lockfile. Document the reason, then retry the previously
+approved pinned installation and remaining I5-B verification after approval.
+
+Safety: no repository manifest/lockfile/application/config edits in this
+investigation; only this pre-approved report appended. Temporary manifests and
+generated lockfiles retained outside the repository. No package extraction,
+lifecycle execution, tests/builds, service operations, credentials/secret files,
+live application traffic, database writes or Git mutations. Prior 342-test/lint
+results were not rerun. I5-B overall remains BLOCKED pending approved correction
+and successful installation, smoke/type checks, coverage and build verification.
+
+Next approval: apply the exact Vitest pin/single override and README explanation;
+retry exact-pinned development dependency installation with scripts/audit off;
+complete I5-B smoke/existing tests, baseline coverage, lint, test/E2E TypeScript
+and production build. No threshold enforcement or production behavior changes.
+
+## I5-B installation recovery and completed baseline — 2026-12-08
+
+[I5-B] Frontend test infrastructure and baseline coverage - PASSED
+
+What I ran: Applied the approved direct Vitest 5.1.0 pin and single matching
+override; installed the seven exact development test-tool dependencies with
+lifecycle scripts and automatic audit disabled. Completed test-only Node/DOM
+configuration, MSW/provider setup and three infrastructure smoke tests. Updated
+README with commands, alignment rationale and actual baseline; ESLint now ignores
+generated coverage output in addition to dist (no source rule disabled).
+Ran npm run test, npm run test:coverage, npm run lint (also after coverage output
+existed), npm run typecheck:test, npm run typecheck:e2e, npm run build,
+npm ls --depth=0, editor diagnostics, generated-output ignore checks, lockfile
+comparison and git diff --check.
+
+Result: Dependency installation PASSED (106 packages added). No existing locked
+package versions changed and no existing entries removed. Plain and coverage
+test runs each PASSED 345 tests in 16 files: all 342 existing cases plus three
+new smoke cases. Lint, test/E2E TypeScript, production TypeScript/build,
+dependency tree and whitespace checks PASSED; inspected configuration editor
+diagnostics reported no errors. No existing test file/assertion was changed.
+
+Application baseline (all 13 eligible src TS/TSX modules, including unimported
+UI/bootstrap; excluding tests/declarations and non-application QA/server code):
+- Lines: 12.24% (36/294).
+- Statements: 11.14% (39/350).
+- Functions: 9.09% (12/132).
+- Branches: 9.96% (30/301).
+The price helper and style-cache modules are represented and fully covered;
+auth context, route/layout and page modules are currently unexecuted in Vitest.
+Existing browser suites are separate evidence, not part of this percentage.
+HTML, LCOV and JSON-summary coverage reports are generated under ignored
+frontend/coverage. No threshold is enforced; 80% is not yet a justified gate.
+Reassess thresholds after the approved component behavior-test batches.
+
+Debugging evidence: the initial draft used MSW 2's onUnhandledRequest option.
+MSW 3's installed type declarations rejected that property; a deliberately
+unhandled synthetic GET logged a warning and attempted localhost:5173 with
+zero bytes written before its socket closed. No credentials/body were involved.
+Corrected the new test setup to MSW 3's onUnhandledFrame. Its thrown error is
+converted by MSW to an intercepted 500 response, not a rejected fetch promise;
+the smoke assertion now verifies that actual response and generic guard message.
+An after-test counter fails unexpected blocked frames even when UI code catches
+the error; only the explicit guard probe permits exactly one. Final full runs
+passed without the initial passthrough warning. No existing assertion weakened.
+
+Build: original asset names retained, including index-RlaabpnJ.css and
+index-omMrfKj2.js. Main JS 1005.99 kB / gzip 304.69 kB; Vite warns that it exceeds
+500 kB. Warning recorded, not hidden or fixed outside this scope.
+
+Diff summary: frontend/package.json and package-lock.json; new frontend/
+vitest.config.ts, tsconfig.test.json, test/server.ts, test/setup.ts,
+test/render.ts and test/setup.test.tsx; generated-coverage ignore in existing
+frontend/eslint.config.js; README and this report. Application frontend source,
+Vite serving/CSP configuration and all backend files unchanged. No service
+restarts, browser downloads, real credentials, product/DB writes, production
+code changes or Git mutations. Local secret files were not inspected or printed.
+I5-B is complete; overall I5 remains in progress pending component behavior tests.
+
+Next approval: I5-C auth/routes/roles component batch, using the approved
+MSW-based infrastructure and synthetic data only. Proposed new files:
+src/pages/LoginPage.test.tsx, src/auth/AuthContext.test.tsx, src/App.test.tsx
+and test-only fixtures/helpers as needed. Cover login success/failure and CSRF
+sequence, loading/session restoration/logout/401, anonymous route redirects,
+USER hidden write controls/direct-route denial and ADMIN permitted controls.
+Preserve production behavior/existing tests; run focused/full tests, coverage,
+lint, test/E2E TypeScript and build; append this report. No dependencies,
+credentials, live app/DB access or service restarts proposed.
+
+## I5-C auth, route and role component tests — 2026-12-08
+
+[I5-C] Auth/protected-route/role component regression batch - PASSED
+
+What I ran: Added src/pages/LoginPage.test.tsx (five cases),
+src/auth/AuthContext.test.tsx (six cases) and src/App.test.tsx (seven cases),
+plus test-only fixtures and a boolean-only fetch-credential observer. Hardened
+test setup to omit DOM-query failure snapshots so form values cannot be dumped.
+Ran focused component tests, full npm run test:coverage, npm run lint,
+npm run typecheck:test, npm run typecheck:e2e, npm run build and editor checks;
+updated README and this report. No new dependencies or production-code edits.
+
+Result: Focused batch PASSED 18/18. Full coverage suite PASSED 363 tests in
+19 files, including all previous 345 cases. Final lint, test/E2E TypeScript,
+production TypeScript/build and editor checks PASSED. Existing source/tests
+and their assertions remain unchanged. Generated production asset names are
+unchanged; the existing >500 kB main-JS warning remains, not hidden or fixed.
+
+Covered behavior:
+- Login: accessible fields/disabled incomplete form; CSRF before login; trimmed
+  username and declared request fields; cookie credential mode; success route
+  and no browser storage; invalid-credentials ProblemDetail; network fallback;
+  failed CSRF prevents login submission.
+- Session: loading until /me resolves; ADMIN/USER restoration and role flag;
+  mid-session 401 clears user/cache and redirects; logout sends CSRF and clears
+  user/cache on both success and network failure; unavailable /me grants no role.
+- Actual App: anonymous protected-route redirect; USER lacks create/edit/delete
+  controls and cannot open create/edit directly; ADMIN has write controls and
+  can open both forms. Auth/route components are real, not mocked. Only the
+  query-client constructor is wrapped to disable retries/retention and provide
+  cleanup of App's otherwise-private client; no query/authorization result mocked.
+
+Coverage (same 13 application modules and exclusions as I5-B): lines 57.82%
+(170/294), statements 53.71% (188/350), functions 45.45% (60/132), branches
+46.84% (141/301). Prior lines 12.24%, branches 9.96%. Login is 100% lines/
+92.30% branches; auth context 100% lines/60% branches; App 78.94% lines/90%
+branches. These are component metrics, not a claim of exhaustive auth/security
+coverage or a replacement for backend authorization/browser cookie tests.
+Product list/form behavior batches remain; no threshold enforced.
+
+Debugging: initial failures came from a test-probe output element's implicit
+status role and credential checks on MSW's reconstructed Request. The probe now
+uses an unambiguous span; credential assertions instead inspect the real fetch
+init through a forwarding observer retaining only booleans, while MSW still
+checks CSRF/body shape. Username/body/CSRF/cookie assertions retained. Build
+initially lacked jest-dom augmentation because the app tsconfig excludes the
+external setup file; added type-only imports in the three new tests. No app
+config/type escapes or existing assertions weakened. Final focused/full tests
+and static/build reruns passed after these test-only corrections.
+
+Safety: synthetic qa- identities/products and ephemeral generated form input
+only, no real credentials/environment access, secret-file inspection, request
+body logging, live API/DB requests, data writes, downloads, service operations
+or Git mutations. MSW rejects unhandled traffic and the after-test counter
+remains enabled. Reports/build outputs stay ignored. No restart required.
+
+Next approval: I5-D product-list and form component batch: loading/empty/error/
+retry; debounced search, filters, sorting/pagination with API-parameter assertions;
+client/server field validation; declared-fields POST, version-aware PUT and 409
+preserving input without silent overwrite/retry. Use synthetic MSW fixtures,
+preserve production behavior and existing assertions; focused/full tests,
+coverage, lint, test/E2E types and build plus README/report updates. Then propose
+realistic coverage thresholds for separate approval. No live services/data or
+additional dependency installation proposed; report any discovered app defect
+and seek approval rather than changing production code.
+
+## I5-D product-list and form component tests — 2026-12-08
+
+[I5-D] Product-list/form/version-conflict component regressions - PASSED
+
+What I ran: Added src/pages/ProductsPage.test.tsx (six cases) and
+src/pages/ProductFormPage.test.tsx (27 cases, including 20 table-driven invalid
+input cases). Ran focused tests, full npm run test:coverage, npm run lint,
+npm run typecheck:test, npm run typecheck:e2e, npm run build, editor diagnostics
+and git diff --check. Updated README and this report. No dependencies added,
+production edits or existing test/assertion changes.
+
+Result: Focused PASSED 33/33. Full coverage suite PASSED 396 tests in 21 files,
+retaining all previous 363 cases. Lint, both test/E2E TypeScript checks,
+production TypeScript/build, editor diagnostics and whitespace checks PASSED.
+Main build assets remain index-RlaabpnJ.css / index-omMrfKj2.js; existing large
+JS chunk warning remains. No application defect demonstrated by this batch.
+
+List cases: pending skeleton rows, empty result, RFC ProblemDetail/retry,
+network fallback, exact 350ms debounce boundary and trimmed query/page reset;
+page-size/default sort, next page, ascending/descending toggle, category and
+min/max-price query parameters, clearing filters. Requests inspected as URL
+parameters only through MSW; no live API.
+
+Form cases: required fields and numeric/name/category/description/tag limits;
+invalid JSON/non-object specs, operator-like key, key count/depth/string/array/
+numeric precision limits. Invalid forms send no CSRF/write request, enforced
+by the existing unhandled-network guard. Valid create checks exact declared
+fields, trimming/conversion/nested specs, CSRF/cookie mode and cache invalidation.
+Server errors are associated with individual fields; editing clears only the
+relevant field error and form banner. Edit-load errors are controlled. PUT uses
+the loaded version; 409 retains unsaved values, shows the conflict, keeps the
+form and makes exactly one mutation without silent retry. Successful update
+has disabled pending state and navigates; network save failure retains input.
+
+Debugging: first focused run PASSED 31/33. Two failures were harness issues:
+an assumed MUI sort-control accessible name and garbage-collected inactive
+test cache entries. Sort lookup is now scoped to the actual column header;
+only deliberately seeded inactive cache fixtures get infinite retention for
+invalidation assertions, still cleared by the shared unmount cleanup. All
+assertions retained. Edit-load error handler is registered before rendering to
+avoid a timing race. Focused/full reruns passed after test-only corrections.
+
+Coverage (same 13 application modules, no new exclusions): lines 82.99%
+(244/294), statements 84% (294/350), functions 75% (99/132), branches 76.41%
+(230/301). Prior I5-C lines 57.82%, branches 46.84%. ProductFormPage is 96.25%
+lines/90.15% branches; ProductsPage 77.77%/72.13%. These are aggregate metrics,
+not proof of exhaustive per-component behavior or real Mongo conflict handling.
+
+Threshold proposal, NOT APPLIED: global 80% lines, 80% statements, 75%
+functions and 75% branches. 80% is realistic for lines/statements now; functions
+and branches use the current level rounded down to five-point increments.
+Function coverage has no headroom at the proposed gate. Do not impose per-file
+80% or hide cold modules: dashboard/bootstrap/not-found/error-boundary and
+delete-dialog branches remain incompletely covered by Vitest. Browser suites
+are separate evidence; additional component cases can raise these gates later.
+
+Safety: only synthetic qa- fixture products, locally intercepted MSW mutations
+and generated test/build artifacts. No external network, real credentials,
+secret-file inspection, live API/DB traffic or data writes, service operations,
+Git mutations or production behavior changes. No restart required. I5 requested
+component-test work and threshold proposal are delivered; threshold enforcement
+requires separate approval and I6 was not started.
+
+Next approval: enforce the proposed global thresholds in test:coverage, update
+README/report and rerun coverage/static verification. Keep all source modules
+included, preserve tests and add no production changes. Alternatively retain
+report-only coverage and explicitly approve proceeding to I6 separately.
+
+## I5 approved coverage enforcement verification — 2026-12-08
+
+[I5-GATE] Enforce approved coverage thresholds and verify - FAILED
+
+What I ran: Added global Vitest coverage thresholds (lines/statements 80%,
+functions/branches 75%) without changing source inclusion or exclusions.
+Ran npm run test:coverage, npm run lint, npm run typecheck:test,
+npm run typecheck:e2e and npm run build. Also ran a targeted negative control:
+npm run test:coverage -- --project node src/validation/productPrice.test.ts
+--coverage.thresholds.lines=100
+--coverage.reportsDirectory=coverage/gate-negative-control.
+Only configuration and approved README/report edits in this step.
+
+Result: Full run FAILED: 395 passed, one failed, 396 total across 21 files.
+Failure: ProductsPage.test.tsx:96, sends page/sort/category/price parameters
+and clears filters; expected last observed page parameter "1", received "0"
+after the Next click. This is a test-behavior failure, not a reported coverage
+threshold deficit. Full run ended without refreshing its coverage summary;
+prior I5-D percentages must not be presented as a fresh gated success.
+Lint, test/E2E TypeScript and production TypeScript/build all PASSED.
+Negative control PASSED its expected-failure check: 30/30 helper tests passed,
+but process exited 1 with explicit threshold errors, including 0.34% lines
+versus the temporary 100% minimum. Its reports are separate/ignored; configured
+thresholds remain 80/80/75/75. Existing bundle-size warning remains unchanged.
+
+Likely cause: ProductsPage's mount-time search effect schedules setPage(0)
+after 350ms even for the initial empty search. A sufficiently early Next click
+can race that timer under parallel coverage/static-check load. Source supports
+this explanation, but the exact failing request/timer sequence was not captured;
+do not claim the cause is proven or classify it as only a harness defect yet.
+
+Proposed next step, NOT APPLIED: deterministic component diagnostic with
+controlled timers and explicit request-sequence assertions around initial
+settling/Next. If it is only fixture synchronization, propose a test-only
+correction retaining pagination assertions. If it demonstrates a real initial
+page reset, report the production defect and obtain separate fix approval.
+Do not add retries, suppress the case, extend timeouts blindly or weaken checks.
+Then rerun the full coverage gate sequentially to reduce diagnostic contention.
+
+Safety: MSW/synthetic data only, no external traffic/dependency installs,
+credentials/secret-file access, live app/DB writes, production/test-code edits,
+service operations or Git mutations. No restart required. Current I5 closure
+is BLOCKED by the failed pagination verification; I6 has not started.
+
+Next approval: focused deterministic pagination/debounce investigation and
+report; no production fix or assertion change without the applicable approval.
+
+## I5 pagination/debounce diagnostic — 2026-12-08
+
+[I5-DIAG] Deterministic pagination/debounce investigation - PASSED
+
+What I ran: Added test/pagination-diagnostic.test.tsx with two diagnostic-only
+MSW component cases. Captured only page/query parameters and controlled the
+component's 350ms mount timer, preserving real request/query scheduling. Ran
+the focused diagnostic, lint and test TypeScript checking. No production edits
+or existing assertion changes; no full coverage/build/E2E rerun in this step.
+
+Result: Two diagnostic cases PASSED, confirming an application behavior defect
+rather than merely a flaky assertion. With Next before the unchanged mount
+debounce fires, requests are page 0 -> page 1 -> page 0. With that callback
+completed before Next, requests are page 0 -> page 1. q remains absent and the
+search field empty in both cases. All sequence assertions are exact. Final
+lint and test TypeScript checks PASSED; whitespace check PASSED. These passing
+diagnostics reproduce bad behavior and do not mean I5/gated verification passed.
+
+Root cause: ProductsPage.tsx:36-39 schedules setPage(0) on initial mount, even
+though the trimmed input equals the already-applied empty search. Its delayed
+callback can reset a user's early navigation, explaining why execution timing
+changes the original pagination test result. No extra backend request or data
+mutation is needed to trigger it.
+
+Diagnostic harness: initial global fake-timer attempt stalled MSW/query
+scheduling and timed out twice; replaced only in this NEW diagnostic with
+control of the component's 350ms callback. Other timers run normally; a real
+placeholder timer handle remains cancelable by ordinary effect cleanup.
+A Node/DOM timer-return type mismatch was corrected using a DOM Window timer
+interface, without type escapes. Final two-case diagnostic passed twice with
+identical asserted sequences. No assertion was weakened to accept a fix.
+The file explicitly labels its bad-behavior assertions as temporary diagnostic
+evidence, not a permanent product contract; convert to preservation regressions
+when correcting the source rather than keeping tests that require the bug.
+
+Proposed correction, NOT APPLIED: compute the normalized search in the effect;
+return without scheduling when it equals applied search; otherwise retain the
+350ms timer and reset page only when applying that actual search change. Include
+both searchInput and search in the effect dependencies. This preserves genuine
+debounced search and page reset, and prevents initial/no-op search from resetting
+pagination. No timeout/retry increase, assertion removal or coverage exclusion.
+
+Safety: test-only changes and this pre-approved report; synthetic fixture GETs
+fully intercepted, no real credentials/secret files, external network, live API
+or DB traffic/writes, dependency installs, service operations or Git mutations.
+No restart needed for this diagnostic. Production defect/I5 closure remain open.
+
+Next approval: apply the narrow ProductsPage effect correction; convert the
+temporary diagnostic to durable page-preservation regressions for initial and
+unchanged normalized search while retaining real-change debounce assertions;
+update README/report; run focused tests, then full gated coverage sequentially,
+lint, test/E2E TypeScript and build. Production-serving frontend requires normal
+manual restart after an approved source fix/build; backend/Mongo do not.
+
+## I5 pagination correction and final gated verification — 2026-12-08
+
+[I5-FINAL] Approved pagination correction and coverage gates - PASSED
+
+What I ran: Changed only ProductsPage's search effect in production: compare
+trimmed input with applied search before scheduling, retaining the 350ms timer
+and page reset for actual changes; include both state values in dependencies.
+Replaced temporary pagination-diagnostic.test.tsx (bad-behavior reproduction)
+with pagination-regression.test.tsx (three preservation cases). Kept all six
+existing list tests and their assertions unchanged. Ran focused list/regression
+tests, then full npm run test:coverage without overlapping build/static checks;
+after it completed, ran lint, test/E2E TypeScript, production build, editor
+diagnostics and git diff --check. Updated README and this report.
+
+Result: Final focused selection PASSED nine cases; full gated suite PASSED
+399 tests in 22 files, zero failures. This includes all 396 preceding regression
+cases plus three new preservation cases. All approved aggregate coverage gates
+passed: lines 83.10% (246/296) >=80; statements 84.13% (297/353) >=80;
+functions 75% (99/132) >=75; branches 76.56% (232/303) >=75. No denominator
+exclusions, thresholds, timeouts, retries or existing assertions relaxed.
+Lint, test/E2E TypeScript, production TypeScript/build, editor diagnostics and
+whitespace checks PASSED. The previous negative-control evidence remains
+valid; it was not rerun or substituted for this successful full coverage run.
+
+Behavior verified: mount with empty search schedules no reset; whitespace-only
+input preserves page 1; after applying a real search, adding surrounding
+whitespace preserves page 1 and its query. Exact MSW query sequences and absence
+of new no-op debounce callbacks are asserted; prior real-change test still
+checks 349/350ms boundary, trimming and reset to page 0. No diagnostic remains
+that requires the original bug to exist. The application now meets the intended
+pagination behavior, not merely a delayed test setup.
+
+Diff for this correction: narrow ProductsPage.tsx effect, converted test-only
+diagnostic/regression file, README and report. All prior I5 setup/tests remain
+uncommitted as requested; no Git mutations. Production bundle now
+index-Bkjh3Ve8.js (1006.02 kB / gzip 304.70 kB); CSS remains index-RlaabpnJ.css.
+Existing >500 kB JS warning recorded, no bundling change in this task.
+
+Safety: local MSW synthetic fixtures only; no live API/DB traffic, real
+credentials, secret-file inspection, external network/downloads, database
+writes or service operations. Generated reports/build assets stay ignored.
+The standalone frontend has NOT been restarted or its runtime activation
+claimed. User should manually restart npm start from frontend to serve the
+rebuilt fix; backend and Mongo need no restart. Vite users instead receive HMR.
+
+I5 status: PASSED/complete for requested tests, measured coverage and approved
+gate enforcement. Remaining cold Vitest paths and aggregate-gate limitations
+are documented, not represented as full per-file or browser coverage. I6 has
+not started. Next handoff: user stages/commits I5 manually, activates the frontend
+build, then separately approves I6 planning/preflight (three no-retry E2E runs
+require their own prerequisites, credential/data-safety and runtime approval).

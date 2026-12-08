@@ -535,9 +535,88 @@ From `frontend/`, after installing the lockfile's development dependencies:
 npm run lint
 npm run lint:security
 npm run test
+npm run typecheck:test
+npm run test:coverage
 npm run typecheck:e2e
 npm run build
 ```
+
+Frontend unit/component tests use separate Vitest Node and jsdom projects.
+The existing Node/server/QA-helper tests remain in Node; component tests use
+React Testing Library, user-event, jest-dom and MSW's Node interceptor. Test
+configuration does not load local dotenv files or enable the development proxy.
+No running frontend/backend/MongoDB or real credentials are required. Component
+requests must have explicit MSW handlers; the MSW 3 `onUnhandledFrame` hook
+blocks unhandled traffic without printing headers or bodies. An after-test
+counter also fails the case if a component swallows the synthetic error;
+only the deliberate guard smoke test expects one blocked frame.
+Test handlers, DOM, timers and storage are
+reset between cases, and provider helpers create an isolated QueryClient.
+
+`npm run test:coverage` measures all application TypeScript/TSX under `src/`,
+including unimported modules and the bootstrap, excluding only tests and type
+declarations. Node/server/QA-helper code is not included in this application
+percentage. Ignored `frontend/coverage/` contains HTML, LCOV and JSON-summary
+reports. `npm run test:coverage` enforces the approved global thresholds: 80%
+lines, 80% statements, 75% functions and 75% branches. It exits non-zero if a
+minimum is missed. Ordinary `npm run test` and `npm run build` do not collect
+coverage or enforce this gate; CI/wrappers must explicitly run `test:coverage`.
+The first threshold-verification run exposed a mount-time debounce bug: an
+unchanged search could reset an early Next click to page 0. The approved fix
+skips scheduling when normalized input equals the applied search, retaining
+the 350ms debounce/page reset for real changes. Three preservation regressions
+replace the temporary diagnostic, covering initial/whitespace-only/applied-search
+no-ops; existing debounce and pagination assertions remain intact.
+The corrected full gated run passed **399 tests in 22 files** with **83.10%
+lines, 84.13% statements, 75% functions and 76.56% branches**; all approved
+thresholds passed. A separate negative control previously proved deficits
+return non-zero. Function coverage is exactly at its gate, without headroom.
+I5 is complete; the following earlier results are historical milestones.
+For the standalone production frontend, restart `npm start` manually after
+this rebuilt bundle to activate the fix; backend/Mongo restart is unnecessary.
+
+I5-B infrastructure verification passed 345 tests in 16 files (342 existing
+tests plus three setup smoke cases). Baseline application coverage is 12.24%
+lines, 11.14% statements, 9.09% functions and 9.96% branches. All 13 application
+TS/TSX modules are represented, including unimported UI and bootstrap modules;
+server/QA-helper code is excluded from the percentage. This is not completion
+of I5's auth/routes/list/form component-test batches or browser coverage.
+
+I5-C subsequently added 18 MSW-backed login/session/route/role cases, bringing
+the full suite to 363 passing tests in 19 files. Application coverage at that stage was
+57.82% lines, 53.71% statements, 45.45% functions and 46.84% branches. Login and
+auth-context line coverage are both 100%, but branch coverage is 92.30% and
+60% respectively; this does not imply every authentication edge case is covered.
+The tests use the real auth provider and route guards, synthetic fixtures only,
+and no backend or database. App-route tests retain the real QueryClient behavior
+but disable retries/cache retention and clear the private client after each case.
+Fetch credential mode is observed at the application boundary, because MSW's
+reconstructed request did not preserve that property. DOM-query error snapshots
+are omitted to prevent form values appearing in failure output. Product-list
+behavior and form-validation/409 batches were still pending at that stage.
+
+I5-D added 33 list/form component cases; the full suite now passes 396 tests in
+21 files. Application coverage at that stage was 82.99% lines, 84% statements, 75%
+functions and 76.41% branches. Tests exercise loading/empty/error/retry,
+350ms debounced search, pagination/sort/filter parameters, client/server field
+errors, declared-field POSTs, version-aware PUTs, pending state and 409 retention
+of unsaved input without silent retry. All mutations are MSW-only; no live data.
+Form coverage is 96.25% lines/90.15% branches; list coverage is 77.77%/72.13%.
+Approved global thresholds are 80% lines/statements and 75%
+functions/branches, enforced by `test:coverage`. These are aggregate gates, not a
+per-file 80% guarantee. Bootstrap, dashboard, not-found/error-boundary and
+delete-dialog paths remain incompletely covered by Vitest (browser evidence is
+separate). All application modules remain included in the coverage denominator.
+
+Vitest and the dev-only V8 provider are pinned to `5.1.0`; a single npm
+`overrides.vitest` entry keeps nested Vitest references aligned. Without that
+alignment, npm 9/10 peer resolution crashed with `edgesOut` while traversing
+optional browser dependencies, even in a minimal manifest. The correction
+preserved all previously locked package versions; do not bypass peer checks.
+jsdom is intentionally pinned
+to `29.1.1`, compatible with the inspected Node `22.22.1`; newer jsdom `31.0.1`
+requires at least Node `22.22.2` on the Node 22 line. Installing test dependencies
+does not require restarting application services.
 
 Normal lint retains the existing React/TypeScript checks and now also checks
 standalone `.mjs` QA runners using Node globals and recommended JavaScript

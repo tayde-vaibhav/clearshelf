@@ -34,9 +34,11 @@ export function ProductsPage() {
   const keepProductRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { setSearch(searchInput.trim()); setPage(0) }, 350)
+    const normalizedSearch = searchInput.trim()
+    if (normalizedSearch === search) return
+    const timer = window.setTimeout(() => { setSearch(normalizedSearch); setPage(0) }, 350)
     return () => window.clearTimeout(timer)
-  }, [searchInput])
+  }, [searchInput, search])
 
   const filters = useMemo(() => ({
     page, size: PAGE_SIZE, sort, direction, q: search,
