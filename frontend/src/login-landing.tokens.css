@@ -1,4 +1,4 @@
-/* Hallmark: brand Fieldnote; redesign: full; stage: hero draft; tokens: login-scoped roles; contrast: pending; fold: pending */
+/* Hallmark: brand Clearshelf; redesign: full; stage: hero draft; tokens: login-scoped roles; contrast: pending; fold: pending */
 /* Critique: catalog-sheet composition selected; form, crop, contrast and responsive rhythm await rendered review. */
 :root {
   /* Preserve the existing forest brand and its security regression hook exactly. */
@@ -31,7 +31,7 @@
   --text-login-lead: clamp(1rem, 1.4vw, 1.125rem);
   --text-login-brand: 1.25rem;
   --text-login-title: clamp(1.25rem, 2vw, 1.5rem);
-  --text-login-display: clamp(2.25rem, 5vw, 4.5rem);
+  --text-login-display: clamp(0.75rem, 4.8cqi, 4.25rem);
   --size-login-container: 1440px;
   --size-login-control: 56px;
   --size-login-field-border: 2px;

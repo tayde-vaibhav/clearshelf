@@ -29,7 +29,7 @@ async function fillLogin() {
 
 it('labels the form and disables submission until both fields are filled', async () => {
   showLogin()
-  expect(screen.getByRole('heading', { name: 'Sign in to Fieldnote' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Sign in to Clearshelf' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled()
   await fillLogin()
   expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled()

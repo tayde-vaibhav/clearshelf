@@ -3048,3 +3048,48 @@ are documented, not represented as full per-file or browser coverage. I6 has
 not started. Next handoff: user stages/commits I5 manually, activates the frontend
 build, then separately approves I6 planning/preflight (three no-retry E2E runs
 require their own prerequisites, credential/data-safety and runtime approval).
+
+## Clearshelf branding and single-line login headline — 2026-12-08
+
+[BRAND-CLEARSHELF] Focused branding/layout change - PASSED
+
+What I ran: Replaced current frontend Fieldnote branding with Clearshelf;
+introduced a shared shelf-style SVG in login/header/favicon; updated browser
+metadata, footer, preview alt text and existing test/E2E selectors. Regenerated
+both synthetic catalog preview images so their embedded header/footer branding
+matches. Replaced the headline's 20ch wrapping constraint with responsive
+container-based sizing and no-wrap. Ran full gated Vitest coverage, lint,
+test/E2E TypeScript, production builds, editor diagnostics, stale-brand text
+scan and git diff --check. Ran locally fulfilled candidate browser checks at
+nine widths, without starting or contacting an application service.
+
+Result: 399 tests PASSED in 22 files. Coverage gates remain passing: 83.10%
+lines, 84.13% statements, 75% functions and 76.56% branches. Lint, test/E2E
+TypeScript, build, editor and whitespace checks PASSED. No current frontend
+source text references to the old brand remain; historical documentation was
+not rewritten. New SVG replaces the old initial-letter asset; preview PNGs
+were recaptured from the real candidate components with synthetic read-only data.
+
+Responsive evidence: 320, 375, 380, 381, 390, 768, 1280, 1440 and 1920px.
+Headline has one rendered line and fits its container/document at each width;
+header branding fits without overlapping navigation, including the existing
+wrapped mobile navigation. At 320px headline size is about 12.7px; at 390px,
+16px. All browser documents/assets/API responses were locally fulfilled, external
+requests and WebSockets blocked, with no API forwarding. Fonts were fallback
+fonts because remote font traffic was blocked. Do not present this as a
+production-font render or full live role/accessibility/E2E verification.
+
+Final build: index-B-uXvAu8.css / index-BzkYrMlr.js, new Clearshelf SVG and
+recaptured preview assets. Existing >500 kB JS warning remains, not suppressed.
+Existing test assertions were preserved except intentional branding strings;
+no auth/API/backend behavior changes, additional packages, real credentials,
+secret-file inspection, live API/DB access/writes, service operations or Git
+mutations. Screenshot asset regeneration is the requested design work, not
+manual bitmap editing or a live-data capture.
+
+Documentation: README overview and this note were added after explicit user
+approval. No tests rerun solely for this documentation-only follow-up; results
+above refer to the preceding branding verification. Standalone frontend runtime
+activation is not claimed: user must manually restart the frontend after build;
+backend/Mongo need no restart. I6 remains unstarted and will resume only with
+separate approval when the user is ready this evening.

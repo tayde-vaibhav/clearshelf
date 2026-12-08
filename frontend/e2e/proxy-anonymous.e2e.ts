@@ -27,7 +27,7 @@ test('4C1.anonymous-proxy-and-csrf', async ({ page, context }) => {
   const documentResponse = await page.goto('/login', { timeout: 10_000 })
   expect(documentResponse?.status()).toBe(200)
   expect(await documentResponse?.headerValue('cache-control')).toBe('no-store')
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   const me = await meResult
   if (me.status() === 429) throw new QaFailure('QA_RATE_LIMITED')
   expect(me.status()).toBe(401)

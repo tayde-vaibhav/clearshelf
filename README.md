@@ -1,5 +1,26 @@
 # spring-react-demo
 
+The product workspace is branded **Clearshelf**. Its shared shelf-style SVG
+logo appears on login, in the authenticated header and as the favicon; browser
+metadata, footer, image descriptions and synthetic catalog previews use the
+same name. Historical design/QA records may still refer to the former Fieldnote
+branding and are retained as evidence, not current UI copy.
+
+The login headline, “Your product catalog, clearly in view.”, uses responsive
+container-based sizing to fit one line. Offline candidate checks passed at
+320, 375, 380, 381, 390, 768, 1280, 1440 and 1920px without horizontal headline
+overflow or header-brand/navigation overlap. Narrow phones use smaller text
+(about 12.7px at 320px). External font requests were blocked, so these checks
+used fallback fonts; production-font and live runtime visual checks are not
+claimed. Synthetic desktop/mobile previews were recaptured without real data.
+
+After rebranding, all 399 tests and existing coverage gates passed; lint,
+test/E2E TypeScript checks and production build also passed. The existing
+large-JavaScript-chunk warning remains. E2E selectors were updated, but live
+Playwright/I6 runs were not performed. Restart the standalone frontend manually
+after the new build to activate it; backend/Mongo need no restart. See
+[the standalone server instructions](#standalone-frontend-html-server-nonce-csp-candidate).
+
 ## Structure
 
 - backend/ — Spring Boot API

@@ -12,7 +12,7 @@ export function LoginProductStory() {
             src={catalogDesktop}
             width={2880}
             height={1970}
-            alt="Fieldnote product table showing example products, categories, prices and stock."
+            alt="Clearshelf product table showing example products, categories, prices and stock."
             fetchPriority="high"
           />
         </picture>

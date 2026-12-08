@@ -25,7 +25,8 @@ a { color: inherit; }
 .topbar { border-bottom: 1px solid #e6eae5; background: rgba(255,255,255,.94) !important; backdrop-filter: blur(14px); }
 .topbar-inner { max-width: 1440px; width: 100%; min-height: 76px; margin: auto; padding-inline: clamp(20px, 5vw, 72px) !important; gap: 38px; }
 .brand { display: inline-flex; gap: 10px; align-items: center; flex-shrink: 0; color: #21342e; text-decoration: none; font-size: 17px; font-weight: 800; letter-spacing: -.05em; }
-.brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: #e5efe9; background: #315b50; font-family: 'DM Mono', monospace; font-size: 14px; }
+.brand-mark { width: 34px; height: 34px; display: grid; place-items: center; flex-shrink: 0; border-radius: 11px; color: #e5efe9; background: #315b50; font-family: 'DM Mono', monospace; font-size: 14px; }
+.brand-mark img { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .brand-period { color: #d37d59; }
 .main-nav { display: flex; flex: 1; align-items: center; gap: 8px; height: 100%; }
 .nav-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 13px; border-radius: 10px; color: #52665b; font-size: 13px; font-weight: 650; text-decoration: none; transition: background .15s ease, color .15s ease; }

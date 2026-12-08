@@ -86,7 +86,7 @@ async function controlFit(view, screen, name, locator) {
 
 async function headerFit(view, screen) {
   for (const [name, locator] of [
-    ['header-home-fit', page.getByRole('link', { name: 'FFieldnote. home', exact: true })],
+    ['header-home-fit', page.getByRole('link', { name: 'Clearshelf home', exact: true })],
     ['header-overview-fit', page.getByRole('link', { name: 'Overview', exact: true })],
     ['header-products-fit', page.getByRole('link', { name: 'Products', exact: true })],
     ['header-create-fit', page.locator('button.top-create')],
@@ -107,7 +107,7 @@ async function productCount() {
 async function loginFit(view) {
   await page.setViewportSize(view)
   await page.goto('/login')
-  await page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true }).waitFor()
+  await page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true }).waitFor()
   await horizontalFit(view, 'login')
   await controlFit(view, 'login', 'username-fit', page.getByLabel(/^Username(?:\s*\*)?\s*$/))
   await controlFit(view, 'login', 'password-fit', page.getByLabel(/^Password(?:\s*\*)?\s*$/))

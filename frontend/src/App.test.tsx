@@ -38,7 +38,7 @@ function showApp(path: string, isAdmin: boolean | null) {
 
 it('redirects anonymous visitors away from protected products', async () => {
   showApp('/products', null)
-  expect(await screen.findByRole('heading', { name: 'Sign in to Fieldnote' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Sign in to Clearshelf' })).toBeInTheDocument()
   expect(window.location.pathname).toBe('/login')
   expect(screen.queryByRole('table', { name: 'Product catalogue' })).not.toBeInTheDocument()
 })

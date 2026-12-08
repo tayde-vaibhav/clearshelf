@@ -6,6 +6,7 @@ import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { LoginProductStory } from '../components/LoginProductStory'
+import brandLogo from '../assets/clearshelf.svg'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -47,7 +48,7 @@ export function LoginPage() {
         <Card component="section" aria-labelledby="login-title" className="login-card">
           <CardContent>
             <Box className="login-form-heading">
-              <Typography variant="h4" component="h2" id="login-title" className="login-title">Sign in to Fieldnote</Typography>
+              <Typography variant="h4" component="h2" id="login-title" className="login-title">Sign in to Clearshelf</Typography>
               <Typography color="text.secondary" className="login-copy">Use your workspace account to continue.</Typography>
             </Box>
             {error && <Alert severity="error" role="alert" sx={{ mt: 2.5 }}>{error}</Alert>}
@@ -86,5 +87,5 @@ export function LoginPage() {
 }
 
 function RouterBrand() {
-  return <div className="brand login-brand"><span className="brand-mark" aria-hidden="true">F</span><span>Fieldnote<span className="brand-period" aria-hidden="true">.</span></span></div>
+  return <div className="brand login-brand"><span className="brand-mark" aria-hidden="true"><img src={brandLogo} alt="" /></span><span>Clearshelf<span className="brand-period" aria-hidden="true">.</span></span></div>
 }

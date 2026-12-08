@@ -37,7 +37,7 @@ test('4C2.admin-cookie-session-reads-and-logout', async ({ page, context }) => {
     return Boolean(nonce && nonce.length === 32) && !document.querySelector('script[src*="/@vite/client"]')
   })
   expect(servingCandidate).toBe(true)
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('admin')
   await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
   const loginResult = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
