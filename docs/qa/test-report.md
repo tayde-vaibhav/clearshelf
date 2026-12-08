@@ -2188,3 +2188,304 @@ Next approval: proceed to I5's read-only frontend test/coverage setup assessment
 and propose any missing component tests/dependencies before execution or edits?
 No package installation, coverage run, browser use or service operations are
 included in that assessment. Full backend verification remains outstanding.
+
+## Fieldnote login redesign: static verification gate — 2026-12-08
+
+[LOGIN-STATIC] Frontend checks and Hallmark static hero verification - FAILED
+
+What I ran: From frontend/, npm run lint; npm run test;
+./node_modules/.bin/tsc --noEmit; npm run typecheck:e2e; npm run build.
+From the repository root, Hallmark sloplint on LoginPage.tsx,
+LoginProductStory.tsx, login-landing.tokens.css and login-landing.css with
+--genre modern-minimal --stage hero --json, without rendering. Inspected the
+generated build with the existing standalone loadBuild function, without
+starting a server or sending traffic. Ran git diff --check.
+
+Result: Lint, both TypeScript checks and production build passed. Vitest passed
+15 files and 342 tests, with no failed/skipped tests reported. The build retains
+one nonce placeholder and emits no source maps. JavaScript is 1,005,993 bytes
+(gzip 304.69 kB); Vite reports a chunk-size warning. Preview assets total
+401,675 bytes. Hallmark exits 1: zero Floor failures, one unresolved Reflex
+26b finding, zero warnings; render tier off. Asset compatibility fails because
+the HTML references /favicon.svg, absent from the server's /assets-only index.
+
+Likely cause and proposed fix: 26b does not recognize the existing MUI disabled
+class rules; add native :disabled coverage alongside them, preserving existing
+disabled behavior. Move the Fieldnote SVG into Vite-managed source assets and
+update its HTML reference so it is emitted under /assets; keep the server
+allowlist unchanged. Both corrections require separate approval; none applied.
+
+Side effects: regenerated ignored build output/local test caches and recorded
+results in LOGIN-DESIGN.md and this report. No installs/downloads, browser
+checks, API traffic, data writes, service operations, production-code/test fixes
+or Git mutations. An existing standalone server retains its startup snapshot;
+activation and browser verification remain separately gated. I5 remains deferred.
+
+Next approval: apply the two narrowly scoped corrections, document them, and
+rerun this static gate? Frontend restart and rendered review are not included.
+
+## Fieldnote login redesign: approved corrections and static rerun — 2026-12-08
+
+[LOGIN-STATIC] Frontend checks and Hallmark static hero verification - PASSED
+
+What I ran: Applied the approved native :disabled selector coverage alongside
+the existing MUI selectors; moved the Fieldnote SVG unchanged from the public
+root into src/assets/fieldnote.svg and updated the HTML reference. Reran
+npm run lint, npm run test, ./node_modules/.bin/tsc --noEmit,
+npm run typecheck:e2e and npm run build from frontend/. Reran Hallmark's static
+hero sweep on the same four login source files, without rendering. Inspected
+the build using the existing loader and invoked the existing asset handler
+in-process with fake GET/HEAD requests; no listening service or traffic.
+
+Result: Lint, both TypeScript checks and the production build passed; all 342
+tests across 15 files passed. Hallmark exits 0 with zero FAIL/REFLEX/WARN and
+no waivers across four files (render off). The hashed favicon is indexed under
+/assets/fieldnote-Cl7Fdk9Y.svg; its bytes match the source. GET/HEAD return 200
+image/svg+xml, GET is 212 bytes and HEAD is bodyless. The build retains one
+nonce placeholder and emits no source maps; zero upstream calls were made.
+JavaScript is 1,005,993 bytes (gzip 304.69 kB); CSS is 14,590 bytes (gzip
+3.73 kB). Vite's non-failing >500 kB JavaScript chunk warning remains.
+
+Diff summary: two disabled selector additions, recoverable unchanged icon move,
+and its HTML URL change; documentation records the corrections and retains the
+initial failure as history. No auth logic, server/CSP policy, dependencies or
+tests changed. Editor diagnostics and git diff --check passed. No suppressions,
+waivers, installs/downloads, browser checks, real API traffic, database writes,
+service restarts or Git mutations. Ignored build output/caches were regenerated.
+The original public icon path was retired; the replacement is the source SVG.
+
+Next approval: frontend-only manual restart followed by a separately scoped
+rendered hero verification gate using synthetic API interception on localhost?
+No backend/Mongo restart needed. This passing static gate is not runtime,
+accessibility, contrast, responsive-fold or final Hallmark review evidence.
+I5 and lower-page sections remain deferred until the hero gate is complete.
+
+## Fieldnote login redesign: restarted mocked browser gate — 2026-12-08
+
+[LOGIN-HERO] Rendered hero verification - BLOCKED
+
+What I ran: Read-only localhost:5173/login readiness/build-identity check after
+the user's manual restart; actual Hallmark static/render invocation with
+--stage hero --render --url http://localhost:5173/login. Because temporary
+Puppeteer tooling was gone, ran an ignored, one-shot Playwright fallback with
+existing Chrome, synthetic API interception, external-request blocking, seven
+empty-form screenshots and axe. No new packages or browsers were installed.
+
+Result: Fallback passed 55/55 assertions across 320/375/390/768/1280/1440/1920px,
+zero page errors, no horizontal overflow and desktop headline/action within
+the fold. Keyboard, disabled/submitting/error/success states, build identity,
+style nonces and intentional inline-script blocking passed. Axe: zero
+violations, 33 passed rules, color-contrast incomplete for nine nodes. Hallmark
+static: zero FAIL/REFLEX/WARN; its render tier explicitly did not run because
+puppeteer-core was unavailable. Do not interpret its exit 0 as a render pass.
+
+Likely cause and proposed fix: prior isolated Puppeteer installation was
+temporary and no longer exists; restore isolated tooling with approval for npm
+registry access (no project dependency changes or browser download). Reviewed
+captures also show an input focus ring crossing the floating label and a
+mobile preview crop starting within the price filters. Propose narrow scoped
+CSS fixes and manual contrast review; none applied during verification.
+
+Safety: seven mocked API calls, zero forwarded API calls, six allowed static
+requests, one blocked external font stylesheet, zero unexpected requests.
+External-font blocking means fallback fonts, not a Manrope rendering check.
+Screenshots were captured only with empty inputs; all later form input was
+synthetic. No real credentials, cookie values, request bodies, auth state,
+traces or videos were recorded. Browser/context closed; no DB/API traffic,
+service operations, production fixes, package installs or Git mutations.
+Only ignored QA artifacts and approved documentation/report updates were made.
+
+Next approval: apply/document the two CSS corrections and rerun static checks;
+restore isolated Puppeteer tooling with npm network approval for the required
+render gate? Subsequent frontend build activation is separately user-controlled.
+No backend/Mongo restart needed. Lower-page sections and I5 remain deferred.
+
+## Fieldnote login redesign: approved visual polish and tooling restoration — 2026-12-08
+
+[LOGIN-POLISH-STATIC] Focus/crop corrections and renderer prerequisites - PASSED
+
+What I ran: Applied the approved notched-fieldset focus treatment and mobile
+crop adjustment in the two scoped login CSS files. Installed pinned
+puppeteer-core 26.0.0 in ignored .hallmark/tools using approved npm registry
+access, isolated cache/configuration, --ignore-scripts, --no-audit and --no-fund.
+Reran lint, application/E2E TypeScript checks, Vitest, production build,
+four-file Hallmark static hero sweep, editor diagnostics, build-loader/asset
+inspection, source-preservation hashes and git diff --check.
+
+Result: All static checks/build passed; 342 tests across 15 files passed.
+Hallmark exits 0 with zero FAIL/REFLEX/WARN and no waivers; render off. The
+notched fieldset reserves 2px in default/focused states, changes focus color
+instantly, and replaces the inner-input outline; button focus remains 3px.
+Mobile crop changes -288px to -384px only. Tool installation added 25 packages;
+Puppeteer resolves locally at version 26.0.0 without an app dependency change.
+The build loads, retains one nonce placeholder, indexes its hashed icon and
+contains no source maps. CSS: 14,879 bytes (gzip 3.76 kB); JS: 1,005,993 bytes
+(gzip 304.69 kB). Non-failing JavaScript chunk-size warning remains.
+
+Diff summary: two scoped CSS files plus approved documentation/evidence.
+Login page markup/state/handlers, AuthContext, API client and application
+package manifest/lockfile retain their pre-gate hashes. No tests changed.
+Isolated tooling, lockfile, cache and generated output remain gitignored.
+No global installs, lifecycle scripts, browser downloads/launches, API traffic,
+data writes, service operations, security weakening or Git mutations.
+
+The tooling prerequisite is restored, but actual Hallmark rendering and manual
+contrast review are still pending. The prior 55-assertion fallback pass is
+historical evidence for the previous build, not verification of these CSS fixes.
+
+Next approval: frontend-only manual restart and guarded mocked Hallmark hero
+render, including visual confirmation and review of nine incomplete contrast
+nodes? No backend/Mongo restart needed. Lower-page sections and I5 stay deferred.
+
+## Fieldnote login redesign: actual guarded renderer and contrast review — 2026-12-08
+
+[LOGIN-HERO] Guarded Hallmark render and contrast review - FAILED
+
+What I ran: After the user's manual frontend restart, ran the unchanged
+Hallmark hero renderer with isolated Puppeteer, installed Chrome and an ignored
+network/empty-input screenshot guard. Reran the mocked Playwright regression,
+adding notched-focus and nine-node computed-color review without weakening
+prior checks. Inspected captures and hero-discovery source; requested a
+fresh-context read-only hero review. No production code changes.
+
+Result: Playwright passed 57/57 assertions across 320-1920px, including current
+build, focus/crop confirmation, auth states, keyboard and nonce/CSP checks.
+Zero browser errors. Axe: zero violations, nine contrast incompletes; separate
+rendered-color/opaque-background review cleared all nine at 6.158-14.996:1.
+The actual Hallmark render ran and generated four hero screenshots, returning
+0 FAIL, 1 REFLEX, 1 WARN and exit 1. No waiver/suppression was applied.
+
+Likely cause and proposed fix: gate79 mistakes the first HEADER (masthead ending
+at y104) for the hero and reports a false 796px empty band; captures visibly
+contain content past y800. Add a nonvisual hero-discovery class to the existing
+container with approval, then remeasure. The font warning is expected and real:
+the QA guard blocked Google Fonts, so final brand-font typography is unverified.
+Propose a separately approved single-run HTTPS font-only exception for the
+existing Google Fonts stylesheet and Manrope/DM Mono font files. No application
+security-policy changes are required. No exception was used in this run.
+
+Fresh-context review: fix; it confirms desktop composition and rejects the
+empty-band interpretation, but notes mobile product rows below the fold and
+1280px preview clipping. Reassess these with real fonts before any further
+layout change. Approved focus-label and mobile filter-crop fixes are confirmed.
+
+Safety: Hallmark guard saw 1 mocked API/8 allowed static/1 blocked external;
+Playwright saw 7 mocked API/6 static/1 blocked external. Both forwarded zero
+APIs, saw zero unexpected requests/page errors, and closed their browsers.
+Screenshots contain empty inputs; later Playwright form input was synthetic.
+No real credentials, cookie values, auth state, request bodies, traces or videos
+were recorded. No DB changes, installs, service operations, production fixes
+or Git mutations. Reports/ignored artifacts only; git diff --check passed.
+
+Next approval: hero-discovery marker plus docs/static build, and the narrowly
+scoped font-only network exception for a subsequent guarded recapture/review?
+Frontend activation remains manual. No backend/Mongo restart needed; I5 and
+lower-page sections remain deferred until the hero checkpoint is settled.
+
+## Fieldnote login redesign: approved hero discovery and static rebuild — 2026-12-08
+
+[LOGIN-HERO-MARKER] Nonvisual discovery marker and static rebuild - PASSED
+
+What I ran: Added only the hero class to the existing login-story container.
+Reran npm run lint, application tsc --noEmit, npm run typecheck:e2e,
+npm run test and npm run build. Ran the four-file Hallmark static hero sweep,
+editor diagnostics, standalone build-loader/asset checks, git diff --check and
+a normalized hash comparison proving the login-page change is only the marker.
+
+Result: All checks passed. Vitest: 342 tests across 15 files. Hallmark: zero
+FAIL/REFLEX/WARN, no waivers, exit 0, render off. Build loads, preserves one
+nonce marker, indexes its favicon and emits no source maps. CSS stays 14,879
+bytes; JS is 1,005,998 bytes at /assets/index-BI5mhvmP.js. The non-failing
+JavaScript chunk-size warning remains. No layout, auth, API, CSS, security
+policy, dependency or test changes in this gate.
+
+The single-run font-only network exception is approved but NOT USED: only the
+existing HTTPS Google Fonts CSS and Manrope/DM Mono files may be fetched from
+fonts.googleapis.com/fonts.gstatic.com during the next guarded capture. All
+APIs remain mocked, unrelated external traffic blocked, captures empty and no
+CSP/CORS/server changes permitted. This is not standing network approval.
+
+Side effects: one-line source marker, approved documentation/static evidence,
+ignored regenerated build/cache output. No browser run, network traffic,
+installs, data writes, service operations or Git mutations. The prior rendered
+exit-1 result remains historical; marker behavior has not yet been rendered.
+
+Next: user-controlled frontend-only restart and readiness confirmation, then
+the already approved guarded real-font recapture/review. Reassess hero bounds
+and crop/fold findings; no backend/Mongo restart needed. I5/lower sections stay
+deferred until the hero checkpoint is settled.
+
+## Fieldnote login redesign: final real-font capture and handoff — 2026-12-08
+
+[LOGIN-HERO-FONT] Guarded real-font verification - FAILED
+
+What I ran: After the user's manual frontend restart, ran one unchanged
+Hallmark hero render with installed Chrome/Puppeteer and a single-use font
+network guard. Verified current build identity, actual platform-font glyphs,
+four empty-form screenshots and raw renderer findings. Reviewed 1440px/375px
+captures. No production fixes or extra test/build cycle.
+
+Result: Manrope and DM Mono actually rendered; gate79's false empty band and
+the fallback-font warning are gone. Raw Hallmark result: 0 FAIL, 2 REFLEX,
+0 WARN, 1 NOTE, exit 1, render ran. Remaining findings: 44a vertical balance
+(40px above/0px below at 1440px) and 44c hero ending at y916, 16px past the
+900px fold. Note58 counts five text blocks before actions. Previous 342 unit
+tests, 57 browser assertions and nine contrast reviews remain passing evidence
+at their prior recorded scopes; they were not rerun during this capture.
+
+Proposed fix: a separately approved small spacing/preview-height refinement,
+then remeasure. No fix, waiver or suppression applied. The user requested a
+quick wrap-up and return to I5, so further design iteration/lower sections are
+deferred explicitly, not marked complete or accepted as a clean Hallmark pass.
+
+Safety: font-only exception consumed once (6 allowed requests, 5 successful
+responses observed, 0 reported font failures; actual glyph rendering confirmed).
+Only existing Google Fonts CSS and Manrope/DM Mono font-file paths allowed;
+credential/referrer headers stripped. One mocked API request, zero forwarded
+APIs, 10 local static requests, zero unexpected requests/page errors. Browser
+closed. No real credentials, DB access/writes, installs, production changes,
+service operations or Git mutations. Ignored captures/metrics and approved
+documentation only; git diff --check passed. No further restart required now.
+
+Next approval: Run I5 read-only frontend test/coverage setup assessment?
+No coverage execution, package installs, component/MSW implementation, threshold
+enforcement, application data writes or service operations in that assessment.
+
+## Fieldnote login redesign: final two-finding correction — 2026-12-08
+
+[LOGIN-LAYOUT-FINAL] Hero spacing and fold correction - PASSED
+
+What I ran: Applied the user-requested two-finding fix only in login-landing.css:
+16px vertical hero padding and a correctly sized object-fit/object-position
+preview image box preserving crop offsets. Reran lint, app TypeScript/build,
+E2E TypeScript, Vitest, Hallmark static checks, editor/whitespace checks and
+source-preservation hashes. Ran actual guarded Hallmark rendering with real
+fonts and the exact compiled candidate CSS supplied through a test-only
+stylesheet response override over the still-running baseline application.
+
+Result: Both 44a and 44c cleared. Actual render exits 0 with 0 FAIL/REFLEX/WARN,
+1 informational NOTE58 and no waivers; four empty-form captures produced.
+Manrope/DM Mono actual glyphs confirmed; 1440px desktop and 375px mobile
+captures visually checked. Static/build checks passed and 342 tests across
+15 files passed. Login markup/auth/client/dependency hashes are unchanged.
+No existing tests or assertions changed. No further visual finding from this
+two-item correction remains open.
+
+Scope: candidate-style verification, not regular-server activation. No source
+or script response substitution beyond the compiled CSS and mocked API was
+used; no per-property DOM styling, renderer edits or finding suppressions.
+Final build assets: index-RlaabpnJ.css / index-omMrfKj2.js. The user can activate
+them with a normal frontend-only manual restart; no rebuild/backend/Mongo
+restart is needed. I5 read-only assessment need not wait for activation.
+
+Safety: one additional font-only confirmation received explicit command
+permission and was consumed once; 6 font requests, 5 successful responses
+observed, 0 reported font failures. One mocked API, zero API forwarding,
+7 local static requests, 3 candidate CSS responses, 0 unexpected requests/page
+errors. Browser closed. No real credentials, DB changes, package installs,
+service operations or Git mutations. Only scoped CSS, approved documents and
+ignored verification/build/cache artifacts changed. No reusable network grant.
+
+Next approval: Resume I5's read-only frontend test/coverage setup assessment?
+No installs, coverage execution, component-test/MSW implementation, threshold
+enforcement, app-data writes or service operations in that assessment.

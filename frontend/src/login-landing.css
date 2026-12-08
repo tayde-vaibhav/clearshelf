@@ -1,0 +1,187 @@
+/* Hallmark: Fieldnote brand; redesign: full; idea: the catalog opened; hero: headline / sign-in shelf / real catalog; signature: catalog rows; contrast: pending; fold: pending */
+/* Critique: hierarchy and product-specific copy are drafted; weakest: image crop and mobile fold remain unverified. */
+/* Reworded figurative hero and removed tracked eyebrows: see LOGIN-DESIGN.md for the complete before/after record. */
+html:has(.login-page), body:has(.login-page) { overflow-x: clip; }
+
+.login-page {
+  min-height: 100svh;
+  padding: var(--space-login-lg);
+  background: var(--color-login-page);
+  color: var(--color-login-ink);
+  font-family: var(--font-login-body);
+}
+.login-page .MuiTypography-root,
+.login-page .MuiInputBase-root,
+.login-page .MuiInputLabel-root,
+.login-page .MuiButton-root { font-family: var(--font-login-body); }
+.login-page .login-story {
+  width: 100%;
+  max-width: var(--size-login-container);
+  margin-inline: auto;
+  padding: var(--space-login-md) clamp(var(--space-login-lg), 3vw, var(--space-login-xl));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-login-lg);
+  background: var(--color-login-field);
+  color: var(--color-login-on-field);
+}
+.login-page .login-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-login-sm) var(--space-login-lg);
+}
+.login-page .login-brand {
+  gap: var(--space-login-sm);
+  color: var(--color-login-on-field);
+  font-size: var(--text-login-brand);
+}
+.login-page .login-brand .brand-mark {
+  width: var(--size-login-mark);
+  height: var(--size-login-mark);
+  border-radius: var(--radius-login-sheet);
+  color: var(--color-login-field);
+  background: var(--color-login-brand-mark);
+  font-family: var(--font-login-mark);
+  font-size: var(--text-login-body);
+}
+.login-page .brand-period { color: var(--color-login-accent); }
+.login-page .login-descriptor {
+  color: var(--color-login-soft);
+  font-size: var(--text-login-caption);
+}
+.login-page .login-intro { padding-block: var(--space-login-lg) var(--space-login-xs); }
+.login-page .login-headline {
+  max-width: 20ch;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-login-on-field);
+  font-size: var(--text-login-display);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+}
+.login-page .login-subtitle {
+  max-width: 62ch;
+  margin-top: var(--space-login-md);
+  color: var(--color-login-soft);
+  font-size: var(--text-login-lead);
+  line-height: 1.65;
+}
+.login-page .login-card {
+  min-width: 0;
+  border-radius: var(--radius-login-sheet);
+  background: var(--color-login-paper);
+  color: var(--color-login-ink);
+  box-shadow: none;
+}
+.login-page .login-card .MuiCardContent-root { padding: var(--space-login-lg); }
+.login-page .login-form-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-login-xs) var(--space-login-md);
+}
+.login-page .login-title {
+  color: var(--color-login-ink);
+  font-size: var(--text-login-title);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.login-page .login-copy { color: var(--color-login-muted); font-size: var(--text-login-caption); }
+.login-page .login-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(140px, 0.5fr);
+  align-items: start;
+  gap: var(--space-login-md);
+  margin-top: var(--space-login-lg);
+}
+.login-page .login-form > * { min-width: 0; }
+.login-page .login-form .MuiOutlinedInput-root,
+.login-page .login-form .MuiButton-root { min-height: var(--size-login-control); border-radius: var(--radius-login-control); }
+.login-page .login-form .MuiOutlinedInput-notchedOutline {
+  border-width: var(--size-login-field-border);
+  border-color: var(--color-login-control-border);
+  transition: none;
+}
+.login-page .login-form .Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-width: var(--size-login-field-border);
+  border-color: var(--color-login-focus);
+}
+.login-page .login-form .MuiOutlinedInput-root:has(input:focus-visible) .MuiOutlinedInput-notchedOutline {
+  border-color: var(--color-login-focus);
+}
+.login-page .login-form input:focus-visible { outline: none; }
+.login-page .login-form .MuiSvgIcon-root { color: var(--color-login-muted); }
+.login-page .login-form .MuiInputLabel-root { color: var(--color-login-muted); }
+.login-page .login-form .MuiButton-root {
+  color: var(--color-login-on-field);
+  background: var(--color-login-field);
+  box-shadow: none;
+  font-size: var(--text-login-body);
+  text-transform: none;
+  transition: background-color var(--duration-login-control) var(--ease-login-control);
+}
+.login-page .login-form .MuiButton-root:active { background: var(--color-login-pressed); }
+.login-page .login-form .MuiButton-root.Mui-disabled,
+.login-page .login-form .MuiButton-root:disabled {
+  background: var(--color-login-disabled);
+  color: var(--color-login-disabled-ink);
+  cursor: not-allowed;
+}
+.login-page .login-form button:focus-visible {
+  outline: 3px solid var(--color-login-focus);
+  outline-offset: 3px;
+}
+.login-page .csrf-note {
+  display: block;
+  margin-top: var(--space-login-md);
+  color: var(--color-login-muted);
+  font-size: var(--text-login-caption);
+  line-height: 1.5;
+}
+.login-page .login-product-preview { min-width: 0; margin: 0; }
+.login-page .login-preview-window {
+  height: var(--size-login-preview-height);
+  overflow: clip;
+  background: var(--color-login-page);
+  border-radius: var(--radius-login-sheet);
+}
+.login-page .login-preview-window img {
+  display: block;
+  width: var(--size-login-preview-desktop);
+  max-width: none;
+  height: var(--size-login-preview-height);
+  object-fit: cover;
+  object-position: var(--offset-login-preview-x) var(--offset-login-preview-y);
+}
+.login-page .login-product-preview figcaption {
+  margin-top: var(--space-login-sm);
+  color: var(--color-login-soft);
+  font-size: var(--text-login-caption);
+  line-height: 1.5;
+}
+@media (hover: hover) {
+  .login-page .login-form .MuiButton-root:hover { background: var(--color-login-hover); }
+  .login-page .login-form .MuiButton-root.Mui-disabled:hover,
+  .login-page .login-form .MuiButton-root:disabled:hover { background: var(--color-login-disabled); }
+}
+@media (max-width: 44rem) {
+  .login-page { padding: var(--space-login-sm); }
+  .login-page .login-story { padding: var(--space-login-md); }
+  .login-page .login-intro { padding-block: var(--space-login-md) var(--space-login-xs); }
+  .login-page .login-card .MuiCardContent-root { padding: var(--space-login-lg) var(--space-login-md); }
+  .login-page .login-form-heading { display: block; }
+  .login-page .login-copy { margin-top: var(--space-login-xs); }
+  .login-page .login-form { grid-template-columns: minmax(0, 1fr); }
+  .login-page .login-preview-window img {
+    width: var(--size-login-preview-mobile);
+    object-position: var(--offset-login-preview-mobile-x) var(--offset-login-preview-mobile-y);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-page *, .login-page *::before, .login-page *::after { animation: none !important; transition: none !important; }
+}

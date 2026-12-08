@@ -5,6 +5,7 @@ import LockRoundedIcon from '@mui/icons-material/LockRounded'
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { LoginProductStory } from '../components/LoginProductStory'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -34,21 +35,21 @@ export function LoginPage() {
 
   return (
     <Box component="main" className="login-page">
-      <Box className="login-story">
-        <RouterBrand />
-        <Box>
-          <Typography className="eyebrow">A CLEARER VIEW OF WHAT YOU HAVE</Typography>
-          <Typography variant="h1" className="login-headline">Make room for<br /><span>good work.</span></Typography>
-          <Typography className="login-subtitle">A calm, considered home for your product catalogue and the details that keep it moving.</Typography>
+      <Box className="login-story hero">
+        <Box component="header" className="login-masthead">
+          <RouterBrand />
+          <Typography className="login-descriptor">Product catalog workspace</Typography>
         </Box>
-        <Typography className="login-footnote">PRODUCT OPERATIONS, WITH A LITTLE MORE CLARITY.</Typography>
-      </Box>
-      <Box className="login-panel">
-        <Card className="login-card">
+        <Box className="login-intro">
+          <Typography variant="h1" className="login-headline">Your product catalog, clearly in view.</Typography>
+          <Typography className="login-subtitle">Manage products, prices, stock and specifications with role-based access.</Typography>
+        </Box>
+        <Card component="section" aria-labelledby="login-title" className="login-card">
           <CardContent>
-            <Typography className="eyebrow">WELCOME BACK</Typography>
-            <Typography variant="h4" component="h2" className="login-title">Sign in to Fieldnote</Typography>
-            <Typography color="text.secondary" className="login-copy">Use your workspace account to continue.</Typography>
+            <Box className="login-form-heading">
+              <Typography variant="h4" component="h2" id="login-title" className="login-title">Sign in to Fieldnote</Typography>
+              <Typography color="text.secondary" className="login-copy">Use your workspace account to continue.</Typography>
+            </Box>
             {error && <Alert severity="error" role="alert" sx={{ mt: 2.5 }}>{error}</Alert>}
             <Box component="form" onSubmit={handleSubmit} noValidate className="login-form">
               <TextField
@@ -78,6 +79,7 @@ export function LoginPage() {
             <Typography variant="caption" className="csrf-note">Protected by secure, cookie-based sign-in.</Typography>
           </CardContent>
         </Card>
+        <LoginProductStory />
       </Box>
     </Box>
   )

@@ -13,6 +13,7 @@
 - [QA Evidence Index](docs/qa/README.md) — Historical QA reports, security assessments, verification evidence, and supporting tooling.
 - [Test Codification Plan](TEST-CODIFICATION-PLAN.md) — Test coverage objectives, implementation scope, and remaining work.
 - [Security Guidance](SECURITY.md) — Authentication, cookie security, development safeguards, and documented limitations.
+- [Login design](LOGIN-DESIGN.md) — Fieldnote public entry design, preserved sign-in contract, preview provenance, and pending verification.
 
 The QA reports include both completed verification and historical findings or proposals. Consult each report's recorded scope and limitations before interpreting its results.
 
@@ -58,6 +59,21 @@ put passwords, JWT secrets, or tokens in `VITE_*` variables.
 The legacy `GET /app-test` controller is not used by this frontend and is
 blocked by the backend's default-deny security rules; it is not a public
 connectivity check. Use the health check documented below instead.
+
+## Public sign-in design
+
+The `/login` redesign describes Fieldnote as a product catalog workspace:
+"Your product catalog, clearly in view." The first implementation checkpoint
+contains the hero, responsive sign-in shelf, and a static catalog preview with
+illustrative data, not a public catalog API. Authentication and protected routes
+are unchanged. Lower-page sections and verification remain pending; see the
+[design record](LOGIN-DESIGN.md).
+
+The standalone Node server serves an existing production build, without HMR.
+These source changes require an approved frontend build and then a frontend
+server restart to become visible. No backend or MongoDB restart is needed.
+Follow the [standalone launch instructions](#standalone-frontend-html-server-nonce-csp-candidate);
+do not start a second server on port 5173.
 
 ## Frontend development security headers
 

@@ -23,6 +23,8 @@
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+# Hallmark captures, generated design reports, and local review bookkeeping
+/.hallmark/
 
 # Local configuration and secrets
 .env
