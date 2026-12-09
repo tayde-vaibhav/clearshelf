@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck:test": "tsc -p tsconfig.test.json",
     "test:e2e": "playwright test",
+    "test:uat": "playwright test --project=uat",
     "test:a11y": "node e2e/accessibility.mjs",
     "test:responsive": "node e2e/responsive.mjs",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",

@@ -8,13 +8,15 @@ FRONTEND_DIR="$ROOT_DIR/frontend"
 RUN_BACKEND=1
 RUN_FRONTEND=1
 RUN_E2E=0
+RUN_UAT=0
 
 usage() {
   cat <<'EOF'
-Usage: scripts/verify.sh [--backend-only | --frontend-only] [--e2e]
+Usage: scripts/verify.sh [--backend-only | --frontend-only] [--e2e] [--uat]
 
 Runs backend verification, then frontend lint, typecheck, unit tests and build.
-Use --e2e to add the Playwright suite after the frontend build.
+Use --e2e to add the standard Playwright suite after the frontend build.
+Use --uat to add the persona-based UAT suite after the frontend build.
 EOF
 }
 
@@ -53,6 +55,9 @@ for arg in "$@"; do
     --e2e)
       RUN_E2E=1
       ;;
+    --uat)
+      RUN_UAT=1
+      ;;
     -h|--help)
       usage
       exit 0
@@ -89,6 +94,16 @@ if (( RUN_E2E )); then
   check_http_service 'frontend service' 'http://localhost:5173/'
   check_http_service 'backend service' 'http://localhost:8080/actuator/health'
   run_step 'frontend E2E tests' bash -c "cd \"$FRONTEND_DIR\" && npm run test:e2e"
+fi
+
+if (( RUN_UAT )); then
+  [[ "$RUN_FRONTEND" == 1 ]] || fail '--uat requires the frontend stage'
+  [[ -n "${DEV_ADMIN_PASSWORD:-}" ]] || fail 'DEV_ADMIN_PASSWORD is missing; export it without reading .env'
+  [[ -n "${DEV_USER_PASSWORD:-}" ]] || fail 'DEV_USER_PASSWORD is missing; export it without reading .env'
+  check_command curl
+  check_http_service 'frontend service' 'http://localhost:5173/'
+  check_http_service 'backend service' 'http://localhost:8080/actuator/health'
+  run_step 'frontend UAT tests' bash -c "cd \"$FRONTEND_DIR\" && npm run test:uat"
 fi
 
 printf '\nVERIFY PASSED\n'

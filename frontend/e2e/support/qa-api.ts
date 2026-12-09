@@ -15,6 +15,7 @@ export const SAFE_REASONS = [
 
 export type SafeReason = typeof SAFE_REASONS[number]
 export type QaRole = 'ADMIN' | 'USER'
+type StorageState = { cookies?: Array<{ name: string; value: string }> }
 
 export class QaFailure extends Error {
   constructor(reason: SafeReason) {
@@ -58,7 +59,7 @@ export function credentialsFor(role: QaRole): { username: string; password: stri
 
 function requireOwned(product: Pick<Product, 'name' | 'category'>, scope: string): void {
   if (!product || typeof product.name !== 'string'
-      || !/^qa-e[2-9]-[a-f0-9-]+$/.test(scope)
+      || !/^qa-(?:e[2-9]|uat[1-5]|[vuax][1-5])-[a-f0-9-]+$/.test(scope)
       || !product.name.startsWith(`${scope}-`) || product.category !== scope) {
     throw new QaFailure('QA_NOT_OWNED')
   }
@@ -72,10 +73,12 @@ export class QaApi {
   #login: Promise<void> | undefined
   #writeReady = false
 
-  constructor(role: QaRole = 'ADMIN', origin = API_ORIGIN) {
+  constructor(role: QaRole = 'ADMIN', origin = API_ORIGIN, storageState?: StorageState) {
     apiUrl('/api/v1/auth/me', origin)
     this.#role = role
     this.#origin = origin
+    for (const cookie of storageState?.cookies ?? []) this.#cookies.set(cookie.name, cookie.value)
+    if (this.#cookies.has('ACCESS_TOKEN')) this.#login = Promise.resolve()
   }
 
   async #request(path: string, method = 'GET', body?: unknown, csrf?: string): Promise<{ status: number; body: unknown }> {
@@ -222,7 +225,7 @@ export class QaProducts {
   #createAttempts = 0
 
   constructor(api: QaApi, scope: string) {
-    if (!/^qa-e[2-9]-[a-f0-9-]+$/.test(scope)) throw new QaFailure('QA_NOT_OWNED')
+    if (!/^qa-(?:e[2-9]|uat[1-5]|[vuax][1-5])-[a-f0-9-]+$/.test(scope)) throw new QaFailure('QA_NOT_OWNED')
     this.#api = api
     this.scope = scope
   }

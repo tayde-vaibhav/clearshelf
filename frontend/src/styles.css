@@ -137,6 +137,8 @@ a { color: inherit; }
   .table-card .MuiTableCell-root { padding-inline: 9px; }
   .description-cell { max-width: 145px; }
   .date-note { align-self: flex-start; }
+  .not-found-page { width: 100vw; max-width: 100vw; min-width: 0; }
+  .not-found-page h1 { width: 100%; min-width: 0; max-width: 100%; font-size: clamp(32px, 11vw, 52px); overflow-wrap: anywhere; }
 }
 @media (max-width: 380px) {
   .topbar-inner { flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding-block: 8px; }

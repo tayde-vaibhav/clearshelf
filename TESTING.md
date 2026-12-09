@@ -72,6 +72,20 @@ npm run test:a11y
 npm run test:responsive
 ```
 
+The persona-based UAT suite is opt-in. It uses the exported development
+credentials, creates only guarded `qa-` data, removes its state file after the
+run, and asserts the product count returns to 500:
+
+```bash
+cd frontend
+npm run test:uat
+```
+
+Run it three separate times with retries disabled when checking stability.
+Classify unavailable services, sanitized runner failures, and rate limiting as
+`BLOCKED`; do not change application assertions or RATE_LIMIT to obtain a
+pass. Screenshots are failure-only and all Playwright artifacts are ignored.
+
 Use the repository verifier for the CI entry point. It runs backend verification
 first, then frontend lint, E2E typecheck, unit tests, and build. Browser tests
 are opt-in:
@@ -79,6 +93,7 @@ are opt-in:
 ```bash
 ./scripts/verify.sh
 ./scripts/verify.sh --e2e
+./scripts/verify.sh --uat
 ./scripts/verify.sh --backend-only
 ./scripts/verify.sh --frontend-only
 ```
