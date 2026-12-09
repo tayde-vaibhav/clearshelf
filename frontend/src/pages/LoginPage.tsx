@@ -6,6 +6,7 @@ import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { LoginProductStory } from '../components/LoginProductStory'
+import { AppShell } from '../components/AppShell'
 import brandLogo from '../assets/clearshelf.svg'
 
 export function LoginPage() {
@@ -35,8 +36,9 @@ export function LoginPage() {
   }
 
   return (
-    <Box component="main" className="login-page">
-      <Box className="login-story hero">
+    <AppShell>
+      <Box className="login-page">
+        <Box className="login-story hero">
         <Box component="header" className="login-masthead">
           <RouterBrand />
           <Typography className="login-descriptor">Product catalog workspace</Typography>
@@ -81,8 +83,9 @@ export function LoginPage() {
           </CardContent>
         </Card>
         <LoginProductStory />
+        </Box>
       </Box>
-    </Box>
+    </AppShell>
   )
 }
 

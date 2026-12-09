@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -33,13 +33,6 @@ export function ProductsPage() {
   const [deleteError, setDeleteError] = useState('')
   const keepProductRef = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    const normalizedSearch = searchInput.trim()
-    if (normalizedSearch === search) return
-    const timer = window.setTimeout(() => { setSearch(normalizedSearch); setPage(0) }, 350)
-    return () => window.clearTimeout(timer)
-  }, [searchInput, search])
-
   const filters = useMemo(() => ({
     page, size: PAGE_SIZE, sort, direction, q: search,
     category, minPrice, maxPrice,
@@ -69,6 +62,14 @@ export function ProductsPage() {
     setPage(0)
   }
 
+  function changeSearch(value: string) {
+    setSearchInput(value)
+    const normalizedSearch = value.trim()
+    if (normalizedSearch === search) return
+    setSearch(normalizedSearch)
+    setPage(0)
+  }
+
   const categoryNames = stats.data?.map((item) => item.category).sort() ?? []
 
   return (
@@ -89,7 +90,7 @@ export function ProductsPage() {
             label="Search products"
             placeholder="Name or description"
             value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
+            onChange={(event) => changeSearch(event.target.value)}
             slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRoundedIcon fontSize="small" /></InputAdornment> } }}
           />
           <TextField select label="Category" value={category} onChange={(event) => changeFilter(setCategory, event.target.value)} className="filter-field">

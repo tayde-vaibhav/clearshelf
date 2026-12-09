@@ -2,7 +2,7 @@ import type {} from '@testing-library/jest-dom/vitest'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { AuthProvider } from '../auth/AuthContext'
 import { ProductsPage } from './ProductsPage'
 import { admin, apiUrl, deferred, product, sessionHandler } from '../../test/fixtures'
@@ -68,21 +68,16 @@ it('shows a safe fallback for a network failure', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Check your connection and try again')
 })
 
-it('debounces search for 350ms, trims it and resets the page', async () => {
+it('filters immediately on each search change, trims it and resets the page', async () => {
   const requests = captureList()
   showList()
   await screen.findByText(product.name)
   await userEvent.setup().click(screen.getByRole('button', { name: 'Go to next page' }))
   await waitFor(() => expect(requests.at(-1)?.get('page')).toBe('1'))
-  vi.useFakeTimers()
   const previous = requests.length
   fireEvent.change(screen.getByLabelText('Search products'), { target: { value: '  desk  ' } })
-  await act(async () => { await vi.advanceTimersByTimeAsync(349) })
-  expect(requests).toHaveLength(previous)
-  await act(async () => { await vi.advanceTimersByTimeAsync(1) })
-  await act(async () => { await vi.runOnlyPendingTimersAsync() })
-  vi.useRealTimers()
   await waitFor(() => expect(requests.at(-1)?.get('q')).toBe('desk'))
+  expect(requests.length).toBeGreaterThan(previous)
   expect(requests.at(-1)?.get('page')).toBe('0')
 })
 
