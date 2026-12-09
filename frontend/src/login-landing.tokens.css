@@ -40,12 +40,4 @@
   --radius-login-control: 8px;
   --duration-login-control: 120ms;
   --ease-login-control: ease-out;
-  /* Display captures at native CSS scale, cropping to the catalog rows. */
-  --size-login-preview-desktop: 1440px;
-  --size-login-preview-mobile: 390px;
-  --size-login-preview-height: 240px;
-  --offset-login-preview-x: -24px;
-  --offset-login-preview-y: -320px;
-  --offset-login-preview-mobile-x: -18px;
-  --offset-login-preview-mobile-y: -384px;
 }

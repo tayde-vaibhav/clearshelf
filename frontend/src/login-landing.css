@@ -146,18 +146,31 @@ html:has(.login-page), body:has(.login-page) { overflow-x: clip; }
 }
 .login-page .login-product-preview { min-width: 0; margin: 0; }
 .login-page .login-preview-window {
-  height: var(--size-login-preview-height);
   overflow: clip;
-  background: var(--color-login-page);
+  background: var(--color-login-paper);
+  color: var(--color-login-ink);
   border-radius: var(--radius-login-sheet);
 }
-.login-page .login-preview-window img {
-  display: block;
-  width: var(--size-login-preview-desktop);
-  max-width: none;
-  height: var(--size-login-preview-height);
-  object-fit: cover;
-  object-position: var(--offset-login-preview-x) var(--offset-login-preview-y);
+.login-page .login-preview-window table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-login-caption);
+  text-align: left;
+}
+.login-page .login-preview-window :is(th, td) {
+  padding: var(--space-login-xs) var(--space-login-md);
+  border-bottom: 1px solid var(--color-login-disabled);
+}
+.login-page .login-preview-window thead {
+  color: var(--color-login-muted);
+  background: var(--color-login-page);
+}
+.login-page .login-preview-category {
+  display: inline-block;
+  padding: var(--space-login-2xs) var(--space-login-xs);
+  border-radius: 1rem;
+  background: var(--color-login-brand-mark);
+  color: var(--color-login-field);
 }
 .login-page .login-product-preview figcaption {
   margin-top: var(--space-login-sm);
@@ -178,10 +191,8 @@ html:has(.login-page), body:has(.login-page) { overflow-x: clip; }
   .login-page .login-form-heading { display: block; }
   .login-page .login-copy { margin-top: var(--space-login-xs); }
   .login-page .login-form { grid-template-columns: minmax(0, 1fr); }
-  .login-page .login-preview-window img {
-    width: var(--size-login-preview-mobile);
-    object-position: var(--offset-login-preview-mobile-x) var(--offset-login-preview-mobile-y);
-  }
+  .login-page .login-preview-window :is(th, td) { padding-inline: var(--space-login-xs); }
+  .login-page .login-preview-stock { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .login-page *, .login-page *::before, .login-page *::after { animation: none !important; transition: none !important; }

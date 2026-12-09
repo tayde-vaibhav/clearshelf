@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { AuthProvider } from '../auth/AuthContext'
 import { ProductsPage } from './ProductsPage'
-import { admin, apiUrl, deferred, product, sessionHandler } from '../../test/fixtures'
+import { admin, apiUrl, deferred, product, reader, sessionHandler } from '../../test/fixtures'
 import { renderWithProviders } from '../../test/render'
 import { server } from '../../test/server'
 
@@ -14,8 +14,8 @@ function page(content = [product], pageNumber = 0, total = 25) {
     totalPages: Math.ceil(total / 10), first: pageNumber === 0, last: total <= (pageNumber + 1) * 10 }
 }
 
-function showList() {
-  server.use(sessionHandler(admin), http.get(`${apiUrl}/products/stats`, () => HttpResponse.json([
+function showList(account = admin) {
+  server.use(sessionHandler(account), http.get(`${apiUrl}/products/stats`, () => HttpResponse.json([
     { category: 'Lighting', count: 1, averagePrice: 25 },
     { category: 'Audio', count: 1, averagePrice: 40 },
   ])))
@@ -79,6 +79,26 @@ it('filters immediately on each search change, trims it and resets the page', as
   await waitFor(() => expect(requests.at(-1)?.get('q')).toBe('desk'))
   expect(requests.length).toBeGreaterThan(previous)
   expect(requests.at(-1)?.get('page')).toBe('0')
+})
+
+it.each([reader, admin])('shows INR for partial and full search results as $username', async (account) => {
+  const item = { ...product, name: 'boAt Airdopes 141', price: 1299 }
+  const queries: string[] = []
+  server.use(http.get(`${apiUrl}/products`, ({ request }) => {
+    const query = new URL(request.url).searchParams.get('q')
+    if (query) queries.push(query)
+    const matches = query && item.name.toLowerCase().includes(query.toLowerCase())
+    return HttpResponse.json(matches ? page([item], 0, 1) : page([], 0, 0))
+  }))
+  showList(account)
+  await screen.findByText('Nothing in this view yet')
+  const search = screen.getByLabelText('Search products')
+  for (const query of ['AIRDO', item.name]) {
+    fireEvent.change(search, { target: { value: query } })
+    await waitFor(() => expect(queries.at(-1)).toBe(query))
+    const row = await screen.findByRole('row', { name: /boAt Airdopes 141/ })
+    expect(within(row).getByText('₹1,299.00')).toBeInTheDocument()
+  }
 })
 
 it('sends page/sort/category/price parameters and clears filters', async () => {

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Alert, Box, Button, Card, CardContent, CircularProgress, FormControlLabel,
+  Alert, Box, Button, Card, CardContent, CircularProgress, FormControlLabel, InputAdornment,
   Skeleton, Stack, Switch, TextField, Typography,
 } from '@mui/material'
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
@@ -102,7 +102,7 @@ function ProductEditor({ id, initialProduct }: { id?: string; initialProduct: Pr
             <Box className="form-grid">
               <TextField label="Product name" required fullWidth value={values.name} onChange={(event) => update('name', event.target.value)} error={Boolean(errors.name)} helperText={errors.name || `${values.name.length}/200`} slotProps={{ htmlInput: { maxLength: 200 } }} />
               <TextField label="Category" required fullWidth value={values.category} onChange={(event) => update('category', event.target.value)} error={Boolean(errors.category)} helperText={errors.category || `${values.category.length}/100`} slotProps={{ htmlInput: { maxLength: 100 } }} />
-              <TextField label="Price" required type="number" fullWidth value={values.price} onChange={(event) => update('price', event.target.value)} error={Boolean(errors.price)} helperText={errors.price || 'Must be greater than 0; up to 2 decimal places.'} slotProps={{ htmlInput: { min: '0.01', step: '0.01' } }} />
+              <TextField label="Price" required type="number" fullWidth value={values.price} onChange={(event) => update('price', event.target.value)} error={Boolean(errors.price)} helperText={errors.price || 'Enter an INR amount greater than 0, with up to 2 decimal places.'} slotProps={{ input: { startAdornment: <InputAdornment position="start">₹</InputAdornment> }, htmlInput: { min: '0.01', step: '0.01' } }} />
               <TextField label="Stock quantity" required type="number" fullWidth value={values.stock} onChange={(event) => update('stock', event.target.value)} error={Boolean(errors.stock)} helperText={errors.stock || 'Whole number, zero or more.'} slotProps={{ htmlInput: { min: 0, step: 1 } }} />
               <TextField label="Description" multiline minRows={3} maxRows={6} fullWidth className="form-wide" value={values.description} onChange={(event) => update('description', event.target.value)} error={Boolean(errors.description)} helperText={errors.description || `${values.description.length}/2000`} slotProps={{ htmlInput: { maxLength: 2000 } }} />
             </Box>

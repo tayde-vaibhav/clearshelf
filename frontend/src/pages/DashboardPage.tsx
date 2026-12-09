@@ -8,6 +8,7 @@ import {
   Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { api, ApiError } from '../api/client'
+import { formatCurrency } from '../format/currency'
 import { chartColors } from '../theme'
 
 export function DashboardPage() {
@@ -34,7 +35,7 @@ export function DashboardPage() {
       <Box className="metric-grid">
         <MetricCard icon={<Inventory2OutlinedIcon />} label="PRODUCTS IN CATALOGUE" value={stats.isLoading ? '—' : totalProducts.toLocaleString()} note="Across your active collection" />
         <MetricCard icon={<CategoryOutlinedIcon />} label="CATEGORIES" value={stats.isLoading ? '—' : items.length.toString()} note="Distinct product groups" />
-        <MetricCard icon={<QueryStatsOutlinedIcon />} label="WEIGHTED AVERAGE PRICE" value={stats.isLoading ? '—' : formatPrice(averageAcrossCategories)} note="Weighted by products in each category" />
+        <MetricCard icon={<QueryStatsOutlinedIcon />} label="WEIGHTED AVERAGE PRICE" value={stats.isLoading ? '—' : formatCurrency(averageAcrossCategories)} note="Weighted by products in each category" />
       </Box>
 
       <Box className="chart-grid">
@@ -67,8 +68,8 @@ export function DashboardPage() {
                   <BarChart data={items} margin={{ top: 16, right: 12, left: -20, bottom: 36 }}>
                     <CartesianGrid stroke="#e9ede8" vertical={false} strokeDasharray="3 4" />
                     <XAxis dataKey="category" tick={{ fill: '#52665b', fontSize: 11 }} axisLine={false} tickLine={false} angle={-25} textAnchor="end" interval={0} />
-                    <YAxis tick={{ fill: '#52665b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(value) => formatPrice(Number(value))} />
-                    <Tooltip cursor={{ fill: '#f3f6f1' }} formatter={(value) => [formatPrice(Number(value)), 'Average price']} />
+                    <YAxis width="auto" tick={{ fill: '#52665b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(value) => formatCurrency(Number(value))} />
+                    <Tooltip cursor={{ fill: '#f3f6f1' }} formatter={(value) => [formatCurrency(Number(value)), 'Average price']} />
                     <Bar dataKey="averagePrice" fill={chartColors[2]} radius={[4, 4, 2, 2]} maxBarSize={44} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -93,8 +94,4 @@ function ChartLoading() {
 
 function ChartEmpty() {
   return <Box className="chart-loading"><Typography color="text.secondary">No category data to chart yet.</Typography></Box>
-}
-
-function formatPrice(value: number) {
-  return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
 }
