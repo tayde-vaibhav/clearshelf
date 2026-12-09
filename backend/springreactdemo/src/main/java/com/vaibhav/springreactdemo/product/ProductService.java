@@ -3,6 +3,7 @@ package com.vaibhav.springreactdemo.product;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import java.util.Set;
 
 import org.springframework.data.domain.PageRequest;
@@ -13,7 +14,6 @@ import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.core.query.TextCriteria;
 import org.springframework.stereotype.Service;
 
 import com.vaibhav.springreactdemo.product.dto.ProductCategoryStatsResponse;
@@ -149,7 +149,10 @@ public class ProductService {
             query.addCriteria(priceCriteria);
         }
         if (textQuery != null && !textQuery.isBlank()) {
-            query.addCriteria(TextCriteria.forDefaultLanguage().matching(textQuery.trim()));
+            String literalQuery = Pattern.quote(textQuery.trim());
+            query.addCriteria(new Criteria().orOperator(
+                    Criteria.where("name").regex(Pattern.compile(literalQuery, Pattern.CASE_INSENSITIVE)),
+                    Criteria.where("description").regex(Pattern.compile(literalQuery, Pattern.CASE_INSENSITIVE))));
         }
         return query;
     }

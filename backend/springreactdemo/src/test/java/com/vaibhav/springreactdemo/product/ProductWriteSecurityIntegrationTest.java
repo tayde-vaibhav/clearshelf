@@ -265,6 +265,52 @@ class ProductWriteSecurityIntegrationTest {
         });
     }
 
+    @Test
+    void productSearchReturnsLiteralCaseInsensitiveSubstringsForAdminAndUser() throws Exception {
+        requireOwnedDatabase();
+        long baseline = repository.count();
+        List<String> ids = new java.util.ArrayList<>();
+        try {
+            ids.add(id(create("qa-i4c-search-lamp-alpha")));
+            ids.add(id(create("qa-i4c-search-lamp-beta")));
+            ids.add(id(create("qa-i4c-search-desk")));
+
+            MvcResult userPartial = mockMvc.perform(get(PRODUCTS)
+                    .param("q", "  LAMP ").param("page", "0").param("size", "1")
+                    .param("sort", "name,asc").cookie(userCookie()))
+                    .andExpect(status().isOk()).andReturn();
+            Map<?, ?> userPage = responseBody(userPartial);
+            assertEquals(2L, number(userPage, "totalElements"));
+            assertEquals("qa-i4c-search-lamp-alpha", ((Map<?, ?>) ((List<?>) userPage.get("content")).get(0)).get("name"));
+
+            MvcResult userSecondPage = mockMvc.perform(get(PRODUCTS)
+                    .param("q", "lamp").param("page", "1").param("size", "1")
+                    .param("sort", "name,asc").cookie(userCookie()))
+                    .andExpect(status().isOk()).andReturn();
+            assertEquals("qa-i4c-search-lamp-beta", ((Map<?, ?>) ((List<?>) responseBody(userSecondPage).get("content")).get(0)).get("name"));
+
+            MvcResult adminMixedCase = mockMvc.perform(get(PRODUCTS)
+                    .param("q", "DeSk").cookie(adminCookie()))
+                    .andExpect(status().isOk()).andReturn();
+            assertEquals(1L, number(responseBody(adminMixedCase), "totalElements"));
+
+            MvcResult literalWildcard = mockMvc.perform(get(PRODUCTS)
+                    .param("q", ".*").cookie(userCookie()))
+                    .andExpect(status().isOk()).andReturn();
+            assertEquals(0L, number(responseBody(literalWildcard), "totalElements"));
+
+            MvcResult emptySearch = mockMvc.perform(get(PRODUCTS)
+                    .param("q", "   ").cookie(adminCookie()))
+                    .andExpect(status().isOk()).andReturn();
+            assertEquals(baseline + 3, number(responseBody(emptySearch), "totalElements"));
+
+            mockMvc.perform(get(PRODUCTS)).andExpect(status().isUnauthorized());
+        } finally {
+            repository.deleteAllById(ids);
+            assertEquals(baseline, repository.count(), "Search fixtures must be removed");
+        }
+    }
+
     private void ownedFixture(FixtureAction action) throws Exception {
         requireOwnedDatabase();
         long baseline = repository.count();
@@ -336,10 +382,18 @@ class ProductWriteSecurityIntegrationTest {
     }
 
     private Cookie adminCookie() {
+        return roleCookie("ADMIN");
+    }
+
+    private Cookie userCookie() {
+        return roleCookie("USER");
+    }
+
+    private Cookie roleCookie(String role) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder().issuer("spring-react-demo")
                 .subject("qa-i4c-" + UUID.randomUUID()).issuedAt(now).expiresAt(now.plusSeconds(300))
-                .claim("roles", List.of("ADMIN")).build();
+                .claim("roles", List.of(role)).build();
         return new Cookie(CookieBearerTokenResolver.COOKIE_NAME, jwtEncoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue());
     }

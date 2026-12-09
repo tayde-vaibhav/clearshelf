@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.bson.Document;
@@ -145,7 +146,7 @@ class ProductServiceTest {
         assertEquals(20, executed.getLimit());
         assertEquals(20, executed.getSkip());
         assertEquals("Outdoor", executed.getQueryObject().get("category"));
-        assertEquals(true, executed.getQueryObject().containsKey("$text"));
+        assertEquals(true, executed.getQueryObject().containsKey("$or"));
         assertEquals(true, executed.getSortObject().containsKey("price"));
         assertEquals(true, executed.getSortObject().containsKey("id"));
     }
@@ -181,13 +182,24 @@ class ProductServiceTest {
         ArgumentCaptor<Query> findQuery = ArgumentCaptor.forClass(Query.class);
         verify(mongoTemplate).count(countQuery.capture(), eq(Product.class));
         verify(mongoTemplate).find(findQuery.capture(), eq(Product.class));
-        Document expected = new Document("category", category)
-                .append("price", new Document("$gte", min).append("$lte", max))
-                .append("$text", new Document("$search", textQuery.trim()));
-        assertTrue(expected.equals(countQuery.getValue().getQueryObject()),
-                "Count query must contain only typed price bounds, scalar category and text-search value");
-        assertTrue(expected.equals(findQuery.getValue().getQueryObject()),
-                "Find query must bind the same values without raw operator merge or regex execution");
+        assertEquals(category, countQuery.getValue().getQueryObject().get("category"));
+        assertEquals(new Document("$gte", min).append("$lte", max), countQuery.getValue().getQueryObject().get("price"));
+        Pattern expectedPattern = Pattern.compile(Pattern.quote(textQuery.trim()), Pattern.CASE_INSENSITIVE);
+        Pattern namePattern = (Pattern) ((Document) ((List<?>) countQuery.getValue().getQueryObject().get("$or")).get(0)).get("name");
+        Pattern descriptionPattern = (Pattern) ((Document) ((List<?>) countQuery.getValue().getQueryObject().get("$or")).get(1)).get("description");
+        assertEquals(expectedPattern.pattern(), namePattern.pattern());
+        assertEquals(expectedPattern.flags(), namePattern.flags());
+        assertEquals(expectedPattern.pattern(), descriptionPattern.pattern());
+        assertEquals(expectedPattern.flags(), descriptionPattern.flags());
+        Document findDocument = findQuery.getValue().getQueryObject();
+        assertEquals(category, findDocument.get("category"));
+        assertEquals(new Document("$gte", min).append("$lte", max), findDocument.get("price"));
+        Pattern findNamePattern = (Pattern) ((Document) ((List<?>) findDocument.get("$or")).get(0)).get("name");
+        Pattern findDescriptionPattern = (Pattern) ((Document) ((List<?>) findDocument.get("$or")).get(1)).get("description");
+        assertEquals(expectedPattern.pattern(), findNamePattern.pattern());
+        assertEquals(expectedPattern.flags(), findNamePattern.flags());
+        assertEquals(expectedPattern.pattern(), findDescriptionPattern.pattern());
+        assertEquals(expectedPattern.flags(), findDescriptionPattern.flags());
         assertEquals(0, countQuery.getValue().getSkip());
         assertEquals(0, countQuery.getValue().getLimit());
         assertTrue(countQuery.getValue().getSortObject().isEmpty(), "Count query must not contain sort fields");
