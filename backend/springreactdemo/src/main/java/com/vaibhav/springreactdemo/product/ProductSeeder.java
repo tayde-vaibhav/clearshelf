@@ -3,11 +3,9 @@ package com.vaibhav.springreactdemo.product;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
-import net.datafaker.Faker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,16 +21,20 @@ public class ProductSeeder implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(ProductSeeder.class);
     private static final long RANDOM_SEED = 20261104L;
     private static final int BATCH_SIZE = 100;
-    private static final List<Category> CATEGORIES = List.of(
-            new Category("Electronics", "electronics"),
-            new Category("Clothing", "clothing"),
-            new Category("Home & Kitchen", "home"),
-            new Category("Books", "books"),
-            new Category("Sports & Outdoors", "sports"),
-            new Category("Beauty & Personal Care", "beauty"),
-            new Category("Toys & Games", "toys"),
-            new Category("Grocery", "grocery"),
-            new Category("Office Supplies", "office"));
+    private static final List<SeedItem> CATALOGUE = List.of(
+            new SeedItem("BOAT-141", "boAt Airdopes 141", "Wireless earbuds with a charging case.", "Electronics", 1299),
+            new SeedItem("FAB-KURTA", "Fabindia Cotton Kurta", "Straight-cut cotton kurta for everyday wear.", "Clothing", 1699),
+            new SeedItem("PRESTIGE-3L", "Prestige Pressure Cooker 3 L", "Three-litre stovetop pressure cooker.", "Home & Kitchen", 1799),
+            new SeedItem("MALGUDI-PB", "Malgudi Days Paperback", "R. K. Narayan's short stories set in the fictional town of Malgudi.", "Books", 299),
+            new SeedItem("NIVIA-5", "Nivia Storm Football Size 5", "Size 5 football for recreational outdoor play.", "Sports & Outdoors", 649),
+            new SeedItem("HIMALAYA-150", "Himalaya Neem Face Wash 150 mL", "Neem face wash in a 150 mL tube.", "Beauty & Personal Care", 229),
+            new SeedItem("FUNSKOOL-CARROM", "Funskool Carrom Board", "Family tabletop carrom set with coins and a striker.", "Toys & Games", 1199),
+            new SeedItem("TATA-1KG", "Tata Salt 1 kg", "One-kilogram pack of iodised table salt.", "Grocery", 28),
+            new SeedItem("CLASSMATE-A4", "Classmate A4 Notebook", "Ruled A4 notebook for school or office notes.", "Office Supplies", 89),
+            new SeedItem("ATT-5KG", "Aashirvaad Atta 5 kg", "Five-kilogram bag of whole wheat flour.", "Grocery", 275),
+            new SeedItem("AMUL-500G", "Amul Butter 500 g", "Refrigerated 500 g pack of salted butter.", "Grocery", 295),
+            new SeedItem("MILTON-1L", "Milton Water Bottle 1 L", "Reusable one-litre bottle for daily use.", "Home & Kitchen", 349),
+            new SeedItem("DELL-INSPIRON", "Dell Inspiron 15 Laptop", "15-inch everyday laptop for study and office work.", "Electronics", 45990));
 
     private static final Map<String, List<String>> CATEGORY_TAGS = Map.of(
             "Electronics", List.of("wireless", "smart", "portable", "electronics", "accessories"),
@@ -68,13 +70,14 @@ public class ProductSeeder implements CommandLineRunner {
             return;
         }
 
-        Faker faker = new Faker(Locale.ENGLISH, new Random(RANDOM_SEED));
         Random random = new Random(RANDOM_SEED);
         List<Product> batch = new ArrayList<>(BATCH_SIZE);
         int inserted = 0;
 
         for (int i = 0; i < recordCount; i++) {
-            batch.add(createProduct(faker, random, CATEGORIES.get(random.nextInt(CATEGORIES.size()))));
+            SeedItem item = CATALOGUE.get(i % CATALOGUE.size());
+            int lot = i / CATALOGUE.size() + 1;
+            batch.add(createProduct(item, random, lot));
             if (batch.size() == BATCH_SIZE || i == recordCount - 1) {
                 mongoTemplate.insertAll(batch);
                 inserted += batch.size();
@@ -82,18 +85,18 @@ public class ProductSeeder implements CommandLineRunner {
             }
         }
 
-        log.info("Seeded {} products across {} categories", inserted, CATEGORIES.size());
+        log.info("Seeded {} products across {} categories", inserted, CATEGORY_TAGS.size());
     }
 
-    private Product createProduct(Faker faker, Random random, Category category) {
+    private Product createProduct(SeedItem item, Random random, int lot) {
         Product product = new Product();
-        product.setName(faker.commerce().productName());
-        product.setDescription(faker.lorem().sentence(12));
-        product.setCategory(category.name());
-        product.setPrice(BigDecimal.valueOf(random.nextInt(199_501) + 500, 2));
+        product.setName(item.name());
+        product.setDescription(item.description());
+        product.setCategory(item.category());
+        product.setPrice(BigDecimal.valueOf(item.priceInRupees()).setScale(2));
         product.setStock(random.nextInt(501));
-        product.setTags(selectTags(random, CATEGORY_TAGS.get(category.name())));
-        product.setSpecs(createSpecs(faker, random, category.specType()));
+        product.setTags(selectTags(random, CATEGORY_TAGS.get(item.category())));
+        product.setSpecs(Map.of("sku", "DEMO-" + item.sku() + "-" + lot));
         product.setActive(random.nextBoolean());
         return product;
     }
@@ -104,57 +107,6 @@ public class ProductSeeder implements CommandLineRunner {
         return List.copyOf(shuffled.subList(0, 2 + random.nextInt(4)));
     }
 
-    private Map<String, Object> createSpecs(Faker faker, Random random, String specType) {
-        return switch (specType) {
-            case "electronics" -> Map.of(
-                    "brand", faker.commerce().brand(),
-                    "color", faker.color().name(),
-                    "connectivity", random.nextBoolean() ? "Bluetooth" : "Wi-Fi",
-                    "warrantyYears", 1 + random.nextInt(3));
-            case "clothing" -> Map.of(
-                    "size", List.of("XS", "S", "M", "L", "XL").get(random.nextInt(5)),
-                    "material", faker.commerce().material(),
-                    "color", faker.color().name(),
-                    "fit", random.nextBoolean() ? "Regular" : "Relaxed");
-            case "home" -> Map.of(
-                    "material", faker.commerce().material(),
-                    "color", faker.color().name(),
-                    "room", List.of("Kitchen", "Living room", "Bedroom").get(random.nextInt(3)),
-                    "assemblyRequired", random.nextBoolean());
-            case "books" -> Map.of(
-                    "author", faker.name().fullName(),
-                    "format", random.nextBoolean() ? "Paperback" : "Hardcover",
-                    "pages", 100 + random.nextInt(901),
-                    "language", "English");
-            case "sports" -> Map.of(
-                    "sport", List.of("Running", "Cycling", "Fitness", "Camping").get(random.nextInt(4)),
-                    "material", faker.commerce().material(),
-                    "weightGrams", 100 + random.nextInt(9_901),
-                    "color", faker.color().name());
-            case "beauty" -> Map.of(
-                    "skinType", List.of("All", "Dry", "Oily", "Sensitive").get(random.nextInt(4)),
-                    "volumeMl", 30 + random.nextInt(471),
-                    "formulation", List.of("Cream", "Serum", "Lotion", "Gel").get(random.nextInt(4)),
-                    "crueltyFree", random.nextBoolean());
-            case "toys" -> Map.of(
-                    "ageRange", List.of("3+", "6+", "8+", "12+").get(random.nextInt(4)),
-                    "material", faker.commerce().material(),
-                    "pieces", 10 + random.nextInt(491),
-                    "educational", random.nextBoolean());
-            case "grocery" -> Map.of(
-                    "unitSize", (1 + random.nextInt(24)) + " oz",
-                    "dietary", List.of("None", "Vegan", "Gluten-free", "Organic").get(random.nextInt(4)),
-                    "shelfStable", random.nextBoolean(),
-                    "origin", faker.address().country());
-            case "office" -> Map.of(
-                    "paperSize", List.of("A4", "Letter", "Legal").get(random.nextInt(3)),
-                    "color", faker.color().name(),
-                    "packQuantity", 1 + random.nextInt(50),
-                    "recycled", random.nextBoolean());
-            default -> throw new IllegalArgumentException("Unsupported product spec type: " + specType);
-        };
-    }
-
-    private record Category(String name, String specType) {
+    private record SeedItem(String sku, String name, String description, String category, long priceInRupees) {
     }
 }

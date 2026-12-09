@@ -13,6 +13,7 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import { api, ApiError, type Product } from '../api/client'
+import { formatCurrency } from '../format/currency'
 import { useAuth } from '../auth/AuthContext'
 
 const PAGE_SIZE = 10
@@ -97,8 +98,8 @@ export function ProductsPage() {
             <MenuItem value="">All categories</MenuItem>
             {categoryNames.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
           </TextField>
-          <TextField label="Min price" type="number" slotProps={{ htmlInput: { min: 0, step: '0.01' } }} value={minPrice} onChange={(event) => changeFilter(setMinPrice, event.target.value)} className="price-filter" />
-          <TextField label="Max price" type="number" slotProps={{ htmlInput: { min: 0, step: '0.01' } }} value={maxPrice} onChange={(event) => changeFilter(setMaxPrice, event.target.value)} className="price-filter" />
+          <TextField label="Min price" type="number" slotProps={{ input: { startAdornment: <InputAdornment position="start">₹</InputAdornment> }, htmlInput: { min: 0, step: '0.01' } }} value={minPrice} onChange={(event) => changeFilter(setMinPrice, event.target.value)} className="price-filter" />
+          <TextField label="Max price" type="number" slotProps={{ input: { startAdornment: <InputAdornment position="start">₹</InputAdornment> }, htmlInput: { min: 0, step: '0.01' } }} value={maxPrice} onChange={(event) => changeFilter(setMaxPrice, event.target.value)} className="price-filter" />
           {(category || minPrice || maxPrice || searchInput) && (
             <Button startIcon={<CloseRoundedIcon />} onClick={() => { setCategory(''); setMinPrice(''); setMaxPrice(''); setSearchInput(''); setSearch(''); setPage(0) }}>
               Clear
@@ -183,8 +184,4 @@ export function ProductsPage() {
       </Dialog>
     </Box>
   )
-}
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value)
 }

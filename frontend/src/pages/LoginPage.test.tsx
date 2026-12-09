@@ -27,6 +27,15 @@ async function fillLogin() {
   return user
 }
 
+it('shows all illustrative catalog prices in rupees before sign-in', () => {
+  showLogin()
+  const preview = screen.getByRole('table', { name: 'Example products' })
+  for (const price of ['₹49.00', '₹39.00', '₹19.00', '₹12.00', '₹89.00']) {
+    expect(preview).toHaveTextContent(price)
+  }
+  expect(preview).not.toHaveTextContent(/\$/)
+})
+
 it('labels the form and disables submission until both fields are filled', async () => {
   showLogin()
   expect(screen.getByRole('heading', { name: 'Sign in to Clearshelf' })).toBeInTheDocument()

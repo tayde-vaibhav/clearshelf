@@ -27,16 +27,9 @@ import com.vaibhav.springreactdemo.product.validation.SpecsValidator;
 /** Isolated dev-fixture evidence: no Boot auto-configuration, Mongo client or environment credentials. */
 class ProductSeederEvidenceTest {
 
-    private static final Map<String, Set<String>> SPEC_KEYS = Map.of(
-            "Electronics", Set.of("brand", "color", "connectivity", "warrantyYears"),
-            "Clothing", Set.of("size", "material", "color", "fit"),
-            "Home & Kitchen", Set.of("material", "color", "room", "assemblyRequired"),
-            "Books", Set.of("author", "format", "pages", "language"),
-            "Sports & Outdoors", Set.of("sport", "material", "weightGrams", "color"),
-            "Beauty & Personal Care", Set.of("skinType", "volumeMl", "formulation", "crueltyFree"),
-            "Toys & Games", Set.of("ageRange", "material", "pieces", "educational"),
-            "Grocery", Set.of("unitSize", "dietary", "shelfStable", "origin"),
-            "Office Supplies", Set.of("paperSize", "color", "packQuantity", "recycled"));
+    private static final Set<String> CATEGORIES = Set.of(
+            "Electronics", "Clothing", "Home & Kitchen", "Books", "Sports & Outdoors",
+            "Beauty & Personal Care", "Toys & Games", "Grocery", "Office Supplies");
 
     @ParameterizedTest
     @ValueSource(strings = {"dev", "test", "production", "none"})
@@ -81,16 +74,17 @@ class ProductSeederEvidenceTest {
         verify(capture.mongo(), times((count + 99) / 100)).insertAll(anyCollection());
         verifyNoMoreInteractions(capture.mongo());
         var validator = new SpecsValidator();
+        Set<String> skus = new java.util.HashSet<>();
         for (var product : capture.products()) {
             assertNotNull(product.getName());
             assertFalse(product.getName().isBlank());
             assertNotNull(product.getDescription());
             assertFalse(product.getDescription().isBlank());
-            assertTrue(SPEC_KEYS.containsKey(product.getCategory()));
-            assertEquals(SPEC_KEYS.get(product.getCategory()), product.getSpecs().keySet());
+            assertTrue(CATEGORIES.contains(product.getCategory()));
+            assertInstanceOf(String.class, product.getSpecs().get("sku"));
+            assertTrue(skus.add((String) product.getSpecs().get("sku")));
             assertTrue(validator.isValid(product.getSpecs(), null));
-            assertTrue(product.getPrice().compareTo(new BigDecimal("5.00")) >= 0);
-            assertTrue(product.getPrice().compareTo(new BigDecimal("2000.00")) <= 0);
+            assertTrue(product.getPrice().signum() > 0);
             assertEquals(2, product.getPrice().scale());
             assertTrue(product.getStock() >= 0 && product.getStock() <= 500);
             assertTrue(product.getTags().size() >= 2 && product.getTags().size() <= 5);
@@ -102,9 +96,19 @@ class ProductSeederEvidenceTest {
             assertNull(product.getUpdatedAt());
         }
         if (count == 500) {
-            assertEquals(SPEC_KEYS.keySet(), capture.products().stream()
+            assertEquals(CATEGORIES, capture.products().stream()
                     .map(product -> Objects.requireNonNull(product).getCategory()).collect(Collectors.toSet()));
         }
+    }
+
+    @Test
+    void representativeProductsUseRupeesNotPaise() {
+        var capture = fixture();
+        new ProductSeeder(capture.repository(), capture.mongo(), 13).run();
+        var prices = capture.products().stream().collect(Collectors.toMap(Product::getName, Product::getPrice));
+        assertEquals(new BigDecimal("28.00"), prices.get("Tata Salt 1 kg"));
+        assertEquals(new BigDecimal("1299.00"), prices.get("boAt Airdopes 141"));
+        assertEquals(new BigDecimal("45990.00"), prices.get("Dell Inspiron 15 Laptop"));
     }
 
     @ParameterizedTest
