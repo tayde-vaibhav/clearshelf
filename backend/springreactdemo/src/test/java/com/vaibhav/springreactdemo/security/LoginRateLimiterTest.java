@@ -14,14 +14,24 @@ import org.junit.jupiter.api.Test;
 class LoginRateLimiterTest {
 
     @Test
-    void blocksTheSixthAttemptFromTheSameClientWithinTheWindow() {
+    void blocksTheSixthFailedAttemptFromTheSameClientWithinTheWindow() {
         LoginRateLimiter limiter = new LoginRateLimiter(Duration.ofMinutes(15),
                 new MutableClock(Instant.parse("2026-01-01T00:00:00Z")));
         for (int attempt = 0; attempt < 5; attempt++) {
             limiter.checkAllowed("192.0.2.10");
+            limiter.recordFailure("192.0.2.10");
         }
 
         assertThrows(LoginRateLimitException.class, () -> limiter.checkAllowed("192.0.2.10"));
+    }
+
+    @Test
+    void successfulAttemptsDoNotConsumeTheFailureBudget() {
+        LoginRateLimiter limiter = new LoginRateLimiter(Duration.ofMinutes(15),
+                new MutableClock(Instant.parse("2026-01-01T00:00:00Z")));
+        for (int attempt = 0; attempt < 6; attempt++) {
+            limiter.checkAllowed("192.0.2.10");
+        }
     }
 
     @Test
@@ -30,6 +40,7 @@ class LoginRateLimiterTest {
         LoginRateLimiter limiter = new LoginRateLimiter(Duration.ofMinutes(2), clock);
         for (int attempt = 0; attempt < 5; attempt++) {
             limiter.checkAllowed("192.0.2.11");
+            limiter.recordFailure("192.0.2.11");
         }
 
         assertThrows(LoginRateLimitException.class, () -> limiter.checkAllowed("192.0.2.11"));

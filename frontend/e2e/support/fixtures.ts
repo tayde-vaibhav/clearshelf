@@ -69,7 +69,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   }, { auto: true }],
 
   qaProducts: async ({ adminApi, productGate }, provide, info) => {
-    const item = info.title.match(/^E[2-9](?=\s|\.)/)?.[0].toLowerCase()
+    const item = info.title.match(/(?:^|@uat\s+)((?:E[2-9]|UAT[1-5]|[VUAX][1-5]))(?=\s|[.-])/)?.[1].toLowerCase()
     if (!item) throw new QaFailure('QA_BAD_TEST_ID')
     const products = new QaProducts(adminApi, `qa-${item}-${randomUUID()}`)
     await products.start()

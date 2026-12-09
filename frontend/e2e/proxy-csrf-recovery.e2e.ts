@@ -21,7 +21,7 @@ function notLimited(status: number) {
 }
 
 async function signIn(page: Page, password: string, diagnostics: Safe4C4Diagnostics) {
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('admin')
   await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
   const result = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
@@ -212,7 +212,7 @@ test('4C4.csrf-and-tampered-cookie-recovery', async ({ page, context, diagnostic
   expect(await me(page, diagnostics)).toEqual({ status: 401, admin: false, sanitizedProblem: true })
   diagnostics.stage('login-document')
   await page.goto('/login', { timeout: 10_000 })
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
 
   // Change an early signature byte, not padding bits at the end. Never sign a
   // fabricated token, read JWT_SECRET, alter claims or replay the intact token.

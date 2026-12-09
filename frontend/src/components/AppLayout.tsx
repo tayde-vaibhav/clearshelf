@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link as RouterLink, NavLink, Outlet, useNavigate } from 'react-router'
-import { AppBar, Avatar, Box, Button, Chip, Container, IconButton, Menu, MenuItem, Stack, Toolbar, Tooltip, Typography } from '@mui/material'
+import { AppBar, Avatar, Box, Button, Container, IconButton, Menu, MenuItem, Stack, Toolbar, Tooltip } from '@mui/material'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded'
 import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import { useAuth } from '../auth/AuthContext'
+import brandLogo from '../assets/clearshelf.svg'
+import { AppShell } from './AppShell'
 
 export function AppLayout() {
   const { user, isAdmin, logout } = useAuth()
@@ -24,12 +26,12 @@ export function AppLayout() {
   }
 
   return (
-    <Box className="app-frame">
+    <AppShell header={
       <AppBar position="sticky" color="inherit" elevation={0} className="topbar">
         <Toolbar className="topbar-inner">
-          <RouterLink className="brand" to="/dashboard" aria-label="FFieldnote. home">
-            <span className="brand-mark" aria-hidden="true">F</span>
-            <span>Fieldnote<span className="brand-period" aria-hidden="true">.</span></span>
+          <RouterLink className="brand" to="/dashboard" aria-label="Clearshelf home">
+            <span className="brand-mark" aria-hidden="true"><img src={brandLogo} alt="" /></span>
+            <span>Clearshelf<span className="brand-period" aria-hidden="true">.</span></span>
           </RouterLink>
           <Box component="nav" className="main-nav" aria-label="Main navigation">
             <NavLink to="/dashboard" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
@@ -55,15 +57,10 @@ export function AppLayout() {
           </Stack>
         </Toolbar>
       </AppBar>
-
-      <Container maxWidth="xl" component="main" className="main-content">
+    }>
+      <Container maxWidth="xl" className="main-content">
         <Outlet />
       </Container>
-
-      <Box component="footer" className="app-footer">
-        <Typography variant="caption">FIELDNOTE INVENTORY</Typography>
-        <Chip size="small" label="Connected workspace" className="footer-chip" />
-      </Box>
-    </Box>
+    </AppShell>
   )
 }

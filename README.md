@@ -1,5 +1,26 @@
 # spring-react-demo
 
+The product workspace is branded **Clearshelf**. Its shared shelf-style SVG
+logo appears on login, in the authenticated header and as the favicon; browser
+metadata, footer, image descriptions and synthetic catalog previews use the
+same name. Historical design/QA records may still refer to the former Fieldnote
+branding and are retained as evidence, not current UI copy.
+
+The login headline, “Your product catalog, clearly in view.”, uses responsive
+container-based sizing to fit one line. Offline candidate checks passed at
+320, 375, 380, 381, 390, 768, 1280, 1440 and 1920px without horizontal headline
+overflow or header-brand/navigation overlap. Narrow phones use smaller text
+(about 12.7px at 320px). External font requests were blocked, so these checks
+used fallback fonts; production-font and live runtime visual checks are not
+claimed. Synthetic desktop/mobile previews were recaptured without real data.
+
+After rebranding, all 399 tests and existing coverage gates passed; lint,
+test/E2E TypeScript checks and production build also passed. The existing
+large-JavaScript-chunk warning remains. E2E selectors were updated, but live
+Playwright/I6 runs were not performed. Restart the standalone frontend manually
+after the new build to activate it; backend/Mongo need no restart. See
+[the standalone server instructions](#standalone-frontend-html-server-nonce-csp-candidate).
+
 ## Structure
 
 - backend/ — Spring Boot API
@@ -13,6 +34,7 @@
 - [QA Evidence Index](docs/qa/README.md) — Historical QA reports, security assessments, verification evidence, and supporting tooling.
 - [Test Codification Plan](TEST-CODIFICATION-PLAN.md) — Test coverage objectives, implementation scope, and remaining work.
 - [Security Guidance](SECURITY.md) — Authentication, cookie security, development safeguards, and documented limitations.
+- [Login design](LOGIN-DESIGN.md) — Fieldnote public entry design, preserved sign-in contract, preview provenance, and pending verification.
 
 The QA reports include both completed verification and historical findings or proposals. Consult each report's recorded scope and limitations before interpreting its results.
 
@@ -59,6 +81,26 @@ The legacy `GET /app-test` controller is not used by this frontend and is
 blocked by the backend's default-deny security rules; it is not a public
 connectivity check. Use the health check documented below instead.
 
+## Public sign-in design
+
+The `/login` redesign describes Fieldnote as a product catalog workspace:
+"Your product catalog, clearly in view." The first implementation checkpoint
+contains the hero, responsive sign-in shelf, and a static catalog preview with
+illustrative data, not a public catalog API. Authentication and protected routes
+are unchanged. Lower-page sections and verification remain pending; see the
+[design record](LOGIN-DESIGN.md).
+
+The standalone Node server serves an existing production build, without HMR.
+These source changes require an approved frontend build and then a frontend
+server restart to become visible. No backend or MongoDB restart is needed.
+Follow the [standalone launch instructions](#standalone-frontend-html-server-nonce-csp-candidate);
+do not start a second server on port 5173.
+
+The default browser E2E suite (`npm run test:e2e`, including
+`./scripts/verify.sh --e2e`) targets this standalone production server. Build
+the frontend and restart `npm start` after frontend source or build changes;
+backend-only changes require only the backend restart.
+
 ## Frontend development security headers
 
 `npm run dev` adds a development-only CSP, `X-Frame-Options: DENY` and
@@ -81,14 +123,20 @@ passwords and do not create products:
 ```bash
 cd frontend
 npm run test -- security-headers.test.ts
-npm run test:e2e -- e2e/security-headers.e2e.ts
+npm run test:e2e:dev-security
 ```
 
-The browser smoke requires the existing local frontend and cached Chromium; it
+The browser smoke requires the Vite development server (`npm run dev`) on port
+5173 and cached Chromium; it
 does not start services or download a browser. It tests real header/CSP behavior,
 rendering, chart navigation and state-preserving Fast Refresh with intercepted
 test-only API/module responses, without editing app source or contacting outside
 hosts. Screenshots, traces, videos and stored authentication state stay disabled.
+
+Stop `npm start` before launching `npm run dev` for this check, and use only one
+frontend server on port 5173. This dev-security project is intentionally
+separate from the production E2E project because the two servers emit different
+CSP policies and the dev server provides React Fast Refresh.
 
 Production builds and Vite preview do not install this dev policy. Static build
 files cannot set HTTP headers: the eventual HTTPS/static/reverse-proxy host
@@ -189,6 +237,42 @@ From `backend/springreactdemo/`, run:
 ```bash
 ./mvnw clean verify
 ```
+
+The I4 Batch C focused offline run **FAILED: 39 tests, 30 passed, nine failed,
+zero errors/skips** (2026-12-07). Five HTTP cases exposed malformed prices
+returning 500 and malformed/overflowing page or size values silently returning
+200 instead of 400. Four service cases reached an empty-sort assertion that
+compares different empty document implementations; their preceding exact
+count/find query-shape assertions passed. The subsequently approved correction
+passed its focused offline rerun: **49 tests, zero failures/errors/skips**
+(2026-12-07; Maven 17.698 seconds, overall runner 30.1 seconds). The earlier
+failure remains recorded rather than waived.
+[ProductServiceTest](backend/springreactdemo/src/test/java/com/vaibhav/springreactdemo/product/ProductServiceTest.java)
+adds four Docker-free query-capture cases, preserving its eight existing tests.
+[ProductWriteSecurityIntegrationTest](backend/springreactdemo/src/test/java/com/vaibhav/springreactdemo/product/ProductWriteSecurityIntegrationTest.java)
+now contains 37 real HTTP/security/service/repository/auditing cases against owned
+Mongo: malformed filters, strict unknown-field rejection, persisted GET
+snapshots, generated fields and stale-version conflicts. It uses runtime-signed
+synthetic ADMIN cookies, not development credentials. Exact `qa-` fixture
+cleanup runs in `finally` and restores the owned database's initial count;
+it neither assumes nor modifies the development database's 500 products.
+The corrected focused run compiled successfully, cleaned both temporary owned containers
+and left development Mongo and source files unchanged. Packaging and full
+coverage gates were not run. Further execution, containers and any production
+fixes remain separately QA-gated. The correction maps argument-conversion
+failures to the existing sanitized 400 parameter ProblemDetail, validates raw
+pagination integers and checks empty count-query sorting without relying on
+document implementation equality. If supplied, `page` must be a non-negative
+32-bit integer and `size` a positive 32-bit integer; blank, malformed and
+overflowing values return 400. Omitted values retain defaults (page 0, size 20),
+valid large sizes remain capped at 100, and the offset cap remains 10,000.
+Six additional invalid-pagination cases and four default/valid/cap checks
+guard this behavior without changing existing assertions. All 49 focused
+results passed (12 service + 37 integration), including all 21 invalid-filter
+cases, four valid/default/cap cases and the actual persistence/version checks.
+A later full build expects 422 tests and has not run on the correction.
+A manual backend restart will be needed to activate it locally after full
+verification; none was performed.
 
 Test-scoped `spring-boot-testcontainers` `4.1.2` and
 `testcontainers-mongodb` `2.0.5` are managed by the existing Boot parent.
@@ -324,9 +408,11 @@ Measured baseline from the 296-test fresh-clone build of `9e38c62`:
 | Security package           | 93.49% (244/261) |   75.56% (68/90) |
 
 These role groups overlap the security package and must not be added together.
-The weakest selected class, `ProductService`, has 80.56% line coverage; its
-`getById` and `getStats` methods are uncovered. `LoginRateLimiter` has 73.68%
-line coverage and 68.18% branch coverage, including unexecuted expired-client
+The weakest selected class, `ProductService`, has 80.56% line coverage. Its
+`getByIdThrowsWhenProductDoesNotExist` test covers the not-found path, but the
+successful-return path of `getById` and the `getStats` method remain uncovered.
+`LoginRateLimiter` has 73.68% line coverage and 68.18% branch coverage,
+including unexecuted expired-client
 cleanup. These gaps remain visible, not excluded. The initial security branch
 gate uses its measured 75.56% rounded down to 75%; raising it needs further
 tests and approval.
@@ -481,9 +567,88 @@ From `frontend/`, after installing the lockfile's development dependencies:
 npm run lint
 npm run lint:security
 npm run test
+npm run typecheck:test
+npm run test:coverage
 npm run typecheck:e2e
 npm run build
 ```
+
+Frontend unit/component tests use separate Vitest Node and jsdom projects.
+The existing Node/server/QA-helper tests remain in Node; component tests use
+React Testing Library, user-event, jest-dom and MSW's Node interceptor. Test
+configuration does not load local dotenv files or enable the development proxy.
+No running frontend/backend/MongoDB or real credentials are required. Component
+requests must have explicit MSW handlers; the MSW 3 `onUnhandledFrame` hook
+blocks unhandled traffic without printing headers or bodies. An after-test
+counter also fails the case if a component swallows the synthetic error;
+only the deliberate guard smoke test expects one blocked frame.
+Test handlers, DOM, timers and storage are
+reset between cases, and provider helpers create an isolated QueryClient.
+
+`npm run test:coverage` measures all application TypeScript/TSX under `src/`,
+including unimported modules and the bootstrap, excluding only tests and type
+declarations. Node/server/QA-helper code is not included in this application
+percentage. Ignored `frontend/coverage/` contains HTML, LCOV and JSON-summary
+reports. `npm run test:coverage` enforces the approved global thresholds: 80%
+lines, 80% statements, 75% functions and 75% branches. It exits non-zero if a
+minimum is missed. Ordinary `npm run test` and `npm run build` do not collect
+coverage or enforce this gate; CI/wrappers must explicitly run `test:coverage`.
+The first threshold-verification run exposed a mount-time debounce bug: an
+unchanged search could reset an early Next click to page 0. The approved fix
+skips scheduling when normalized input equals the applied search, retaining
+the 350ms debounce/page reset for real changes. Three preservation regressions
+replace the temporary diagnostic, covering initial/whitespace-only/applied-search
+no-ops; existing debounce and pagination assertions remain intact.
+The corrected full gated run passed **399 tests in 22 files** with **83.10%
+lines, 84.13% statements, 75% functions and 76.56% branches**; all approved
+thresholds passed. A separate negative control previously proved deficits
+return non-zero. Function coverage is exactly at its gate, without headroom.
+I5 is complete; the following earlier results are historical milestones.
+For the standalone production frontend, restart `npm start` manually after
+this rebuilt bundle to activate the fix; backend/Mongo restart is unnecessary.
+
+I5-B infrastructure verification passed 345 tests in 16 files (342 existing
+tests plus three setup smoke cases). Baseline application coverage is 12.24%
+lines, 11.14% statements, 9.09% functions and 9.96% branches. All 13 application
+TS/TSX modules are represented, including unimported UI and bootstrap modules;
+server/QA-helper code is excluded from the percentage. This is not completion
+of I5's auth/routes/list/form component-test batches or browser coverage.
+
+I5-C subsequently added 18 MSW-backed login/session/route/role cases, bringing
+the full suite to 363 passing tests in 19 files. Application coverage at that stage was
+57.82% lines, 53.71% statements, 45.45% functions and 46.84% branches. Login and
+auth-context line coverage are both 100%, but branch coverage is 92.30% and
+60% respectively; this does not imply every authentication edge case is covered.
+The tests use the real auth provider and route guards, synthetic fixtures only,
+and no backend or database. App-route tests retain the real QueryClient behavior
+but disable retries/cache retention and clear the private client after each case.
+Fetch credential mode is observed at the application boundary, because MSW's
+reconstructed request did not preserve that property. DOM-query error snapshots
+are omitted to prevent form values appearing in failure output. Product-list
+behavior and form-validation/409 batches were still pending at that stage.
+
+I5-D added 33 list/form component cases; the full suite now passes 396 tests in
+21 files. Application coverage at that stage was 82.99% lines, 84% statements, 75%
+functions and 76.41% branches. Tests exercise loading/empty/error/retry,
+350ms debounced search, pagination/sort/filter parameters, client/server field
+errors, declared-field POSTs, version-aware PUTs, pending state and 409 retention
+of unsaved input without silent retry. All mutations are MSW-only; no live data.
+Form coverage is 96.25% lines/90.15% branches; list coverage is 77.77%/72.13%.
+Approved global thresholds are 80% lines/statements and 75%
+functions/branches, enforced by `test:coverage`. These are aggregate gates, not a
+per-file 80% guarantee. Bootstrap, dashboard, not-found/error-boundary and
+delete-dialog paths remain incompletely covered by Vitest (browser evidence is
+separate). All application modules remain included in the coverage denominator.
+
+Vitest and the dev-only V8 provider are pinned to `5.1.0`; a single npm
+`overrides.vitest` entry keeps nested Vitest references aligned. Without that
+alignment, npm 9/10 peer resolution crashed with `edgesOut` while traversing
+optional browser dependencies, even in a minimal manifest. The correction
+preserved all previously locked package versions; do not bypass peer checks.
+jsdom is intentionally pinned
+to `29.1.1`, compatible with the inspected Node `22.22.1`; newer jsdom `31.0.1`
+requires at least Node `22.22.2` on the Node 22 line. Installing test dependencies
+does not require restarting application services.
 
 Normal lint retains the existing React/TypeScript checks and now also checks
 standalone `.mjs` QA runners using Node globals and recommended JavaScript
@@ -665,11 +830,26 @@ In another terminal, check the aggregate Actuator health status:
 curl --fail http://localhost:8080/actuator/health
 ```
 
-Expect aggregate `status: "UP"` when the application and its enabled health
-indicators, including MongoDB, are healthy. The public response hides component
-names and details (it may include health-group names), so this command does not
-display a named MongoDB indicator or connection details. Keep those details
-hidden; do not expose additional Actuator endpoints for this check.
+The public contract is exactly `{"status":"UP"}` when the application and its
+enabled health indicators, including MongoDB, are healthy. The narrowly scoped
+[health response advice](backend/springreactdemo/src/main/java/com/vaibhav/springreactdemo/api/PublicHealthResponseAdvice.java)
+projects only `GET /actuator/health` to a status-only DTO. It hides group names
+as well as component/connection details, without changing the original HTTP
+status or headers. Health evaluation, enabled probes, probe subpaths and access
+rules remain unchanged; do not expose additional Actuator endpoints for this
+check. Unhealthy status codes are not converted to HTTP 200.
+
+The I4 correction passed focused offline verification: 76 tests, zero failures,
+errors or skips, including the real Boot status-only response and scope/status
+preservation units. Full offline `clean verify` subsequently passed 381 tests
+with zero failures/errors/skips, packaging and all unchanged JaCoCo gates
+(Maven time 48.395 seconds). This verifies the working tree, not a fresh clone.
+After the user manually restarted the backend, a separately approved anonymous
+GET to `http://localhost:8080/actuator/health` passed on 2026-12-07: HTTP 200,
+JSON content type and exactly `{"status":"UP"}`, with no group/component/
+detail fields. The correction is active on that restarted local backend.
+No MongoDB/frontend restart was performed by the agent; automated tests used
+their own contexts and left development services unchanged.
 
 To stop MongoDB without deleting its named data volume, run
 `docker compose down`. Use `docker compose down -v` only when intentionally

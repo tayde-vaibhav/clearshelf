@@ -65,7 +65,7 @@ test('H2.nonce-response-cache-coherence', async ({ page, context }) => {
   const evidence = await isolate(page, context, false)
   const response = await page.goto('/login')
   expect(response?.status()).toBe(200)
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   const result = await page.evaluate(async () => {
     const initial = document.querySelector<HTMLMetaElement>('meta[name="app-style-nonce"]')!.content
     const requests = await Promise.all(Array.from({ length: 6 }, async (_, index) => {
@@ -103,7 +103,7 @@ test('H2.nonce-response-cache-coherence', async ({ page, context }) => {
 test('H2.nonce-negative-and-positive-controls', async ({ page, context }) => {
   const evidence = await isolate(page, context, false)
   await page.goto('/login')
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   await healthy(page, evidence)
   const result = await page.evaluate(async () => {
     const root = document.createElement('section')

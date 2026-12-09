@@ -95,7 +95,6 @@ test('E9.routing-boundary-offline-recovery', async ({ page, context }) => {
       const search = page.getByRole('textbox', { name: 'Search products', exact: true })
       const term = 'qa-e9-offline-no-matching-product'
       await search.fill(term)
-      await page.clock.runFor(400) // Complete the app's 350-ms debounce while offline.
       await expect(search).toHaveValue(term)
       await expect(page.getByRole('heading', { name: 'Products', exact: true })).toBeVisible()
       await expect(page.locator('.fatal-error')).toHaveCount(0)

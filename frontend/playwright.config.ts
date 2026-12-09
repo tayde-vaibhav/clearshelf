@@ -16,6 +16,23 @@ export default defineConfig({
   quiet: true,
   reporter: [['./e2e/support/safe-reporter.ts']],
   outputDir: './test-results',
+  globalTeardown: './e2e/support/uat-global-teardown.ts',
+  projects: [
+    {
+      name: 'default',
+      testMatch: '**/*.e2e.ts',
+      testIgnore: ['**/*.uat.e2e.ts', '**/security-headers.e2e.ts'],
+    },
+    {
+      name: 'dev-security',
+      testMatch: '**/security-headers.e2e.ts',
+    },
+    {
+      name: 'uat',
+      testMatch: '**/*.uat.e2e.ts',
+      grep: /@uat/,
+    },
+  ],
   use: {
     baseURL: 'http://localhost:5173',
     browserName: 'chromium',

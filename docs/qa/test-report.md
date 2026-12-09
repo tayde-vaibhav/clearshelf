@@ -1596,3 +1596,1607 @@ Paths below are under backend/springreactdemo/src/test/java/com/vaibhav/springre
 Only the QA report was changed for this assessment. New file names above are proposals, not existing deliverables. README/root-roadmap test inventory and the successful-getById coverage clarification need separate documentation approval before editing. No I4 batch is approved yet; no test execution/implementation or I5 work has started.
 
 Next approval: Implement only I4 Batch A's five proposed cases in the new AuthAbuseSecurityIntegrationTest.java, with README coverage-wording clarification and TEST-CODIFICATION-PLAN.md inventory/progress updates (yes / skip / stop)? Preserve all existing tests and gates, add no dependencies and change no production code. Show the diff before requesting focused/full build and owned-container execution approval. Batches B/C and any production fixes remain separate gates.
+
+## I4 Batch A implementation — 2026-12-07
+
+[I4-A-IMPLEMENTATION] JWT/login-abuse regression implementation - PASSED
+
+What I ran: Read the repository/security/QA instructions and relevant source;
+confirmed a clean showcase-app branch before editing; added the approved test
+class, corrected README coverage wording, updated the root roadmap and checked
+diff whitespace and editor diagnostics. No Maven, tests or containers ran.
+
+Result: Added AuthAbuseSecurityIntegrationTest with five scenario groups (ten
+planned JUnit invocations): alg=none rejection with signed positive control;
+expired/tampered-cookie recovery with CSRF enforcement; real login throttling
+including forwarding-header non-bypass and independent-peer control; identical
+unknown-user/wrong-password problems; operator-object/unknown-login-field 400s.
+The real MVC/security/DAO/BCrypt/JWT/limiter path is retained with mocked
+UserRepository/ProductService and the owned Mongo import/isolation initializer.
+All sensitive fixture values are runtime-generated and kept in memory; MockMvc
+printing is disabled and assertions/parser failures do not dump response values.
+README now distinguishes the existing getById not-found test from its missing
+successful-return coverage. Production source, dependencies, existing tests,
+coverage gates and development services were unchanged.
+
+This is implementation-only status, not an I4 execution pass. Compilation and
+all ten test outcomes remain UNRUN. Batches B/C remain separately gated.
+
+Next approval: Run I4-A-FOCUSED with offline Maven and owned Mongo Testcontainers
+using cached images only (no downloads), bounded to four minutes? Proposed
+module command: ./mvnw -o -B -ntp -Dtest=AuthAbuseSecurityIntegrationTest
+-Dspring.test.mockmvc.print=NONE test. Build outputs and ephemeral owned test
+containers may be created; no development-service restart/data changes or Git
+operations. Report any missing cache/Docker prerequisite instead of downloading
+or weakening isolation. Full clean verify requires separate approval.
+
+## I4 Batch A focused verification — 2026-12-07
+
+[I4-A-FOCUSED] JWT/login-abuse regression verification - PASSED
+
+What I ran: Offline Maven test for AuthAbuseSecurityIntegrationTest only,
+with explicit secret-free Maven settings, MockMvc printing NONE, a 185-second
+Maven process bound and a database/credential/configuration-free child
+environment. Checked cached images, local Docker, owned-container cleanup,
+development Mongo state and source preservation. No real credentials were used.
+
+Result: Ten tests passed; zero failures, errors or skips; BUILD SUCCESS.
+Maven time was 22.524 seconds, test-class time 15.84 seconds and overall runner
+time 35.0 seconds. Compilation and all five scenario groups completed.
+Two owned containers started; zero new Testcontainers resources remained.
+Development Mongo identity/state/start time/health and source HEAD/status/
+contents were unchanged. No downloads or existing-service restarts occurred.
+
+Harness note: The first one-shot Node wrapper failed on ambiguous module
+format before Maven or container startup. The corrected explicit ES-module
+invocation ran the approved test successfully; no repository code changed to
+resolve that tooling issue. Sandbox restrictions required approved outside-
+sandbox access to the existing Maven cache and local Docker socket.
+
+The root roadmap now records this focused result. No production, dependency,
+existing-test or coverage-gate changes were made. Full clean verify and I4
+Batches B/C remain unrun and require separate approval.
+
+Next approval: Run I4-A-FULL-VERIFY offline, bounded to four minutes, including
+all backend regressions, packaging and existing JaCoCo gates, with cached images
+and owned Mongo Testcontainers only? It may create build outputs and temporary
+owned containers; no downloads, development-service changes or Git operations.
+
+## I4 Batch A full verification — 2026-12-07
+
+[I4-A-FULL-VERIFY] Full backend regression verification - PASSED
+
+What I ran: Offline ./mvnw clean verify with explicit secret-free Maven settings,
+MockMvc printing NONE and a 185-second Maven process bound. Reused the reviewed
+I3 verification safeguards in memory with the expected total updated to 306
+(296 existing plus ten Batch A), an explicit ten-case Batch A result check and
+source fingerprints extended to the new test and QA report. No runner file or
+test assertion was modified. Maven's child environment excluded database,
+development credentials, JWT, Spring and JVM configuration overrides.
+
+Result: 306 tests passed; zero failures, errors or skips; BUILD SUCCESS.
+All ten Batch A cases and owned Mongo ping/isolation/product persistence,
+auditing/version/cleanup regressions passed. Packaging and JaCoCo HTML/XML
+completed; jacoco-check executed and all existing coverage gates were met.
+Maven time was 42.417 seconds; overall runner time was 53.4 seconds.
+Six owned containers started and zero new Testcontainers resources remained;
+development Mongo identity/state/start time/health and source HEAD/status/
+contents were unchanged. No downloads or existing-service changes occurred.
+
+Recorded the result and next Batch B inventory in the root roadmap. This is a
+working-tree Batch A pass, not a fresh-clone result or completion of all I4.
+No production code, dependencies, existing tests or coverage gates changed.
+
+Next approval: Implement I4 Batch B's previously proposed nine CORS/CSRF/HTTP/
+cookie/configuration contract groups and update the roadmap/QA documentation?
+New WebSecurityContractIntegrationTest and AuthCookiePolicyTest plus additive
+SecurityConfigurationTest cases only; retain every existing assertion. No
+production/dependency/gate changes; show the diff before seeking separate
+runtime/container approval. Batch C remains separately gated.
+
+## I4 Batch B implementation — 2026-12-07
+
+[I4-B-IMPLEMENTATION] HTTP/configuration regression implementation - PASSED
+
+What I ran: Read repository/security/QA instructions and relevant source;
+confirmed showcase-app and preserved the existing Batch A working-tree edits;
+added WebSecurityContractIntegrationTest and AuthCookiePolicyTest, extended
+SecurityConfigurationTest additively, updated the root roadmap and performed
+static diff/editor checks. No Maven, tests or containers ran.
+
+Result: Nine approved contract groups are represented by 54 additional planned
+invocations: 36 real-chain integration cases, eight profile-cookie units and
+ten additive CORS configuration units. The focused three-class selection also
+includes the original wildcard test (55 planned results). Existing assertions,
+production code, dependencies and coverage gates are unchanged.
+Runtime-generated fixtures remain in memory; printing and sensitive-value
+failure dumps are avoided. The Boot test retains owned Mongo isolation and
+does not override CORS/management/docs YAML or use development credentials/data.
+MockMvc header/cookie checks do not establish browser/ingress wire behavior.
+
+This is implementation-only status. Compilation and runtime outcomes remain
+UNRUN; no Batch B pass or 360-test full-build result is claimed.
+
+Next approval: Run I4-B-FOCUSED offline for WebSecurityContractIntegrationTest,
+AuthCookiePolicyTest and SecurityConfigurationTest (55 planned invocations),
+bounded to four minutes, with cached images and owned Mongo Testcontainers
+only? It may create build outputs and temporary containers. No downloads,
+existing-service restarts, development-data changes or Git operations. Show
+failures without weakening expectations; any production fix requires separate
+approval. Full verification and Batch C remain separately gated.
+
+## I4 Batch B focused verification — 2026-12-07
+
+[I4-B-FOCUSED] HTTP/configuration regression verification - FAILED
+
+What I ran: Offline Maven test for WebSecurityContractIntegrationTest,
+AuthCookiePolicyTest and SecurityConfigurationTest, with explicit secret-free
+settings, MockMvc printing NONE, a 185-second Maven process bound and no
+database/development-credential/configuration environment overrides. Read-only
+cached Spring metadata was inspected afterward; no additional tests ran.
+
+Result: 55 tests completed: 50 passed, five assertion failures, zero errors or
+skips; Maven time 23.471 seconds, overall runner time 35.9 seconds.
+WebSecurityContractIntegrationTest: 36 tests/one failure; AuthCookiePolicyTest:
+eight tests/four failures; SecurityConfigurationTest: 11 tests/no failures.
+Compilation succeeded. Two owned containers started, zero new resources
+remained, and development Mongo identity/state/start time/health and source
+HEAD/status/contents were unchanged. No downloads or existing-service changes.
+
+Failures, likely causes and proposed corrections (NOT applied):
+
+- AuthCookiePolicyTest.csrfCookieRemainsReadableWithProfileAppropriateSecureFlag,
+  line 70, all four profiles: combined root-path/SameSite assertion failed.
+  Cached dependency metadata confirms the standard servlet cookie retains its
+  SameSite attribute but the mock header renderer includes SameSite specially
+  only for MockCookie. Inspect the saved cookie object/attribute in this unit,
+  retaining every original flag/scope/value check and the access/logout header
+  checks. This is a proposed test-harness correction, not weakened policy.
+- WebSecurityContractIntegrationTest.healthIsPublicAndShowsOnlyStatus, line 277:
+  HTTP 200 passed but exact status-only payload equality failed. Actual payload
+  was not captured by the secret-safe harness; its discrepancy is unconfirmed.
+  Add a sanitized top-level-key/allowlisted-status diagnostic while retaining
+  the exact assertion, then decide whether any separately approved production
+  fix is needed. Do not assume a cause or accept extra fields without evidence.
+
+Recorded this failure and proposals in the root roadmap. No test assertions or
+production code were modified after failure. Packaging/JaCoCo gates and full
+Batch B verification remain unrun; no passing I4 result is claimed.
+
+Next approval: Apply only the cookie-unit harness correction and sanitized
+health diagnostic, retaining all original contracts? Show the diff before
+requesting separate permission to rerun I4-B-FOCUSED. Production corrections,
+full verification and Batch C require separate approval.
+
+## I4 Batch B approved test-only correction/diagnostic — 2026-12-07
+
+[I4-B-TEST-HARNESS] Cookie inspection correction and health diagnostic - PASSED
+(implementation only)
+
+What I ran: Confirmed showcase-app and preserved existing changes; applied the
+approved edits to AuthCookiePolicyTest and WebSecurityContractIntegrationTest,
+updated the root roadmap and performed static diff/editor checks. No Maven,
+runtime tests, containers, downloads or services ran.
+
+Result: CSRF cookie units now inspect the saved servlet Cookie and its exact
+SameSite=Lax attribute, retaining single-cookie/header presence, name, root
+path, readable, profile-Secure and generated-value assertions. The access and
+logout raw-header tests are unchanged. The health assertion remains exact
+status-only/UP, with a lazy failure diagnostic limited to allowlisted top-level
+key names/statuses, a bounded unknown-key count and fixed shape labels.
+No arbitrary keys, nested values, response body, class names, credentials,
+tokens or cookie values enter the diagnostic. Production code, dependencies,
+coverage gates and other tests are unchanged.
+
+Latest runtime evidence remains 50 passes/five failures; the revised tests are
+UNRUN. Health root cause is still unconfirmed and no production fix is applied.
+
+Next approval: Rerun I4-B-FOCUSED offline for the same three classes (55 expected
+results), bounded to four minutes, using cached images and owned Mongo only?
+Build outputs and temporary owned containers are expected; no downloads,
+existing-service restarts, development-data changes or Git operations. Report
+sanitized health diagnostics if it still fails, without relaxing the contract.
+
+## I4 Batch B focused rerun — 2026-12-07
+
+[I4-B-FOCUSED-RERUN] HTTP/configuration regression verification - FAILED
+
+What I ran: Offline Maven test for the same three classes, with explicit
+secret-free settings, MockMvc printing NONE, a 185-second Maven process bound,
+owned Mongo and no database/development-credential/configuration environment
+overrides. Extracted only the allowlisted health diagnostic. Read cached Boot
+4.1.2 health metadata afterward; no additional test/service operations ran.
+
+Result: 55 tests: 54 passes, one failure, zero errors/skips. Maven time 20.218
+seconds; overall runner time 32.6 seconds. Cookie-policy tests passed 8/8,
+configuration tests 11/11, and web-security integration tests 35/36.
+Two owned containers started; zero new Testcontainers resources remained;
+development Mongo identity/state/start time/health and source HEAD/status/
+contents were unchanged. No downloads or existing-service changes occurred.
+
+Remaining failure: WebSecurityContractIntegrationTest.healthIsPublicAndShowsOnlyStatus,
+line 278. Safe diagnostic: knownKeys=[status, groups]; otherKeyCount=0;
+status=UP; statusShape=string. No nested data/group names/raw response printed.
+The four cookie failures are resolved by the approved test-only inspection
+correction. The remaining failure is the strict public-health representation,
+not Mongo connectivity: status is UP but an additional groups field is exposed.
+
+Cached Boot metadata confirms probes default to enabled and there is no
+management.endpoint.health.show-groups property. The root health descriptor
+exposes groups independently of hidden details/components. Proposed correction,
+NOT applied: narrowly scope response advice to GET /actuator/health and return
+only its status, preserving HTTP status/headers, enabled probes and other
+responses. Add scope/status-preservation regressions and the related public-
+health documentation. Keep the exact status-only assertion; do not disable
+probes or add an unsupported configuration property to make the test pass.
+
+Next approval: Implement this minimal production health-response correction,
+targeted tests and README/SECURITY/roadmap/QA documentation? Show the diff before
+separately requesting rerun/container approval. Full verification and Batch C
+remain unrun and separately gated. No production fix or assertion relaxation
+has been applied.
+
+## I4 Batch B approved health-response implementation — 2026-12-07
+
+[I4-B-HEALTH-IMPLEMENTATION] Status-only public health response - PASSED
+(implementation only)
+
+What I ran: Confirmed showcase-app and preserved existing changes; inspected
+the cached Boot health API without downloads; added PublicHealthResponseAdvice
+and 21 Docker-free regression cases in PublicHealthResponseAdviceTest. Updated
+README/SECURITY/root-roadmap guidance and performed static diff/editor checks.
+No Maven, runtime tests, containers or existing services ran.
+
+Result: Only actual Boot health descriptor bodies for root GET /actuator/health
+are projected to a status-only DTO, with servlet context prefixes supported.
+Actuator's response marker is retained; original HTTP codes/headers, probes,
+security rules, subpaths, other methods and non-health/ProblemDetail bodies
+are untouched. Unit cases assert exact serialized fields, four status/code
+combinations, independent header snapshots and the scope boundaries. The
+strict Boot integration assertion is unchanged; no dependency/gate changes.
+Documentation explicitly marks runtime verification pending and notes that a
+manual backend restart is needed after verification, not for isolated tests.
+
+Latest runtime evidence remains 54 passes/one failure; this implementation and
+all 21 added cases are UNRUN. No production health pass is claimed yet.
+
+Next approval: Run I4-B-FOCUSED-HEALTH offline for the same three Batch B classes
+plus PublicHealthResponseAdviceTest (76 expected results), bounded to four
+minutes, using cached images and owned Mongo only? Expected side effects:
+build outputs and temporary owned containers; no downloads, development-data
+changes, existing-service restarts or Git operations. Full verification and
+Batch C remain separately gated.
+
+## I4 Batch B focused health verification — 2026-12-07
+
+[I4-B-FOCUSED-HEALTH] Status-only health and security verification - FAILED
+
+What I ran: Offline Maven focused test for WebSecurityContractIntegrationTest,
+AuthCookiePolicyTest, SecurityConfigurationTest and PublicHealthResponseAdviceTest;
+explicit secret-free settings, MockMvc printing NONE, owned Mongo, a 185-second
+Maven process bound and no database/credential/configuration environment
+overrides. Inspected safe error-type/fixture diagnostics without printing raw
+reports or response bodies. No additional test run occurred.
+
+Result: 76 tests: 60 passes, zero assertion failures, 16 errors, zero skips.
+Compilation succeeded; Maven time 24.207 seconds, overall runner time 36.7
+seconds. All 55 Batch B cases passed: web integration 36/36 (including the
+unchanged real Boot exact status-only health test), cookie policy 8/8,
+configuration 11/11. Advice units passed 5/21, with 16 fixture-setup errors.
+Two owned containers started, zero new resources remained; development Mongo
+identity/state/start time/health and source HEAD/status/contents were unchanged.
+No downloads or existing-service changes occurred.
+
+Root cause: Mockito rejects directly mocking Boot's sealed abstract
+HealthDescriptor. The failing unit fixtures cannot be constructed; this is
+not a failed HTTP status-only health result. Proposed correction (NOT applied):
+replace the four mock(HealthDescriptor.class) fixture sites with mocks of the
+concrete final SystemHealthDescriptor root subtype, retaining the base-typed
+variables and every existing scope/status/header/serialization assertion.
+No production, dependency, global Mockito or coverage changes are needed.
+
+The root roadmap records this result. Full verification remains unrun; do not
+treat real Boot health success as a complete unit or full-build pass. The
+running backend is unchanged and still awaits manual restart after verification.
+
+Next approval: Apply only the four unit-fixture replacements and matching
+roadmap/QA documentation, then show the diff before requesting permission for
+another focused run? No fixes have been applied after this result.
+
+## I4 Batch B approved unit-fixture correction — 2026-12-07
+
+[I4-B-UNIT-FIXTURE-IMPLEMENTATION] Concrete health descriptor fixtures - PASSED
+(implementation only)
+
+What I ran: Confirmed showcase-app and preserved existing edits; replaced the
+four sealed-base mock targets in PublicHealthResponseAdviceTest with the
+concrete final SystemHealthDescriptor subtype. Added its import and a short
+explanatory comment. Updated the root roadmap and performed static editor,
+whitespace and assertion/production-source preservation checks.
+
+Result: All four fixture variables retain the HealthDescriptor base type;
+all assertions and the 21 unit invocations are unchanged. The sealed-base mock
+sites are gone. Production advice, dependencies, global Mockito configuration
+and coverage gates are unchanged. No Maven, tests, containers, downloads or
+existing-service operations ran. Latest runtime evidence remains 60 passes/
+16 setup errors; no corrected-fixture or full-build pass is claimed.
+
+Next approval: Rerun I4-B-FOCUSED-HEALTH offline across the same four classes
+(76 expected results), bounded to four minutes, with cached images and owned
+Mongo only? Build outputs and temporary owned containers are expected; no
+downloads, development-data changes, existing-service restarts or Git actions.
+Full verification and Batch C remain separately gated.
+
+## I4 Batch B corrected focused health rerun — 2026-12-07
+
+[I4-B-FOCUSED-HEALTH-RERUN] Health/security regression verification - PASSED
+
+What I ran: Offline Maven focused test across the same four classes, with
+explicit secret-free settings, MockMvc printing NONE, a 185-second Maven
+process bound and database/development-credential/configuration environment
+overrides absent. Retained local Docker/cache/source-preservation/cleanup
+safeguards and verified fresh per-class Surefire reports.
+
+Result: 76 tests passed; zero failures, errors or skips; BUILD SUCCESS.
+WebSecurityContractIntegrationTest passed 36/36, AuthCookiePolicyTest 8/8,
+SecurityConfigurationTest 11/11 and PublicHealthResponseAdviceTest 21/21.
+The strict real Boot status-only health and unit scope/status/header/
+serialization assertions passed without relaxation. Maven time was 20.269
+seconds; overall runner time 32.6 seconds. Two owned containers started,
+zero new resources remained; development Mongo identity/state/start time/
+health and source HEAD/status/contents were unchanged. No downloads or
+existing-service changes occurred.
+
+Updated README/SECURITY/roadmap to distinguish focused success from still-
+pending full verification and running-backend activation. Existing failures
+remain historical evidence. Packaging and JaCoCo gates did not run in this
+focused selection; no full-build or complete-I4 pass is claimed.
+
+Next approval: Run I4-B-FULL-VERIFY offline (381 expected results), including
+packaging and all existing JaCoCo gates, bounded to four minutes, with cached
+images and owned Mongo only? Build outputs and temporary owned containers are
+expected; no downloads, development-data changes, existing-service restarts or
+Git operations. Manual backend restart follows successful full verification;
+Batch C remains separately gated.
+
+## I4 Batch B full verification — 2026-12-07
+
+[I4-B-FULL-VERIFY] Full backend regression verification - PASSED
+
+What I ran: Offline ./mvnw clean verify with explicit secret-free settings,
+MockMvc printing NONE, a 185-second Maven process bound, cached images and
+owned Mongo. Retained all reviewed Docker/environment/source/cleanup checks;
+required 381 aggregate results and the exact passing counts for the five
+Batch A/B/health test classes. No database/development-credential/configuration
+overrides entered the Maven child environment.
+
+Result: 381 tests passed; zero failures, errors or skips; BUILD SUCCESS.
+Packaging and JaCoCo HTML/XML completed; jacoco-check executed with all
+unchanged coverage gates met. Owned Mongo ping/isolation and actual product
+persistence/auditing/version/cleanup regressions passed. Maven time was 48.395
+seconds; overall runner time 59.4 seconds. Seven owned containers started,
+zero new resources remained; development Mongo identity/state/start time/
+health and source HEAD/status/contents were unchanged. No downloads or
+existing-service operations occurred.
+
+Updated README/SECURITY/roadmap with the full result and activation boundary.
+This is working-tree verification, not a new fresh-clone result or complete
+I4 status. Prior failures remain recorded. No code/assertion/gate changes or
+agent Git mutations were made during verification.
+
+Backend restart handoff: full verification PASSED, so the user may now stop
+and restart only the backend manually in its existing VS Code terminal with
+the usual dev environment/command. No Mongo or frontend restart is required.
+The agent has not restarted anything or claimed the running process includes
+the correction. Await the user's restart/UP confirmation.
+
+Next approval: after restart, run I4-B-RUNTIME-HEALTH, a read-only GET to
+http://localhost:8080/actuator/health validating HTTP status and exact
+status-only JSON, without printing credentials, cookies or internal details?
+No writes, downloads or service operations. Batch C remains separately gated.
+
+## I4 Batch B post-restart runtime health — 2026-12-07
+
+[I4-B-RUNTIME-HEALTH] Anonymous local status-only health verification - PASSED
+
+What I ran: One approved anonymous GET to http://localhost:8080/actuator/health
+after the user confirmed the manual backend restart. Checked HTTP status,
+JSON content type and exact status-only/UP shape in memory; no credentials
+sent, redirects followed or raw response/header/cookie values printed.
+
+Result: HTTP 200; JSON content type; exactly one status field with value UP;
+no groups, components, details or unknown fields. Request elapsed 242 ms.
+No data writes, downloads, containers or agent service operations occurred.
+The sandbox initially denied socket access with EPERM; approved outside-
+sandbox execution succeeded. This was a tooling restriction, not an API failure.
+
+Updated README/SECURITY/root-roadmap with confirmed local activation. Batch B
+is complete: 76 focused cases, 381 full-build tests, packaging/JaCoCo gates and
+the post-restart local health contract passed. This is not completion of I4;
+Batch C still needs separate implementation and runtime approvals.
+
+Next approval: Implement Batch C's four previously proposed product query/
+typed-input/strict-write/owned-persistence groups and matching documentation?
+Additive ProductServiceTest cases plus ProductWriteSecurityIntegrationTest;
+no production/dependency/gate changes, and preserve every existing assertion.
+Show the diff before separately requesting builds or owned-container use.
+If the new 400-contract tests uncover a current 500, report it and seek a
+separate production fix rather than weakening the expected behavior.
+
+## I4 Batch C implementation — 2026-12-07
+
+[I4-C-IMPLEMENTATION] Product query and persistence security regressions - PASSED
+(implementation only)
+
+What I ran: Read project/security/QA rules and relevant product source/tests;
+confirmed showcase-app and preserved existing edits. Added four parameterized
+ProductServiceTest query cases and ProductWriteSecurityIntegrationTest; updated
+README/root-roadmap and performed static editor/whitespace plus existing-test/
+production-source preservation checks. No Maven, runtime tests or containers.
+
+Result: 31 additional planned invocations cover all four approved groups.
+The HTTP class has 27 cases: 15 malformed/operator/filter cases; six invalid
+POST fields; five invalid PUT fields with full persisted snapshots unchanged;
+one generated-field/current-update/stale-409 lifecycle. Query units capture
+both count/find shapes, typed bounds, scalar strings and bounded/stable paging.
+All eight previous service test bodies and production files are unchanged.
+Real Boot/security/service/repository/auditing use owned Mongo only; exact
+qa-name/category fixtures are cleaned in finally and restore the owned
+baseline, not the development count. Runtime fixtures use no real credentials;
+MockMvc printing/body/token/cookie dumps are avoided.
+
+Compilation/runtime outcomes are UNRUN. Static counts: 39 focused results
+expected (12 service + 27 integration), or 412 in a later full build. No
+production/dependency/gate changes or assertions weakened; no backend restart
+needed. Current typed-parameter gaps, if exposed, still require 400 and separate
+approval for a production fix rather than relaxed expectations.
+
+Next approval: Run I4-C-FOCUSED offline across those two classes, bounded to
+four minutes, using cached images and owned Mongo only? Expected side effects:
+build outputs and temporary owned containers/qa fixtures, with verified cleanup;
+no downloads, development-data changes, existing-service restarts or Git
+operations. Report failures before seeking fixes/full verification approval.
+
+## I4 Batch C focused verification — 2026-12-07
+
+[I4-C-FOCUSED] Product query and persistence security regressions - FAILED
+
+What I ran: Offline Maven test for ProductServiceTest and
+ProductWriteSecurityIntegrationTest, with explicit secret-free settings,
+MockMvc printing NONE, a 185-second process bound and cached images only.
+Required fresh reports for exactly these two classes (39 expected results);
+retained reviewed local-Docker/environment/source/cleanup checks. No database,
+development credentials or configuration overrides entered the child.
+
+Result: 39 tests ran: 30 passed, nine failed, zero errors/skips. Compilation
+succeeded. Service tests: 8/12 passed; HTTP/persistence tests: 22/27 passed.
+Two malformed-price cases returned 500, and three malformed/overflowing
+page/size cases returned 200, all instead of 400 (HTTP test line 117).
+Four service cases failed at line 193: plain Document versus Spring Data
+EmptyDocument, both empty. Exact count/find query-shape assertions before
+that line passed; later find paging/sort assertions were not reached.
+
+All eight existing service tests, ten other HTTP filter cases, six strict
+POST rejections, five rejected-PUT snapshot checks and the real generated-
+fields/current-update/stale-409 lifecycle passed. Fixture cleanup and owned
+baseline-count checks passed. Maven time: 20.680 seconds; overall: 33.1 seconds.
+Two owned containers started; zero new resources remained. Development Mongo
+identity/state/start time/health and source HEAD/status/contents were unchanged.
+No downloads, application restarts, development data changes or Git mutations.
+Packaging and full JaCoCo gates were not run; this does not complete I4.
+
+Likely cause and proposed fix: handle argument conversion exceptions as the
+existing sanitized 400 ProblemDetail, and validate raw numeric page/size inputs
+so resolver defaults cannot hide malformed/overflowing values. Preserve
+existing valid pagination behavior, caps and error type/title/status/field
+contracts. Correct the test's empty-sort representation comparison to a direct
+emptiness assertion, retaining every other query/bounds/sort check. No code,
+assertions, dependencies or coverage gates were changed during this run.
+README/root-roadmap updated with the actual failure and outstanding scope.
+
+Next approval: implement these minimal production/test corrections and matching
+documentation, then show the diff before separately seeking permission to
+rerun I4-C-FOCUSED? No backend restart is needed for documenting this result.
+
+## I4 Batch C approved correction — 2026-12-07
+
+[I4-C-CORRECTION] Minimal parameter handling and empty-sort assertion - PASSED
+(implementation/static checks only; runtime UNRUN)
+
+What I ran: Read project/security/QA rules, checked showcase-app and preserved
+existing changes; applied the approved two production corrections, one
+equivalent test assertion correction, additive boundary/compatibility cases
+and README/SECURITY/root-roadmap updates. Reviewed the production diff and ran
+editor diagnostics, whitespace and source-preservation checks. No Maven/tests.
+
+Result: Conversion errors now select the existing sanitized 400 parameter
+ProblemDetail instead of the generic 500 handler; no new error type/title/fields
+or logging was added. Raw page/size validation rejects malformed, blank,
+overflowing or out-of-range integers rather than accepting resolver defaults.
+Omitted values keep defaults; service size/offset caps and sorts are unchanged.
+The count-sort assertion now checks emptiness, not document implementation
+equality. Every other assertion in that file and all five existing HTTP test/
+cleanup method bodies are unchanged by source fingerprint checks.
+
+Six rejection cases and four valid/default/cap cases were added. Static
+inventory is now 49 focused invocations (12 service + 37 integration), or
+422 for a later full build. Editor diagnostics and whitespace checks passed.
+Unrelated production/service/security/health code, dependencies and coverage
+gates were unchanged. No downloads, data changes, containers, service restarts
+or Git mutations occurred. This is not a runtime pass; the preceding 39-case
+run remains FAILED until a separately approved rerun supplies new evidence.
+
+Next approval: Run I4-C-FOCUSED offline for the two product classes (49 expected
+results), within four minutes, using cached images and owned Mongo only?
+Side effects: build outputs, temporary owned containers and exact qa-fixtures
+with cleanup/count restoration checks; no development database changes,
+downloads or existing-service operations. Full verification and later manual
+backend restart remain separately gated; do not restart yet.
+
+## I4 Batch C corrected focused rerun — 2026-12-07
+
+[I4-C-FOCUSED] Product query and persistence security regressions - PASSED
+
+What I ran: Approved offline Maven test for ProductServiceTest and
+ProductWriteSecurityIntegrationTest, explicit secret-free settings, MockMvc
+printing NONE and a 185-second process bound. Required fresh reports for
+exactly 49 results; retained all local-Docker/environment/source/cleanup
+checks. Only cached artifacts/images were used, and the child received no
+database/development credentials or configuration overrides.
+
+Result: 49 tests passed, zero failures/errors/skips; BUILD SUCCESS. Service
+tests passed 12/12 and HTTP/persistence tests 37/37, including all nine
+previously failing invocations. All 21 invalid-filter 400/ProblemDetail/no-echo
+cases, four valid/default/cap checks, four full count/find query checks, six
+strict POST rejections, five persisted-PUT snapshots and the generated-field/
+current-update/stale-409 lifecycle passed. Owned fixture cleanup and baseline
+count restoration checks passed.
+
+Maven time: 17.698 seconds; overall runner: 30.1 seconds. Two owned containers
+started; zero new resources remained. Development Mongo identity/state/start
+time/health and source HEAD/status/contents were unchanged. No downloads,
+development database changes, existing-service operations, additional fixes
+or Git mutations. Packaging and full JaCoCo gates were not run. The prior
+failure is retained as history; this is a new passing focused result, not
+complete I4/full-build/fresh-clone/local-runtime evidence.
+
+README/SECURITY/root-roadmap updated with the passing scope and pending
+activation boundary. No production or test code was changed during the rerun.
+
+Next approval: Run I4-C-FULL-VERIFY offline (./mvnw clean verify), expecting
+422 tests plus packaging and the unchanged JaCoCo gates, within four minutes?
+Side effects: regenerated build/coverage outputs, temporary owned Mongo
+containers and qa-fixtures with cleanup/count checks. Cached images only;
+no downloads, development data/service changes or Git operations. Backend
+restart remains a later user-controlled step after full verification.
+
+## I4 Batch C full-verification decision — 2026-12-07
+
+[I4-C-FULL-VERIFY] Full backend build and coverage gates - SKIPPED
+
+What I ran: No verification command. Recorded the user's explicit skip;
+checked Git status and updated this report and the root roadmap only.
+
+Result: The corrected focused run remains PASSED at 49 tests with zero
+failures/errors/skips. The proposed 422-test full build, packaging and JaCoCo
+gates were not executed on this correction. No tests, downloads, containers,
+data writes, service restarts, source-code edits or Git mutations occurred.
+I4 is not fully verified, and the running backend has not been confirmed to
+include the Batch C correction. The skip is not a passing full-build result.
+
+Next approval: proceed to I5's read-only frontend test/coverage setup assessment
+and propose any missing component tests/dependencies before execution or edits?
+No package installation, coverage run, browser use or service operations are
+included in that assessment. Full backend verification remains outstanding.
+
+## Fieldnote login redesign: static verification gate — 2026-12-08
+
+[LOGIN-STATIC] Frontend checks and Hallmark static hero verification - FAILED
+
+What I ran: From frontend/, npm run lint; npm run test;
+./node_modules/.bin/tsc --noEmit; npm run typecheck:e2e; npm run build.
+From the repository root, Hallmark sloplint on LoginPage.tsx,
+LoginProductStory.tsx, login-landing.tokens.css and login-landing.css with
+--genre modern-minimal --stage hero --json, without rendering. Inspected the
+generated build with the existing standalone loadBuild function, without
+starting a server or sending traffic. Ran git diff --check.
+
+Result: Lint, both TypeScript checks and production build passed. Vitest passed
+15 files and 342 tests, with no failed/skipped tests reported. The build retains
+one nonce placeholder and emits no source maps. JavaScript is 1,005,993 bytes
+(gzip 304.69 kB); Vite reports a chunk-size warning. Preview assets total
+401,675 bytes. Hallmark exits 1: zero Floor failures, one unresolved Reflex
+26b finding, zero warnings; render tier off. Asset compatibility fails because
+the HTML references /favicon.svg, absent from the server's /assets-only index.
+
+Likely cause and proposed fix: 26b does not recognize the existing MUI disabled
+class rules; add native :disabled coverage alongside them, preserving existing
+disabled behavior. Move the Fieldnote SVG into Vite-managed source assets and
+update its HTML reference so it is emitted under /assets; keep the server
+allowlist unchanged. Both corrections require separate approval; none applied.
+
+Side effects: regenerated ignored build output/local test caches and recorded
+results in LOGIN-DESIGN.md and this report. No installs/downloads, browser
+checks, API traffic, data writes, service operations, production-code/test fixes
+or Git mutations. An existing standalone server retains its startup snapshot;
+activation and browser verification remain separately gated. I5 remains deferred.
+
+Next approval: apply the two narrowly scoped corrections, document them, and
+rerun this static gate? Frontend restart and rendered review are not included.
+
+## Fieldnote login redesign: approved corrections and static rerun — 2026-12-08
+
+[LOGIN-STATIC] Frontend checks and Hallmark static hero verification - PASSED
+
+What I ran: Applied the approved native :disabled selector coverage alongside
+the existing MUI selectors; moved the Fieldnote SVG unchanged from the public
+root into src/assets/fieldnote.svg and updated the HTML reference. Reran
+npm run lint, npm run test, ./node_modules/.bin/tsc --noEmit,
+npm run typecheck:e2e and npm run build from frontend/. Reran Hallmark's static
+hero sweep on the same four login source files, without rendering. Inspected
+the build using the existing loader and invoked the existing asset handler
+in-process with fake GET/HEAD requests; no listening service or traffic.
+
+Result: Lint, both TypeScript checks and the production build passed; all 342
+tests across 15 files passed. Hallmark exits 0 with zero FAIL/REFLEX/WARN and
+no waivers across four files (render off). The hashed favicon is indexed under
+/assets/fieldnote-Cl7Fdk9Y.svg; its bytes match the source. GET/HEAD return 200
+image/svg+xml, GET is 212 bytes and HEAD is bodyless. The build retains one
+nonce placeholder and emits no source maps; zero upstream calls were made.
+JavaScript is 1,005,993 bytes (gzip 304.69 kB); CSS is 14,590 bytes (gzip
+3.73 kB). Vite's non-failing >500 kB JavaScript chunk warning remains.
+
+Diff summary: two disabled selector additions, recoverable unchanged icon move,
+and its HTML URL change; documentation records the corrections and retains the
+initial failure as history. No auth logic, server/CSP policy, dependencies or
+tests changed. Editor diagnostics and git diff --check passed. No suppressions,
+waivers, installs/downloads, browser checks, real API traffic, database writes,
+service restarts or Git mutations. Ignored build output/caches were regenerated.
+The original public icon path was retired; the replacement is the source SVG.
+
+Next approval: frontend-only manual restart followed by a separately scoped
+rendered hero verification gate using synthetic API interception on localhost?
+No backend/Mongo restart needed. This passing static gate is not runtime,
+accessibility, contrast, responsive-fold or final Hallmark review evidence.
+I5 and lower-page sections remain deferred until the hero gate is complete.
+
+## Fieldnote login redesign: restarted mocked browser gate — 2026-12-08
+
+[LOGIN-HERO] Rendered hero verification - BLOCKED
+
+What I ran: Read-only localhost:5173/login readiness/build-identity check after
+the user's manual restart; actual Hallmark static/render invocation with
+--stage hero --render --url http://localhost:5173/login. Because temporary
+Puppeteer tooling was gone, ran an ignored, one-shot Playwright fallback with
+existing Chrome, synthetic API interception, external-request blocking, seven
+empty-form screenshots and axe. No new packages or browsers were installed.
+
+Result: Fallback passed 55/55 assertions across 320/375/390/768/1280/1440/1920px,
+zero page errors, no horizontal overflow and desktop headline/action within
+the fold. Keyboard, disabled/submitting/error/success states, build identity,
+style nonces and intentional inline-script blocking passed. Axe: zero
+violations, 33 passed rules, color-contrast incomplete for nine nodes. Hallmark
+static: zero FAIL/REFLEX/WARN; its render tier explicitly did not run because
+puppeteer-core was unavailable. Do not interpret its exit 0 as a render pass.
+
+Likely cause and proposed fix: prior isolated Puppeteer installation was
+temporary and no longer exists; restore isolated tooling with approval for npm
+registry access (no project dependency changes or browser download). Reviewed
+captures also show an input focus ring crossing the floating label and a
+mobile preview crop starting within the price filters. Propose narrow scoped
+CSS fixes and manual contrast review; none applied during verification.
+
+Safety: seven mocked API calls, zero forwarded API calls, six allowed static
+requests, one blocked external font stylesheet, zero unexpected requests.
+External-font blocking means fallback fonts, not a Manrope rendering check.
+Screenshots were captured only with empty inputs; all later form input was
+synthetic. No real credentials, cookie values, request bodies, auth state,
+traces or videos were recorded. Browser/context closed; no DB/API traffic,
+service operations, production fixes, package installs or Git mutations.
+Only ignored QA artifacts and approved documentation/report updates were made.
+
+Next approval: apply/document the two CSS corrections and rerun static checks;
+restore isolated Puppeteer tooling with npm network approval for the required
+render gate? Subsequent frontend build activation is separately user-controlled.
+No backend/Mongo restart needed. Lower-page sections and I5 remain deferred.
+
+## Fieldnote login redesign: approved visual polish and tooling restoration — 2026-12-08
+
+[LOGIN-POLISH-STATIC] Focus/crop corrections and renderer prerequisites - PASSED
+
+What I ran: Applied the approved notched-fieldset focus treatment and mobile
+crop adjustment in the two scoped login CSS files. Installed pinned
+puppeteer-core 26.0.0 in ignored .hallmark/tools using approved npm registry
+access, isolated cache/configuration, --ignore-scripts, --no-audit and --no-fund.
+Reran lint, application/E2E TypeScript checks, Vitest, production build,
+four-file Hallmark static hero sweep, editor diagnostics, build-loader/asset
+inspection, source-preservation hashes and git diff --check.
+
+Result: All static checks/build passed; 342 tests across 15 files passed.
+Hallmark exits 0 with zero FAIL/REFLEX/WARN and no waivers; render off. The
+notched fieldset reserves 2px in default/focused states, changes focus color
+instantly, and replaces the inner-input outline; button focus remains 3px.
+Mobile crop changes -288px to -384px only. Tool installation added 25 packages;
+Puppeteer resolves locally at version 26.0.0 without an app dependency change.
+The build loads, retains one nonce placeholder, indexes its hashed icon and
+contains no source maps. CSS: 14,879 bytes (gzip 3.76 kB); JS: 1,005,993 bytes
+(gzip 304.69 kB). Non-failing JavaScript chunk-size warning remains.
+
+Diff summary: two scoped CSS files plus approved documentation/evidence.
+Login page markup/state/handlers, AuthContext, API client and application
+package manifest/lockfile retain their pre-gate hashes. No tests changed.
+Isolated tooling, lockfile, cache and generated output remain gitignored.
+No global installs, lifecycle scripts, browser downloads/launches, API traffic,
+data writes, service operations, security weakening or Git mutations.
+
+The tooling prerequisite is restored, but actual Hallmark rendering and manual
+contrast review are still pending. The prior 55-assertion fallback pass is
+historical evidence for the previous build, not verification of these CSS fixes.
+
+Next approval: frontend-only manual restart and guarded mocked Hallmark hero
+render, including visual confirmation and review of nine incomplete contrast
+nodes? No backend/Mongo restart needed. Lower-page sections and I5 stay deferred.
+
+## Fieldnote login redesign: actual guarded renderer and contrast review — 2026-12-08
+
+[LOGIN-HERO] Guarded Hallmark render and contrast review - FAILED
+
+What I ran: After the user's manual frontend restart, ran the unchanged
+Hallmark hero renderer with isolated Puppeteer, installed Chrome and an ignored
+network/empty-input screenshot guard. Reran the mocked Playwright regression,
+adding notched-focus and nine-node computed-color review without weakening
+prior checks. Inspected captures and hero-discovery source; requested a
+fresh-context read-only hero review. No production code changes.
+
+Result: Playwright passed 57/57 assertions across 320-1920px, including current
+build, focus/crop confirmation, auth states, keyboard and nonce/CSP checks.
+Zero browser errors. Axe: zero violations, nine contrast incompletes; separate
+rendered-color/opaque-background review cleared all nine at 6.158-14.996:1.
+The actual Hallmark render ran and generated four hero screenshots, returning
+0 FAIL, 1 REFLEX, 1 WARN and exit 1. No waiver/suppression was applied.
+
+Likely cause and proposed fix: gate79 mistakes the first HEADER (masthead ending
+at y104) for the hero and reports a false 796px empty band; captures visibly
+contain content past y800. Add a nonvisual hero-discovery class to the existing
+container with approval, then remeasure. The font warning is expected and real:
+the QA guard blocked Google Fonts, so final brand-font typography is unverified.
+Propose a separately approved single-run HTTPS font-only exception for the
+existing Google Fonts stylesheet and Manrope/DM Mono font files. No application
+security-policy changes are required. No exception was used in this run.
+
+Fresh-context review: fix; it confirms desktop composition and rejects the
+empty-band interpretation, but notes mobile product rows below the fold and
+1280px preview clipping. Reassess these with real fonts before any further
+layout change. Approved focus-label and mobile filter-crop fixes are confirmed.
+
+Safety: Hallmark guard saw 1 mocked API/8 allowed static/1 blocked external;
+Playwright saw 7 mocked API/6 static/1 blocked external. Both forwarded zero
+APIs, saw zero unexpected requests/page errors, and closed their browsers.
+Screenshots contain empty inputs; later Playwright form input was synthetic.
+No real credentials, cookie values, auth state, request bodies, traces or videos
+were recorded. No DB changes, installs, service operations, production fixes
+or Git mutations. Reports/ignored artifacts only; git diff --check passed.
+
+Next approval: hero-discovery marker plus docs/static build, and the narrowly
+scoped font-only network exception for a subsequent guarded recapture/review?
+Frontend activation remains manual. No backend/Mongo restart needed; I5 and
+lower-page sections remain deferred until the hero checkpoint is settled.
+
+## Fieldnote login redesign: approved hero discovery and static rebuild — 2026-12-08
+
+[LOGIN-HERO-MARKER] Nonvisual discovery marker and static rebuild - PASSED
+
+What I ran: Added only the hero class to the existing login-story container.
+Reran npm run lint, application tsc --noEmit, npm run typecheck:e2e,
+npm run test and npm run build. Ran the four-file Hallmark static hero sweep,
+editor diagnostics, standalone build-loader/asset checks, git diff --check and
+a normalized hash comparison proving the login-page change is only the marker.
+
+Result: All checks passed. Vitest: 342 tests across 15 files. Hallmark: zero
+FAIL/REFLEX/WARN, no waivers, exit 0, render off. Build loads, preserves one
+nonce marker, indexes its favicon and emits no source maps. CSS stays 14,879
+bytes; JS is 1,005,998 bytes at /assets/index-BI5mhvmP.js. The non-failing
+JavaScript chunk-size warning remains. No layout, auth, API, CSS, security
+policy, dependency or test changes in this gate.
+
+The single-run font-only network exception is approved but NOT USED: only the
+existing HTTPS Google Fonts CSS and Manrope/DM Mono files may be fetched from
+fonts.googleapis.com/fonts.gstatic.com during the next guarded capture. All
+APIs remain mocked, unrelated external traffic blocked, captures empty and no
+CSP/CORS/server changes permitted. This is not standing network approval.
+
+Side effects: one-line source marker, approved documentation/static evidence,
+ignored regenerated build/cache output. No browser run, network traffic,
+installs, data writes, service operations or Git mutations. The prior rendered
+exit-1 result remains historical; marker behavior has not yet been rendered.
+
+Next: user-controlled frontend-only restart and readiness confirmation, then
+the already approved guarded real-font recapture/review. Reassess hero bounds
+and crop/fold findings; no backend/Mongo restart needed. I5/lower sections stay
+deferred until the hero checkpoint is settled.
+
+## Fieldnote login redesign: final real-font capture and handoff — 2026-12-08
+
+[LOGIN-HERO-FONT] Guarded real-font verification - FAILED
+
+What I ran: After the user's manual frontend restart, ran one unchanged
+Hallmark hero render with installed Chrome/Puppeteer and a single-use font
+network guard. Verified current build identity, actual platform-font glyphs,
+four empty-form screenshots and raw renderer findings. Reviewed 1440px/375px
+captures. No production fixes or extra test/build cycle.
+
+Result: Manrope and DM Mono actually rendered; gate79's false empty band and
+the fallback-font warning are gone. Raw Hallmark result: 0 FAIL, 2 REFLEX,
+0 WARN, 1 NOTE, exit 1, render ran. Remaining findings: 44a vertical balance
+(40px above/0px below at 1440px) and 44c hero ending at y916, 16px past the
+900px fold. Note58 counts five text blocks before actions. Previous 342 unit
+tests, 57 browser assertions and nine contrast reviews remain passing evidence
+at their prior recorded scopes; they were not rerun during this capture.
+
+Proposed fix: a separately approved small spacing/preview-height refinement,
+then remeasure. No fix, waiver or suppression applied. The user requested a
+quick wrap-up and return to I5, so further design iteration/lower sections are
+deferred explicitly, not marked complete or accepted as a clean Hallmark pass.
+
+Safety: font-only exception consumed once (6 allowed requests, 5 successful
+responses observed, 0 reported font failures; actual glyph rendering confirmed).
+Only existing Google Fonts CSS and Manrope/DM Mono font-file paths allowed;
+credential/referrer headers stripped. One mocked API request, zero forwarded
+APIs, 10 local static requests, zero unexpected requests/page errors. Browser
+closed. No real credentials, DB access/writes, installs, production changes,
+service operations or Git mutations. Ignored captures/metrics and approved
+documentation only; git diff --check passed. No further restart required now.
+
+Next approval: Run I5 read-only frontend test/coverage setup assessment?
+No coverage execution, package installs, component/MSW implementation, threshold
+enforcement, application data writes or service operations in that assessment.
+
+## Fieldnote login redesign: final two-finding correction — 2026-12-08
+
+[LOGIN-LAYOUT-FINAL] Hero spacing and fold correction - PASSED
+
+What I ran: Applied the user-requested two-finding fix only in login-landing.css:
+16px vertical hero padding and a correctly sized object-fit/object-position
+preview image box preserving crop offsets. Reran lint, app TypeScript/build,
+E2E TypeScript, Vitest, Hallmark static checks, editor/whitespace checks and
+source-preservation hashes. Ran actual guarded Hallmark rendering with real
+fonts and the exact compiled candidate CSS supplied through a test-only
+stylesheet response override over the still-running baseline application.
+
+Result: Both 44a and 44c cleared. Actual render exits 0 with 0 FAIL/REFLEX/WARN,
+1 informational NOTE58 and no waivers; four empty-form captures produced.
+Manrope/DM Mono actual glyphs confirmed; 1440px desktop and 375px mobile
+captures visually checked. Static/build checks passed and 342 tests across
+15 files passed. Login markup/auth/client/dependency hashes are unchanged.
+No existing tests or assertions changed. No further visual finding from this
+two-item correction remains open.
+
+Scope: candidate-style verification, not regular-server activation. No source
+or script response substitution beyond the compiled CSS and mocked API was
+used; no per-property DOM styling, renderer edits or finding suppressions.
+Final build assets: index-RlaabpnJ.css / index-omMrfKj2.js. The user can activate
+them with a normal frontend-only manual restart; no rebuild/backend/Mongo
+restart is needed. I5 read-only assessment need not wait for activation.
+
+Safety: one additional font-only confirmation received explicit command
+permission and was consumed once; 6 font requests, 5 successful responses
+observed, 0 reported font failures. One mocked API, zero API forwarding,
+7 local static requests, 3 candidate CSS responses, 0 unexpected requests/page
+errors. Browser closed. No real credentials, DB changes, package installs,
+service operations or Git mutations. Only scoped CSS, approved documents and
+ignored verification/build/cache artifacts changed. No reusable network grant.
+
+Next approval: Resume I5's read-only frontend test/coverage setup assessment?
+No installs, coverage execution, component-test/MSW implementation, threshold
+enforcement, app-data writes or service operations in that assessment.
+
+## I5 frontend coverage: read-only setup assessment — 2026-12-08
+
+[I5-ASSESS] Frontend test and coverage setup assessment - PASSED
+
+What I ran: Read-only Git status, package/lockfile and installed-package metadata,
+test/configuration inventory, application/auth/list/form sources and existing
+unit/browser suites. No tests or network requests executed. This report append
+is the pre-approved QA evidence write; no application/configuration files changed.
+
+Result: showcase-app was clean after user commit 0ab7b75. Vitest 5.1.0 is
+installed. Neither a coverage provider/configuration/report nor React Testing
+Library, user-event, jest-dom, MSW or a DOM environment is present. Actual
+application coverage is unknown, not zero. The previous 342 passing tests in
+15 files are historical evidence, not a fresh I5 result or a UI coverage score.
+Existing Node/server/harness tests must remain separate from DOM component tests.
+
+Component-test gaps and proposed committed cases:
+- Login/auth: session loading/restoration, CSRF-before-login, success/failure,
+  logout and global 401 clearing/redirect. Existing browser evidence: auth.e2e.ts.
+- Routes/roles: anonymous redirects, USER denied create/edit routes and write
+  controls, ADMIN controls allowed. Existing browser evidence: roles.e2e.ts.
+- Product list: loading/empty/error/retry, 350ms debounced search, category/price
+  filters, pagination and sorting with asserted API parameters. Existing browser
+  evidence: product-list.e2e.ts.
+- Product form: client validation and server field errors, declared-fields-only
+  POST, version-aware PUT, and 409 preserving entered values without silent
+  retry/overwrite. Existing browser evidence: product-form.e2e.ts. Existing API
+  client and price-validation unit tests do not replace these component cases.
+
+Proposed infrastructure: Vitest-compatible coverage-v8, React Testing Library,
+user-event, jest-dom, jsdom and MSW as development-only dependencies, with exact
+compatible versions subject to an approved official-documentation lookup.
+Use Node-only MSW handlers, synthetic credentials and isolated QueryClients;
+fail on unhandled requests, reset handlers/state and clean up after each test.
+No live API, real credentials, service startup, browser worker or database writes.
+Keep existing Node tests in Node and component tests in a DOM environment.
+Measure all eligible application source, including untested modules, separately
+from server/QA-helper coverage. Do not exclude hard-to-test application code.
+
+Proposed sequence: approve read-only compatibility lookup; then approve exact
+development dependencies/test setup and baseline coverage execution; then approve
+MSW-backed component batches and remeasurement. An 80% target is provisional
+only; propose realistic metrics after measurement, with separate approval before
+enforcing any build threshold. I5 overall remains in progress, not PASSED.
+
+Safety: no secrets or local .env files accessed, package installs, test runs,
+network traffic, service operations, production edits or Git mutations.
+
+Next approval: I5-A read-only official version/compatibility lookup (NEEDS NETWORK;
+no installation, execution or configuration edits).
+
+## I5-A official dependency compatibility lookup — 2026-12-08
+
+[I5-A] Read-only test-tool compatibility lookup - PASSED
+
+What I ran: Official Vitest, Testing Library, MSW and jsdom documentation
+lookups; read-only npm registry version/peer/engine queries; local Node and
+lockfile version inspection. Initial sandbox registry query did not complete
+and was cancelled; approved metadata queries then completed outside the sandbox.
+No packages were installed and no test, build or service command ran.
+
+Result: Node v22.22.1; locked React/DOM 19.3.1, React types 19.3.0,
+Vitest 5.1.0, Vite 8.3.5 and TypeScript 6.0.3. Proposed exact development
+dependency pins, checked against publisher metadata:
+- @vitest/coverage-v8 5.1.0: exact Vitest 5.1.0 peer; browser peer optional.
+- @testing-library/react 16.3.3: React/DOM/types 18 or 19 and DOM library 10.
+- @testing-library/dom 10.4.2: Node >=18; explicitly include required peer.
+- @testing-library/user-event 14.6.14: DOM library >=7.21.4; Node >=12.
+- @testing-library/jest-dom 8.0.0: Vitest >=5 <6, DOM library >=10 <11,
+  Node >=22; use its Vitest-specific setup import.
+- msw 3.0.10: Node >=22.12.0; optional Vite >=6 / TypeScript >=5.9 peers fit.
+- jsdom 29.1.1: Node ^20.19.0 || ^22.13.0 || >=24.0.0 fits current runtime.
+  This is an intentional compatible pin, not the latest release: current
+  jsdom 31.0.1 requires ^22.22.2 || ^24.15.0 || >=26.0.0 and excludes this Node.
+No Node upgrade or optional browser/canvas/GraphQL package is proposed.
+Declared compatibility is verified; installation/transitive resolution and
+runtime compatibility remain to be tested in the next approved step.
+
+Official guidance supports separate Vitest projects for Node versus DOM tests,
+MSW setupServer from msw/node with lifecycle cleanup, and explicit coverage
+include patterns so unimported source is measured. No browser worker or
+production network mocking is needed. Preserve existing tests and app behavior.
+
+Sources:
+- https://main.vitest.dev/guide/coverage
+- https://main.vitest.dev/guide/projects
+- https://main.vitest.dev/config/coverage
+- https://testing-library.com/docs/react-testing-library/intro/
+- https://github.com/testing-library/jest-dom#with-vitest
+- https://mswjs.io/guides/integrations/node
+- https://github.com/jsdom/jsdom/releases
+- Publisher metadata: npm view <package>@<version> version peerDependencies
+  peerDependenciesMeta engines --json (exact pins above).
+
+Safety: no secrets/.env access, app-data writes, app/service operations,
+application/config changes or Git mutations. Only this pre-approved report
+was appended; actual coverage remains unmeasured and I5 remains in progress.
+
+Next approval: I5-B infrastructure and baseline only: install the exact pinned
+dev dependencies above; update frontend package manifest/lock; add isolated
+Vitest Node/DOM configuration, test-only MSW/provider setup and a setup smoke
+test; add a coverage script and short README testing instructions; run existing
+tests plus setup smoke, baseline coverage, lint, TypeScript and production build.
+Generated coverage/build outputs stay ignored; enforce no coverage threshold.
+No production component edits, application services, real API/DB traffic,
+credentials or component behavior-test batches in this step. Downloads and
+local dependency/config/report/build-artifact writes require this approval.
+
+## I5-B infrastructure and baseline — 2026-12-08
+
+[I5-B] Frontend test infrastructure and baseline coverage - BLOCKED
+
+What I ran: Added the approved exact development dependency declarations,
+isolated Node/DOM Vitest projects, application-source coverage configuration,
+test typechecking command/config, MSW fail-closed lifecycle setup, isolated
+QueryClient/router render helper, three setup smoke cases, and README guidance.
+Attempted npm install --ignore-scripts --no-audit --no-fund with bounded network
+timeouts; after diagnosing the executable mismatch, tried existing system npm
+with the same peer checks and safety flags. Ran existing Node tests, lint and
+test TypeScript checking. No existing tests/assertions or production code changed.
+
+Result: Existing Node suite PASSED: 342 tests across 15 files. Lint PASSED.
+Both npm installers failed in Arborist loadPeerSet with Cannot read properties
+of null (reading 'edgesOut'). External default Node/npm: 22.23.4/10.9.9;
+sandbox Node/npm: 22.22.1/9.2.0. Explicit system npm retry also failed. All
+seven new direct test-tool packages remain unresolved; lockfile unchanged.
+Test typechecking FAILED with eight missing-module/matcher diagnostics caused
+by the absent dependencies. Component smoke tests, coverage, E2E typecheck and
+production build were not run; no baseline percentage or threshold claimed.
+
+Likely cause: npm dependency-graph/peer resolution failure (not a demonstrated
+incompatible peer range). The final resolver activity involved optional peer
+resolution including Vite; this alone does not establish the offending package.
+Proposed next step: separately approved isolated minimal-manifest resolver
+diagnosis to identify the conflicting graph/metadata, then retry the exact pins.
+Do not use --force/--legacy-peer-deps, delete the existing lockfile/dependencies,
+upgrade npm/Node or change approved versions without separate approval.
+
+Diff summary: package.json has pinned dev tools and coverage/test-typecheck
+scripts; new vitest.config.ts and tsconfig.test.json; new test/{server.ts,
+setup.ts,render.ts,setup.test.tsx}; README setup and explicit blocked-status note;
+this QA report appended. Application source, existing Vite config/security
+policy, backend, database, Git index and package-lock.json unchanged. Draft
+component setup is not yet runtime-verified; default test execution now also
+selects its component project and will require the missing dependencies.
+
+Safety: registry-only install/metadata traffic; lifecycle scripts/audit disabled;
+no real credentials, secret files, live application API/DB traffic, browser
+downloads or service operations. No application restart required. No commits.
+
+Next approval: investigate I5-B dependency resolver in an isolated temporary
+manifest, without tool upgrades or bypassing peer validation, then report the
+minimum correction before applying any change outside the approved exact pins.
+
+## I5-B resolver investigation — 2026-12-08
+
+[I5-B-RESOLVER] Isolated npm dependency-resolution investigation - PASSED
+
+What I ran: Temporary minimal manifests and lockfile-only npm resolutions with
+peer validation enabled, lifecycle scripts/audit disabled and bounded registry
+timeouts. Compared DOM, MSW/Vite, coverage/Vitest, matcher/Vitest and Vitest-only
+graphs. Inspected only package names/stack frames from resolver logs and public
+publisher peer metadata. Finally resolved temporary copies of the full project
+manifest and existing lockfile with the proposed single Vitest alignment.
+
+Result: DOM tools and MSW/Vite probes PASSED. Coverage/Vitest, matcher/Vitest
+and even plain Vitest 5.1.0/Vite 8.3.5 reproduced edgesOut failure without any
+project lockfile or installed dependencies. Therefore existing repository files
+or node_modules corruption is not required to reproduce the failure. Resolver
+activity included optional browser 5.1.2 packages while requested Vitest was
+5.1.0; publisher metadata confirms browser 5.1.2 requires Vitest 5.1.2.
+This localizes the failure to npm peer-graph resolution around Vitest; it does
+not establish the exact upstream npm implementation defect.
+
+The single temporary override vitest: 5.1.0 PASSED; overriding only
+@vitest/browser did not. An initial multi-override reference form using $vitest
+failed with Unable to resolve reference; the successful candidate uses the
+literal exact version. The full manifest plus copied original lockfile then
+PASSED lockfile-only resolution in eight seconds with direct Vitest pinned
+5.1.0 and overrides.vitest set to 5.1.0. Comparison: zero existing package
+version changes, zero removed entries, 106 new entries; Vitest and coverage
+provider both resolve to 5.1.0. Installation/runtime remain unverified.
+
+Proposed minimum repository correction, NOT APPLIED: change the existing
+Vitest range ^5.1.0 to its already-installed version 5.1.0; add the single
+top-level overrides entry vitest: 5.1.0. This aligns nested references without
+adding browser packages, bypassing peer checks, upgrading tools or deleting
+existing dependencies/lockfile. Document the reason, then retry the previously
+approved pinned installation and remaining I5-B verification after approval.
+
+Safety: no repository manifest/lockfile/application/config edits in this
+investigation; only this pre-approved report appended. Temporary manifests and
+generated lockfiles retained outside the repository. No package extraction,
+lifecycle execution, tests/builds, service operations, credentials/secret files,
+live application traffic, database writes or Git mutations. Prior 342-test/lint
+results were not rerun. I5-B overall remains BLOCKED pending approved correction
+and successful installation, smoke/type checks, coverage and build verification.
+
+Next approval: apply the exact Vitest pin/single override and README explanation;
+retry exact-pinned development dependency installation with scripts/audit off;
+complete I5-B smoke/existing tests, baseline coverage, lint, test/E2E TypeScript
+and production build. No threshold enforcement or production behavior changes.
+
+## I5-B installation recovery and completed baseline — 2026-12-08
+
+[I5-B] Frontend test infrastructure and baseline coverage - PASSED
+
+What I ran: Applied the approved direct Vitest 5.1.0 pin and single matching
+override; installed the seven exact development test-tool dependencies with
+lifecycle scripts and automatic audit disabled. Completed test-only Node/DOM
+configuration, MSW/provider setup and three infrastructure smoke tests. Updated
+README with commands, alignment rationale and actual baseline; ESLint now ignores
+generated coverage output in addition to dist (no source rule disabled).
+Ran npm run test, npm run test:coverage, npm run lint (also after coverage output
+existed), npm run typecheck:test, npm run typecheck:e2e, npm run build,
+npm ls --depth=0, editor diagnostics, generated-output ignore checks, lockfile
+comparison and git diff --check.
+
+Result: Dependency installation PASSED (106 packages added). No existing locked
+package versions changed and no existing entries removed. Plain and coverage
+test runs each PASSED 345 tests in 16 files: all 342 existing cases plus three
+new smoke cases. Lint, test/E2E TypeScript, production TypeScript/build,
+dependency tree and whitespace checks PASSED; inspected configuration editor
+diagnostics reported no errors. No existing test file/assertion was changed.
+
+Application baseline (all 13 eligible src TS/TSX modules, including unimported
+UI/bootstrap; excluding tests/declarations and non-application QA/server code):
+- Lines: 12.24% (36/294).
+- Statements: 11.14% (39/350).
+- Functions: 9.09% (12/132).
+- Branches: 9.96% (30/301).
+The price helper and style-cache modules are represented and fully covered;
+auth context, route/layout and page modules are currently unexecuted in Vitest.
+Existing browser suites are separate evidence, not part of this percentage.
+HTML, LCOV and JSON-summary coverage reports are generated under ignored
+frontend/coverage. No threshold is enforced; 80% is not yet a justified gate.
+Reassess thresholds after the approved component behavior-test batches.
+
+Debugging evidence: the initial draft used MSW 2's onUnhandledRequest option.
+MSW 3's installed type declarations rejected that property; a deliberately
+unhandled synthetic GET logged a warning and attempted localhost:5173 with
+zero bytes written before its socket closed. No credentials/body were involved.
+Corrected the new test setup to MSW 3's onUnhandledFrame. Its thrown error is
+converted by MSW to an intercepted 500 response, not a rejected fetch promise;
+the smoke assertion now verifies that actual response and generic guard message.
+An after-test counter fails unexpected blocked frames even when UI code catches
+the error; only the explicit guard probe permits exactly one. Final full runs
+passed without the initial passthrough warning. No existing assertion weakened.
+
+Build: original asset names retained, including index-RlaabpnJ.css and
+index-omMrfKj2.js. Main JS 1005.99 kB / gzip 304.69 kB; Vite warns that it exceeds
+500 kB. Warning recorded, not hidden or fixed outside this scope.
+
+Diff summary: frontend/package.json and package-lock.json; new frontend/
+vitest.config.ts, tsconfig.test.json, test/server.ts, test/setup.ts,
+test/render.ts and test/setup.test.tsx; generated-coverage ignore in existing
+frontend/eslint.config.js; README and this report. Application frontend source,
+Vite serving/CSP configuration and all backend files unchanged. No service
+restarts, browser downloads, real credentials, product/DB writes, production
+code changes or Git mutations. Local secret files were not inspected or printed.
+I5-B is complete; overall I5 remains in progress pending component behavior tests.
+
+Next approval: I5-C auth/routes/roles component batch, using the approved
+MSW-based infrastructure and synthetic data only. Proposed new files:
+src/pages/LoginPage.test.tsx, src/auth/AuthContext.test.tsx, src/App.test.tsx
+and test-only fixtures/helpers as needed. Cover login success/failure and CSRF
+sequence, loading/session restoration/logout/401, anonymous route redirects,
+USER hidden write controls/direct-route denial and ADMIN permitted controls.
+Preserve production behavior/existing tests; run focused/full tests, coverage,
+lint, test/E2E TypeScript and build; append this report. No dependencies,
+credentials, live app/DB access or service restarts proposed.
+
+## I5-C auth, route and role component tests — 2026-12-08
+
+[I5-C] Auth/protected-route/role component regression batch - PASSED
+
+What I ran: Added src/pages/LoginPage.test.tsx (five cases),
+src/auth/AuthContext.test.tsx (six cases) and src/App.test.tsx (seven cases),
+plus test-only fixtures and a boolean-only fetch-credential observer. Hardened
+test setup to omit DOM-query failure snapshots so form values cannot be dumped.
+Ran focused component tests, full npm run test:coverage, npm run lint,
+npm run typecheck:test, npm run typecheck:e2e, npm run build and editor checks;
+updated README and this report. No new dependencies or production-code edits.
+
+Result: Focused batch PASSED 18/18. Full coverage suite PASSED 363 tests in
+19 files, including all previous 345 cases. Final lint, test/E2E TypeScript,
+production TypeScript/build and editor checks PASSED. Existing source/tests
+and their assertions remain unchanged. Generated production asset names are
+unchanged; the existing >500 kB main-JS warning remains, not hidden or fixed.
+
+Covered behavior:
+- Login: accessible fields/disabled incomplete form; CSRF before login; trimmed
+  username and declared request fields; cookie credential mode; success route
+  and no browser storage; invalid-credentials ProblemDetail; network fallback;
+  failed CSRF prevents login submission.
+- Session: loading until /me resolves; ADMIN/USER restoration and role flag;
+  mid-session 401 clears user/cache and redirects; logout sends CSRF and clears
+  user/cache on both success and network failure; unavailable /me grants no role.
+- Actual App: anonymous protected-route redirect; USER lacks create/edit/delete
+  controls and cannot open create/edit directly; ADMIN has write controls and
+  can open both forms. Auth/route components are real, not mocked. Only the
+  query-client constructor is wrapped to disable retries/retention and provide
+  cleanup of App's otherwise-private client; no query/authorization result mocked.
+
+Coverage (same 13 application modules and exclusions as I5-B): lines 57.82%
+(170/294), statements 53.71% (188/350), functions 45.45% (60/132), branches
+46.84% (141/301). Prior lines 12.24%, branches 9.96%. Login is 100% lines/
+92.30% branches; auth context 100% lines/60% branches; App 78.94% lines/90%
+branches. These are component metrics, not a claim of exhaustive auth/security
+coverage or a replacement for backend authorization/browser cookie tests.
+Product list/form behavior batches remain; no threshold enforced.
+
+Debugging: initial failures came from a test-probe output element's implicit
+status role and credential checks on MSW's reconstructed Request. The probe now
+uses an unambiguous span; credential assertions instead inspect the real fetch
+init through a forwarding observer retaining only booleans, while MSW still
+checks CSRF/body shape. Username/body/CSRF/cookie assertions retained. Build
+initially lacked jest-dom augmentation because the app tsconfig excludes the
+external setup file; added type-only imports in the three new tests. No app
+config/type escapes or existing assertions weakened. Final focused/full tests
+and static/build reruns passed after these test-only corrections.
+
+Safety: synthetic qa- identities/products and ephemeral generated form input
+only, no real credentials/environment access, secret-file inspection, request
+body logging, live API/DB requests, data writes, downloads, service operations
+or Git mutations. MSW rejects unhandled traffic and the after-test counter
+remains enabled. Reports/build outputs stay ignored. No restart required.
+
+Next approval: I5-D product-list and form component batch: loading/empty/error/
+retry; debounced search, filters, sorting/pagination with API-parameter assertions;
+client/server field validation; declared-fields POST, version-aware PUT and 409
+preserving input without silent overwrite/retry. Use synthetic MSW fixtures,
+preserve production behavior and existing assertions; focused/full tests,
+coverage, lint, test/E2E types and build plus README/report updates. Then propose
+realistic coverage thresholds for separate approval. No live services/data or
+additional dependency installation proposed; report any discovered app defect
+and seek approval rather than changing production code.
+
+## I5-D product-list and form component tests — 2026-12-08
+
+[I5-D] Product-list/form/version-conflict component regressions - PASSED
+
+What I ran: Added src/pages/ProductsPage.test.tsx (six cases) and
+src/pages/ProductFormPage.test.tsx (27 cases, including 20 table-driven invalid
+input cases). Ran focused tests, full npm run test:coverage, npm run lint,
+npm run typecheck:test, npm run typecheck:e2e, npm run build, editor diagnostics
+and git diff --check. Updated README and this report. No dependencies added,
+production edits or existing test/assertion changes.
+
+Result: Focused PASSED 33/33. Full coverage suite PASSED 396 tests in 21 files,
+retaining all previous 363 cases. Lint, both test/E2E TypeScript checks,
+production TypeScript/build, editor diagnostics and whitespace checks PASSED.
+Main build assets remain index-RlaabpnJ.css / index-omMrfKj2.js; existing large
+JS chunk warning remains. No application defect demonstrated by this batch.
+
+List cases: pending skeleton rows, empty result, RFC ProblemDetail/retry,
+network fallback, exact 350ms debounce boundary and trimmed query/page reset;
+page-size/default sort, next page, ascending/descending toggle, category and
+min/max-price query parameters, clearing filters. Requests inspected as URL
+parameters only through MSW; no live API.
+
+Form cases: required fields and numeric/name/category/description/tag limits;
+invalid JSON/non-object specs, operator-like key, key count/depth/string/array/
+numeric precision limits. Invalid forms send no CSRF/write request, enforced
+by the existing unhandled-network guard. Valid create checks exact declared
+fields, trimming/conversion/nested specs, CSRF/cookie mode and cache invalidation.
+Server errors are associated with individual fields; editing clears only the
+relevant field error and form banner. Edit-load errors are controlled. PUT uses
+the loaded version; 409 retains unsaved values, shows the conflict, keeps the
+form and makes exactly one mutation without silent retry. Successful update
+has disabled pending state and navigates; network save failure retains input.
+
+Debugging: first focused run PASSED 31/33. Two failures were harness issues:
+an assumed MUI sort-control accessible name and garbage-collected inactive
+test cache entries. Sort lookup is now scoped to the actual column header;
+only deliberately seeded inactive cache fixtures get infinite retention for
+invalidation assertions, still cleared by the shared unmount cleanup. All
+assertions retained. Edit-load error handler is registered before rendering to
+avoid a timing race. Focused/full reruns passed after test-only corrections.
+
+Coverage (same 13 application modules, no new exclusions): lines 82.99%
+(244/294), statements 84% (294/350), functions 75% (99/132), branches 76.41%
+(230/301). Prior I5-C lines 57.82%, branches 46.84%. ProductFormPage is 96.25%
+lines/90.15% branches; ProductsPage 77.77%/72.13%. These are aggregate metrics,
+not proof of exhaustive per-component behavior or real Mongo conflict handling.
+
+Threshold proposal, NOT APPLIED: global 80% lines, 80% statements, 75%
+functions and 75% branches. 80% is realistic for lines/statements now; functions
+and branches use the current level rounded down to five-point increments.
+Function coverage has no headroom at the proposed gate. Do not impose per-file
+80% or hide cold modules: dashboard/bootstrap/not-found/error-boundary and
+delete-dialog branches remain incompletely covered by Vitest. Browser suites
+are separate evidence; additional component cases can raise these gates later.
+
+Safety: only synthetic qa- fixture products, locally intercepted MSW mutations
+and generated test/build artifacts. No external network, real credentials,
+secret-file inspection, live API/DB traffic or data writes, service operations,
+Git mutations or production behavior changes. No restart required. I5 requested
+component-test work and threshold proposal are delivered; threshold enforcement
+requires separate approval and I6 was not started.
+
+Next approval: enforce the proposed global thresholds in test:coverage, update
+README/report and rerun coverage/static verification. Keep all source modules
+included, preserve tests and add no production changes. Alternatively retain
+report-only coverage and explicitly approve proceeding to I6 separately.
+
+## I5 approved coverage enforcement verification — 2026-12-08
+
+[I5-GATE] Enforce approved coverage thresholds and verify - FAILED
+
+What I ran: Added global Vitest coverage thresholds (lines/statements 80%,
+functions/branches 75%) without changing source inclusion or exclusions.
+Ran npm run test:coverage, npm run lint, npm run typecheck:test,
+npm run typecheck:e2e and npm run build. Also ran a targeted negative control:
+npm run test:coverage -- --project node src/validation/productPrice.test.ts
+--coverage.thresholds.lines=100
+--coverage.reportsDirectory=coverage/gate-negative-control.
+Only configuration and approved README/report edits in this step.
+
+Result: Full run FAILED: 395 passed, one failed, 396 total across 21 files.
+Failure: ProductsPage.test.tsx:96, sends page/sort/category/price parameters
+and clears filters; expected last observed page parameter "1", received "0"
+after the Next click. This is a test-behavior failure, not a reported coverage
+threshold deficit. Full run ended without refreshing its coverage summary;
+prior I5-D percentages must not be presented as a fresh gated success.
+Lint, test/E2E TypeScript and production TypeScript/build all PASSED.
+Negative control PASSED its expected-failure check: 30/30 helper tests passed,
+but process exited 1 with explicit threshold errors, including 0.34% lines
+versus the temporary 100% minimum. Its reports are separate/ignored; configured
+thresholds remain 80/80/75/75. Existing bundle-size warning remains unchanged.
+
+Likely cause: ProductsPage's mount-time search effect schedules setPage(0)
+after 350ms even for the initial empty search. A sufficiently early Next click
+can race that timer under parallel coverage/static-check load. Source supports
+this explanation, but the exact failing request/timer sequence was not captured;
+do not claim the cause is proven or classify it as only a harness defect yet.
+
+Proposed next step, NOT APPLIED: deterministic component diagnostic with
+controlled timers and explicit request-sequence assertions around initial
+settling/Next. If it is only fixture synchronization, propose a test-only
+correction retaining pagination assertions. If it demonstrates a real initial
+page reset, report the production defect and obtain separate fix approval.
+Do not add retries, suppress the case, extend timeouts blindly or weaken checks.
+Then rerun the full coverage gate sequentially to reduce diagnostic contention.
+
+Safety: MSW/synthetic data only, no external traffic/dependency installs,
+credentials/secret-file access, live app/DB writes, production/test-code edits,
+service operations or Git mutations. No restart required. Current I5 closure
+is BLOCKED by the failed pagination verification; I6 has not started.
+
+Next approval: focused deterministic pagination/debounce investigation and
+report; no production fix or assertion change without the applicable approval.
+
+## I5 pagination/debounce diagnostic — 2026-12-08
+
+[I5-DIAG] Deterministic pagination/debounce investigation - PASSED
+
+What I ran: Added test/pagination-diagnostic.test.tsx with two diagnostic-only
+MSW component cases. Captured only page/query parameters and controlled the
+component's 350ms mount timer, preserving real request/query scheduling. Ran
+the focused diagnostic, lint and test TypeScript checking. No production edits
+or existing assertion changes; no full coverage/build/E2E rerun in this step.
+
+Result: Two diagnostic cases PASSED, confirming an application behavior defect
+rather than merely a flaky assertion. With Next before the unchanged mount
+debounce fires, requests are page 0 -> page 1 -> page 0. With that callback
+completed before Next, requests are page 0 -> page 1. q remains absent and the
+search field empty in both cases. All sequence assertions are exact. Final
+lint and test TypeScript checks PASSED; whitespace check PASSED. These passing
+diagnostics reproduce bad behavior and do not mean I5/gated verification passed.
+
+Root cause: ProductsPage.tsx:36-39 schedules setPage(0) on initial mount, even
+though the trimmed input equals the already-applied empty search. Its delayed
+callback can reset a user's early navigation, explaining why execution timing
+changes the original pagination test result. No extra backend request or data
+mutation is needed to trigger it.
+
+Diagnostic harness: initial global fake-timer attempt stalled MSW/query
+scheduling and timed out twice; replaced only in this NEW diagnostic with
+control of the component's 350ms callback. Other timers run normally; a real
+placeholder timer handle remains cancelable by ordinary effect cleanup.
+A Node/DOM timer-return type mismatch was corrected using a DOM Window timer
+interface, without type escapes. Final two-case diagnostic passed twice with
+identical asserted sequences. No assertion was weakened to accept a fix.
+The file explicitly labels its bad-behavior assertions as temporary diagnostic
+evidence, not a permanent product contract; convert to preservation regressions
+when correcting the source rather than keeping tests that require the bug.
+
+Proposed correction, NOT APPLIED: compute the normalized search in the effect;
+return without scheduling when it equals applied search; otherwise retain the
+350ms timer and reset page only when applying that actual search change. Include
+both searchInput and search in the effect dependencies. This preserves genuine
+debounced search and page reset, and prevents initial/no-op search from resetting
+pagination. No timeout/retry increase, assertion removal or coverage exclusion.
+
+Safety: test-only changes and this pre-approved report; synthetic fixture GETs
+fully intercepted, no real credentials/secret files, external network, live API
+or DB traffic/writes, dependency installs, service operations or Git mutations.
+No restart needed for this diagnostic. Production defect/I5 closure remain open.
+
+Next approval: apply the narrow ProductsPage effect correction; convert the
+temporary diagnostic to durable page-preservation regressions for initial and
+unchanged normalized search while retaining real-change debounce assertions;
+update README/report; run focused tests, then full gated coverage sequentially,
+lint, test/E2E TypeScript and build. Production-serving frontend requires normal
+manual restart after an approved source fix/build; backend/Mongo do not.
+
+## I5 pagination correction and final gated verification — 2026-12-08
+
+[I5-FINAL] Approved pagination correction and coverage gates - PASSED
+
+What I ran: Changed only ProductsPage's search effect in production: compare
+trimmed input with applied search before scheduling, retaining the 350ms timer
+and page reset for actual changes; include both state values in dependencies.
+Replaced temporary pagination-diagnostic.test.tsx (bad-behavior reproduction)
+with pagination-regression.test.tsx (three preservation cases). Kept all six
+existing list tests and their assertions unchanged. Ran focused list/regression
+tests, then full npm run test:coverage without overlapping build/static checks;
+after it completed, ran lint, test/E2E TypeScript, production build, editor
+diagnostics and git diff --check. Updated README and this report.
+
+Result: Final focused selection PASSED nine cases; full gated suite PASSED
+399 tests in 22 files, zero failures. This includes all 396 preceding regression
+cases plus three new preservation cases. All approved aggregate coverage gates
+passed: lines 83.10% (246/296) >=80; statements 84.13% (297/353) >=80;
+functions 75% (99/132) >=75; branches 76.56% (232/303) >=75. No denominator
+exclusions, thresholds, timeouts, retries or existing assertions relaxed.
+Lint, test/E2E TypeScript, production TypeScript/build, editor diagnostics and
+whitespace checks PASSED. The previous negative-control evidence remains
+valid; it was not rerun or substituted for this successful full coverage run.
+
+Behavior verified: mount with empty search schedules no reset; whitespace-only
+input preserves page 1; after applying a real search, adding surrounding
+whitespace preserves page 1 and its query. Exact MSW query sequences and absence
+of new no-op debounce callbacks are asserted; prior real-change test still
+checks 349/350ms boundary, trimming and reset to page 0. No diagnostic remains
+that requires the original bug to exist. The application now meets the intended
+pagination behavior, not merely a delayed test setup.
+
+Diff for this correction: narrow ProductsPage.tsx effect, converted test-only
+diagnostic/regression file, README and report. All prior I5 setup/tests remain
+uncommitted as requested; no Git mutations. Production bundle now
+index-Bkjh3Ve8.js (1006.02 kB / gzip 304.70 kB); CSS remains index-RlaabpnJ.css.
+Existing >500 kB JS warning recorded, no bundling change in this task.
+
+Safety: local MSW synthetic fixtures only; no live API/DB traffic, real
+credentials, secret-file inspection, external network/downloads, database
+writes or service operations. Generated reports/build assets stay ignored.
+The standalone frontend has NOT been restarted or its runtime activation
+claimed. User should manually restart npm start from frontend to serve the
+rebuilt fix; backend and Mongo need no restart. Vite users instead receive HMR.
+
+I5 status: PASSED/complete for requested tests, measured coverage and approved
+gate enforcement. Remaining cold Vitest paths and aggregate-gate limitations
+are documented, not represented as full per-file or browser coverage. I6 has
+not started. Next handoff: user stages/commits I5 manually, activates the frontend
+build, then separately approves I6 planning/preflight (three no-retry E2E runs
+require their own prerequisites, credential/data-safety and runtime approval).
+
+## Clearshelf branding and single-line login headline — 2026-12-08
+
+[BRAND-CLEARSHELF] Focused branding/layout change - PASSED
+
+What I ran: Replaced current frontend Fieldnote branding with Clearshelf;
+introduced a shared shelf-style SVG in login/header/favicon; updated browser
+metadata, footer, preview alt text and existing test/E2E selectors. Regenerated
+both synthetic catalog preview images so their embedded header/footer branding
+matches. Replaced the headline's 20ch wrapping constraint with responsive
+container-based sizing and no-wrap. Ran full gated Vitest coverage, lint,
+test/E2E TypeScript, production builds, editor diagnostics, stale-brand text
+scan and git diff --check. Ran locally fulfilled candidate browser checks at
+nine widths, without starting or contacting an application service.
+
+Result: 399 tests PASSED in 22 files. Coverage gates remain passing: 83.10%
+lines, 84.13% statements, 75% functions and 76.56% branches. Lint, test/E2E
+TypeScript, build, editor and whitespace checks PASSED. No current frontend
+source text references to the old brand remain; historical documentation was
+not rewritten. New SVG replaces the old initial-letter asset; preview PNGs
+were recaptured from the real candidate components with synthetic read-only data.
+
+Responsive evidence: 320, 375, 380, 381, 390, 768, 1280, 1440 and 1920px.
+Headline has one rendered line and fits its container/document at each width;
+header branding fits without overlapping navigation, including the existing
+wrapped mobile navigation. At 320px headline size is about 12.7px; at 390px,
+16px. All browser documents/assets/API responses were locally fulfilled, external
+requests and WebSockets blocked, with no API forwarding. Fonts were fallback
+fonts because remote font traffic was blocked. Do not present this as a
+production-font render or full live role/accessibility/E2E verification.
+
+Final build: index-B-uXvAu8.css / index-BzkYrMlr.js, new Clearshelf SVG and
+recaptured preview assets. Existing >500 kB JS warning remains, not suppressed.
+Existing test assertions were preserved except intentional branding strings;
+no auth/API/backend behavior changes, additional packages, real credentials,
+secret-file inspection, live API/DB access/writes, service operations or Git
+mutations. Screenshot asset regeneration is the requested design work, not
+manual bitmap editing or a live-data capture.
+
+Documentation: README overview and this note were added after explicit user
+approval. No tests rerun solely for this documentation-only follow-up; results
+above refer to the preceding branding verification. Standalone frontend runtime
+activation is not claimed: user must manually restart the frontend after build;
+backend/Mongo need no restart. I6 remains unstarted and will resume only with
+separate approval when the user is ready this evening.
+
+## I6 E2E stability - 2026-12-08
+
+[I6] E2E stability - FAILED
+
+- Preflight: frontend HTTP 200; backend HTTP 200; exported credential variables present; Playwright retries 0.
+- Run 1: 10 passed entries (including setup), then `QA_RATE_LIMITED`; process exit 1.
+- Runs 2-3: not run because the backend rate limiter blocked continuation.
+- Brand scan: current E2E assertions inspected use `Clearshelf`; no `Fieldnote` assertion found.
+- Cause: live backend login rate limit; proposed fix: user restarts backend with the approved temporary two-minute `LOGIN_RATE_LIMIT_WINDOW`, then separately approves rerun.
+
+I6 rerun after user restart - FAILED
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Run 1: 10 passed reporter entries, then `QA_RATE_LIMITED`; exit 1.
+- Run 2: 0 passed entries; first test `E2.anonymous-invalid` was `QA_RATE_LIMITED`; exit 1.
+- Run 3: 0 passed entries; first test `E2.anonymous-invalid` was `QA_RATE_LIMITED`; exit 1.
+- No flaky test could be isolated; all failures share the live login limiter. No fix applied.
+
+I6 second rerun after shorter limiter window - FAILED
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Run 1: 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- Run 2: 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- Run 3: 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- No flaky test identified; the same sanitized setup failure repeated. Clearshelf assertions remain current; no production fix applied.
+
+I6 E5/setup diagnosis - 2026-12-08
+
+- Isolated `E5.create-edit-validation-and-conflict`: PASSED.
+- Isolated `4C2.admin-cookie-session-reads-and-logout`: failed in setup with sanitized `QA_CHECK_FAILED`.
+- Cause: 4C2 requires the standalone nonce server (`app-style-nonce` and no Vite client); the active frontend is Vite development mode.
+- Proposed correction: user-run the existing built frontend with `npm start` on port 5173, then rerun I6. No code fix applied.
+
+I6 rerun with standalone frontend - FAILED
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Candidate markers: nonce present with length 32; Vite client absent; `Cache-Control: no-store` present.
+- Runs 1-3: each had 10 passed reporter entries, then setup `QA_CHECK_FAILED`; exit 1.
+- Isolated `4C2.admin-cookie-session-reads-and-logout`: setup `QA_CHECK_FAILED`.
+- Earlier Vite-mode diagnosis is disproved; remaining cause is not exposed by the safe reporter. Proposed fix: targeted non-secret 4C2 assertion diagnosis; no code fix applied.
+
+I6 targeted 4C2 diagnosis - 2026-12-08
+
+- Functional 4C2 diagnostic: login 200; product count 500; stats total 500; reload 200; logout 204; post-logout 401; cookie/security booleans passed.
+- Counter diagnostic: two external font requests are blocked by the 4C2 route, while the test expects zero blocked requests.
+- Source: `frontend/src/styles.css` imports Google Fonts; the standalone runner command variables do not disable that import.
+- Proposed correction requires separate approval: remove/avoid the external font import for this QA path or revise 4C2 to explicitly allow the reviewed font origins. No code/test change applied.
+
+I6 reviewed-font adjustment verification - FAILED
+
+- Applied test-only allowance for GET requests to the two reviewed font origins in `proxy-admin.e2e.ts`.
+- Isolated 4C2 still failed with sanitized `QA_CHECK_FAILED`; counters independently measured as 0 blocked, 1 login, 1 logout, 0 WebSockets, 0 page errors.
+- Functional non-secret diagnostic remained passing; the exact remaining fixture/assertion failure is not exposed by the repository sanitizer.
+- No production code or frontend runner command change applied. Further diagnosis requires a separately approved temporary safe checkpoint or test adjustment.
+
+I6 temporary checkpoint diagnosis - 2026-12-08
+
+- Temporary source-line-only checkpoints were added and removed from test support; no diagnostic artifacts remain.
+- The repository sanitizer removed the underlying 4C2 error before reporter delivery, so no assertion line could be identified.
+- Independent non-secret reproduction passed all functional checks and all five 4C2 counters; isolated repository 4C2 remains `QA_CHECK_FAILED`.
+- Retained only the approved reviewed-font-origin allowance in `proxy-admin.e2e.ts`; no production or runner-command change applied.
+
+I6 timing diagnosis - 2026-12-08
+
+- Clean isolated 4C2 after removing diagnostics: FAILED with `QA_CHECK_FAILED`.
+- The same test passed only while temporary allowlisted stage output was inserted, then failed again after removal.
+- This demonstrates a timing-sensitive test/fixture race, not missing credentials, frontend bootstrap, backend health, or product data.
+- Proposed correction: add a deterministic readiness synchronization at the affected 4C2 boundary; do not use arbitrary sleeps or retain diagnostic logging. No fix applied.
+
+I6 approved-fix verification - 2026-12-08
+
+- Health: frontend HTTP 200; backend HTTP 200.
+- Applied and tested explicit font readiness plus network-idle waits; isolated 4C2 still failed with sanitized `QA_CHECK_FAILED`.
+- Ineffective waits were reverted; the reviewed-font-origin allowance remains as the approved test-only adjustment.
+- I6 remains FAILED; further changes require separate approval for sanitized fixture-level diagnosis.
+
+I6 approved fixture diagnosis - 2026-12-08
+
+- Temporary coarse diagnostic emitted only a category; result was `unknown` because the sanitizer/runner did not expose the originating assertion.
+- No diagnostic code remains in test support.
+- I6 remains FAILED; no safe evidence identifies a justified code fix.
+
+I6 alternate diagnosis - 2026-12-08
+
+- Temporary source-location capture produced no file, indicating the failure occurs before the guarded fixture teardown is entered.
+- Temporary diagnostic code and files were removed.
+- I6 remains FAILED; the remaining failure is outside the safely observable fixture path.
+
+I7 one-command verifier - FAILED - 2026-12-08
+
+- Added executable `scripts/verify.sh`; it is fail-fast, does not read `.env`, supports backend/frontend-only modes, and makes E2E opt-in.
+- Frontend lint: PASSED; frontend E2E typecheck: PASSED.
+- Frontend unit tests: FAILED, 398 passed and 1 failed (`ProductsPage.test.tsx`, debounce search assertion); build was not run because the verifier stopped at the first failure.
+- Backend verify was not run by the agent; exact command is `./scripts/verify.sh --backend-only`.
+
+I7 one-command verifier - PASSED - 2026-12-08
+
+- Focused ProductsPage test: 6/6 passed after the approved pending-timer flush; no production code changed.
+- Frontend verifier: lint passed; E2E typecheck passed; 22 test files and 399 unit tests passed; build passed.
+- Verifier completed with `VERIFY PASSED` and exit 0; E2E remains opt-in and backend remains user-run.
+
+I8 testing guide - PASSED - 2026-12-08
+
+- Added root `TESTING.md` covering backend, frontend, E2E, accessibility, responsive checks, required variables, QA data rules, failure interpretation, and sanitized results.
+- Forbidden-content scan passed: no secrets, hostnames, IP addresses, local paths, or remediation-plan findings.
+- Markdown and repository diff validation passed.

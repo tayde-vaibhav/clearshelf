@@ -8,8 +8,7 @@ import {
   Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { api, ApiError } from '../api/client'
-
-const CHART_COLORS = ['#315b50', '#6a9383', '#d37d59', '#91aa80', '#d5a85c', '#648493', '#a87d88', '#8a9eae', '#bf926d']
+import { chartColors } from '../theme'
 
 export function DashboardPage() {
   const stats = useQuery({ queryKey: ['product-stats'], queryFn: api.stats })
@@ -51,7 +50,7 @@ export function DashboardPage() {
                     <YAxis allowDecimals={false} tick={{ fill: '#52665b', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: '#f3f6f1' }} formatter={(value) => [`${Number(value).toLocaleString()} items`, 'Products']} />
                     <Bar dataKey="count" radius={[7, 7, 2, 2]} maxBarSize={44}>
-                      {items.map((item, index) => <Cell key={item.category} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
+                      {items.map((item, index) => <Cell key={item.category} fill={chartColors[index % chartColors.length]} />)}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -70,7 +69,7 @@ export function DashboardPage() {
                     <XAxis dataKey="category" tick={{ fill: '#52665b', fontSize: 11 }} axisLine={false} tickLine={false} angle={-25} textAnchor="end" interval={0} />
                     <YAxis tick={{ fill: '#52665b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(value) => formatPrice(Number(value))} />
                     <Tooltip cursor={{ fill: '#f3f6f1' }} formatter={(value) => [formatPrice(Number(value)), 'Average price']} />
-                    <Bar dataKey="averagePrice" fill="#d37d59" radius={[7, 7, 2, 2]} maxBarSize={44} />
+                    <Bar dataKey="averagePrice" fill={chartColors[2]} radius={[4, 4, 2, 2]} maxBarSize={44} />
                   </BarChart>
                 </ResponsiveContainer>
               </Box>

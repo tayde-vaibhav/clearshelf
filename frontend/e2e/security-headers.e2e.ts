@@ -33,7 +33,7 @@ test('H2.headers-csp-and-rendering', async ({ page, context }) => {
   const response = await page.goto('/login')
   if (!response) throw new Error('QA_CHECK_FAILED')
   for (const [name, value] of Object.entries(expectedHeaders)) expect(await response.headerValue(name)).toBe(value)
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   const inlineHashes = await page.locator('script:not([src])').allTextContents()
   expect(inlineHashes.map(code => createHash('sha256').update(code).digest('base64')))
     .toEqual([createHash('sha256').update(REVIEWED_REFRESH_TEMPLATE.replace('__BASE__', '/')).digest('base64')])
@@ -91,9 +91,9 @@ test('H2.fast-refresh-preserves-state', async ({ page, context }) => {
       const original = await route.fetch({ maxRedirects: 0 })
       if (original.status() !== 200) throw new Error('QA_CHECK_FAILED')
       const code = await original.text()
-      if (!code.includes('Sign in to Fieldnote')) throw new Error('QA_CHECK_FAILED')
+      if (!code.includes('Sign in to Clearshelf')) throw new Error('QA_CHECK_FAILED')
       moduleUpdates++
-      return route.fulfill({ response: original, body: code.replace('Sign in to Fieldnote', 'qa-hmr-ready') })
+      return route.fulfill({ response: original, body: code.replace('Sign in to Clearshelf', 'qa-hmr-ready') })
     }
     return route.fallback()
   })
@@ -109,7 +109,7 @@ test('H2.fast-refresh-preserves-state', async ({ page, context }) => {
     sendUpdate = message => socket.send(message)
   })
   await page.goto('/login')
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   await expect.poll(() => connected).toBe(true)
   await page.getByRole('textbox', { name: 'Username', exact: false }).fill('qa-hmr-state')
   const before = navigations

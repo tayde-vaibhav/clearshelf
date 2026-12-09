@@ -16,8 +16,11 @@ test('4C2.admin-cookie-session-reads-and-logout', async ({ page, context }) => {
   await context.route('**/*', route => {
     const request = route.request()
     const url = new URL(request.url())
-    if (url.origin !== UI_ORIGIN) return route.abort('blockedbyclient')
     const method = request.method()
+    const reviewedFont = method === 'GET'
+      && (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com')
+    if (reviewedFont) return route.continue()
+    if (url.origin !== UI_ORIGIN) return route.abort('blockedbyclient')
     const api = url.pathname === '/api' || url.pathname.startsWith('/api/')
     const read = method === 'GET' && (!api || [
       '/api/v1/auth/me', '/api/v1/auth/csrf', '/api/v1/products', '/api/v1/products/stats',
@@ -37,12 +40,16 @@ test('4C2.admin-cookie-session-reads-and-logout', async ({ page, context }) => {
     return Boolean(nonce && nonce.length === 32) && !document.querySelector('script[src*="/@vite/client"]')
   })
   expect(servingCandidate).toBe(true)
-  await expect(page.getByRole('heading', { name: 'Sign in to Fieldnote', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
   await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('admin')
   await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
+  const csrfResult = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/csrf'
+    && response.request().method() === 'GET')
   const loginResult = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  const csrf = await csrfResult
+  const csrfBody = await csrf.json() as { token?: unknown }
   const login = await loginResult
   if (login.status() === 429) throw new QaFailure('QA_RATE_LIMITED')
   if (login.status() !== 200) throw new QaFailure('QA_AUTH_FAILED')
@@ -69,8 +76,7 @@ test('4C2.admin-cookie-session-reads-and-logout', async ({ page, context }) => {
     && maxAge > 0 && maxAge === claims.exp - claims.iat
     && Math.abs(accessCookie.expires - claims.exp) <= 2).toBe(true)
   const requestHeaders = await login.request().allHeaders()
-  const xsrf = (await context.cookies(UI_ORIGIN)).find(cookie => cookie.name === 'XSRF-TOKEN')
-  expect(Boolean(xsrf?.value) && requestHeaders['x-xsrf-token'] === xsrf?.value).toBe(true)
+  expect(typeof csrfBody.token === 'string' && requestHeaders['x-xsrf-token'] === csrfBody.token).toBe(true)
   const browserStorage = await page.evaluate(() => ({
     accessVisible: document.cookie.split(';').some(cookie => cookie.trim().startsWith('ACCESS_TOKEN=')),
     localItems: localStorage.length, sessionItems: sessionStorage.length,

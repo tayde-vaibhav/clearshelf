@@ -2,19 +2,28 @@ package com.vaibhav.springreactdemo.product;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
+import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.ArgumentCaptor;
@@ -137,7 +146,7 @@ class ProductServiceTest {
         assertEquals(20, executed.getLimit());
         assertEquals(20, executed.getSkip());
         assertEquals("Outdoor", executed.getQueryObject().get("category"));
-        assertEquals(true, executed.getQueryObject().containsKey("$text"));
+        assertEquals(true, executed.getQueryObject().containsKey("$or"));
         assertEquals(true, executed.getSortObject().containsKey("price"));
         assertEquals(true, executed.getSortObject().containsKey("id"));
     }
@@ -148,6 +157,57 @@ class ProductServiceTest {
                 () -> productService.search(null, null, null, null, PageRequest.of(101, 100)));
         assertThrows(IllegalArgumentException.class,
                 () -> productService.search(null, null, null, null, PageRequest.of(0, 20, Sort.by("passwordHash"))));
+    }
+
+    static Stream<Arguments> operatorLikeSearchValues() {
+        return Stream.of(
+                Arguments.of("{\"$ne\":null}", "  (a+)+$  "),
+                Arguments.of("{\"$where\":\"this.stock > 0\"}", "  .*  "),
+                Arguments.of("{\"$gt\":\"\"}", "  ^qa-(a|aa)+$  "),
+                Arguments.of("{\"$regex\":\".*\"}", "  {\"$ne\":null}  "));
+    }
+
+    @ParameterizedTest(name = "{index}: operator-like strings remain bound values")
+    @MethodSource("operatorLikeSearchValues")
+    void operatorLikeCategoryAndRegexLikeTextStayBoundInBothQueries(String category, String textQuery) {
+        when(mongoTemplate.count(any(Query.class), eq(Product.class))).thenReturn(1L);
+        when(mongoTemplate.find(any(Query.class), eq(Product.class))).thenReturn(List.of());
+        BigDecimal min = new BigDecimal("10.00");
+        BigDecimal max = new BigDecimal("100.00");
+
+        productService.search(category, min, max, textQuery,
+                PageRequest.of(2, 20, Sort.by(Sort.Direction.ASC, "price")));
+
+        ArgumentCaptor<Query> countQuery = ArgumentCaptor.forClass(Query.class);
+        ArgumentCaptor<Query> findQuery = ArgumentCaptor.forClass(Query.class);
+        verify(mongoTemplate).count(countQuery.capture(), eq(Product.class));
+        verify(mongoTemplate).find(findQuery.capture(), eq(Product.class));
+        assertEquals(category, countQuery.getValue().getQueryObject().get("category"));
+        assertEquals(new Document("$gte", min).append("$lte", max), countQuery.getValue().getQueryObject().get("price"));
+        Pattern expectedPattern = Pattern.compile(Pattern.quote(textQuery.trim()), Pattern.CASE_INSENSITIVE);
+        Pattern namePattern = (Pattern) ((Document) ((List<?>) countQuery.getValue().getQueryObject().get("$or")).get(0)).get("name");
+        Pattern descriptionPattern = (Pattern) ((Document) ((List<?>) countQuery.getValue().getQueryObject().get("$or")).get(1)).get("description");
+        assertEquals(expectedPattern.pattern(), namePattern.pattern());
+        assertEquals(expectedPattern.flags(), namePattern.flags());
+        assertEquals(expectedPattern.pattern(), descriptionPattern.pattern());
+        assertEquals(expectedPattern.flags(), descriptionPattern.flags());
+        Document findDocument = findQuery.getValue().getQueryObject();
+        assertEquals(category, findDocument.get("category"));
+        assertEquals(new Document("$gte", min).append("$lte", max), findDocument.get("price"));
+        Pattern findNamePattern = (Pattern) ((Document) ((List<?>) findDocument.get("$or")).get(0)).get("name");
+        Pattern findDescriptionPattern = (Pattern) ((Document) ((List<?>) findDocument.get("$or")).get(1)).get("description");
+        assertEquals(expectedPattern.pattern(), findNamePattern.pattern());
+        assertEquals(expectedPattern.flags(), findNamePattern.flags());
+        assertEquals(expectedPattern.pattern(), findDescriptionPattern.pattern());
+        assertEquals(expectedPattern.flags(), findDescriptionPattern.flags());
+        assertEquals(0, countQuery.getValue().getSkip());
+        assertEquals(0, countQuery.getValue().getLimit());
+        assertTrue(countQuery.getValue().getSortObject().isEmpty(), "Count query must not contain sort fields");
+        assertEquals(40, findQuery.getValue().getSkip());
+        assertEquals(20, findQuery.getValue().getLimit());
+        assertEquals(new Document("price", 1).append("id", 1), findQuery.getValue().getSortObject());
+        verifyNoInteractions(productRepository);
+        verifyNoMoreInteractions(mongoTemplate);
     }
 
     private ProductRequest validRequest() {

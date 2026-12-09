@@ -1,0 +1,51 @@
+/* Hallmark: brand Clearshelf; redesign: full; stage: hero draft; tokens: login-scoped roles; contrast: pending; fold: pending */
+/* Critique: catalog-sheet composition selected; form, crop, contrast and responsive rhythm await rendered review. */
+:root {
+  /* Preserve the existing forest brand and its security regression hook exactly. */
+  --color-login-field: #24453d;
+  --color-login-page: #f5f6f2;
+  --color-login-paper: #ffffff;
+  --color-login-ink: #21342e;
+  --color-login-muted: #52665b;
+  --color-login-on-field: #f8f8f2;
+  --color-login-soft: #c7d5cd;
+  --color-login-brand-mark: #e1eee4;
+  --color-login-accent: #eba887;
+  --color-login-focus: #315b50;
+  --color-login-control-border: #88958e;
+  --color-login-hover: #315b50;
+  --color-login-pressed: #1a332d;
+  --color-login-disabled: #e4e8e2;
+  --color-login-disabled-ink: #52665b;
+  --font-login-body: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-login-mark: 'DM Mono', monospace;
+  --space-login-2xs: 4px;
+  --space-login-xs: 8px;
+  --space-login-sm: 12px;
+  --space-login-md: 16px;
+  --space-login-lg: 24px;
+  --space-login-xl: 40px;
+  --space-login-2xl: 64px;
+  --text-login-caption: 0.875rem;
+  --text-login-body: 1rem;
+  --text-login-lead: clamp(1rem, 1.4vw, 1.125rem);
+  --text-login-brand: 1.25rem;
+  --text-login-title: clamp(1.25rem, 2vw, 1.5rem);
+  --text-login-display: clamp(0.75rem, 4.8cqi, 4.25rem);
+  --size-login-container: 1440px;
+  --size-login-control: 56px;
+  --size-login-field-border: 2px;
+  --size-login-mark: 40px;
+  --radius-login-sheet: 4px;
+  --radius-login-control: 8px;
+  --duration-login-control: 120ms;
+  --ease-login-control: ease-out;
+  /* Display captures at native CSS scale, cropping to the catalog rows. */
+  --size-login-preview-desktop: 1440px;
+  --size-login-preview-mobile: 390px;
+  --size-login-preview-height: 240px;
+  --offset-login-preview-x: -24px;
+  --offset-login-preview-y: -320px;
+  --offset-login-preview-mobile-x: -18px;
+  --offset-login-preview-mobile-y: -384px;
+}

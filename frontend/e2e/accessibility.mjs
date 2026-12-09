@@ -165,7 +165,7 @@ async function main() {
   const products = page.getByRole('link', { name: 'Products', exact: true })
   const topAdd = page.locator('button.top-create')
   const account = page.getByRole('button', { name: /^Account menu for / })
-  const home = page.getByRole('link', { name: 'FFieldnote. home', exact: true })
+  const home = page.getByRole('link', { name: 'Clearshelf home', exact: true })
   await page.getByRole('img', { name: 'Bar chart showing product counts by category', exact: true }).waitFor()
   await scan('dashboard')
   step('header-keyboard-navigation')
