@@ -68,10 +68,18 @@ test('@uat U2.user-browse-pagination-sort-search-and-filters', async ({ user }) 
     }
   })
   const search = user.getByRole('textbox', { name: 'Search products', exact: true })
-  await search.pressSequentially(term, { delay: 0 })
-  await expect.poll(() => searchQueries.at(-1)).toBe(term)
-  await expect.poll(() => searchQueries.length).toBe(1)
-  await expect(user.getByText(/of [1-9][0-9]*/, { exact: false })).toBeVisible()
+  const partialTerm = term.slice(0, -1)
+  const partialSearch = listResponse(user, query => query.get('q') === partialTerm)
+  await search.fill(partialTerm)
+  await productPage(await partialSearch)
+  const fullSearch = listResponse(user, query => query.get('q') === term)
+  await search.fill(term)
+  const searchPage = await productPage(await fullSearch)
+  expect(searchQueries).toEqual([partialTerm, term])
+  expect(searchPage.page).toBe(0)
+  expect(searchPage.totalElements).toBeGreaterThan(0)
+  await expect(user.getByText(`1–${searchPage.content.length} of ${searchPage.totalElements}`, { exact: true }))
+    .toBeVisible()
 
   await user.getByRole('button', { name: 'Clear', exact: true }).click()
   const sample = initial.content[0]
@@ -126,11 +134,17 @@ test('@uat U4.user-has-no-write-actions-or-routes', async ({ user }) => {
 })
 
 test('@uat U5.expired-user-session-shows-message', async ({ user }) => {
-  await user.goto('/dashboard')
+  const productsLink = user.getByRole('link', { name: 'Products', exact: true })
+  await expect(productsLink).toBeVisible()
+  await expect(user.locator('.metric-value').first()).toHaveText('500')
   await user.context().clearCookies({ name: 'ACCESS_TOKEN' })
-  await user.getByRole('link', { name: 'Products', exact: true }).click()
+  const unauthorized = user.waitForResponse(response => {
+    const url = new URL(response.url())
+    return url.origin === UI_ORIGIN && url.pathname === '/api/v1/products'
+      && response.request().method() === 'GET' && response.status() === 401
+  }, { timeout: 5_000 })
+  await productsLink.click()
+  await unauthorized
   await expect(user).toHaveURL(`${UI_ORIGIN}/login`)
-  const alert = user.getByRole('alert')
-  await expect(alert).toBeVisible()
-  await expect(alert).not.toHaveText('')
+  await expect(user.getByRole('alert')).toHaveText('Your session expired. Sign in again to continue.')
 })

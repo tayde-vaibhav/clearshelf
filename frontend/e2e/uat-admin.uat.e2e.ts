@@ -133,7 +133,7 @@ test('@uat A4.admin-delete-confirms-cancels-and-refreshes', async ({ admin, qaPr
 
 test('@uat A5.dashboard-reflects-created-and-deleted-products', async ({ admin, qaProducts, adminApi }) => {
   const product = await qaProducts.create(qaProducts.input('dashboard-check'))
-  await admin.reload()
+  await admin.goto('/dashboard')
   const metric = admin.locator('.metric-card').filter({
     has: admin.getByText('PRODUCTS IN CATALOGUE', { exact: true }),
   }).locator('.metric-value')

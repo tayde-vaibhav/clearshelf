@@ -10,7 +10,7 @@ import { AppShell } from '../components/AppShell'
 import brandLogo from '../assets/clearshelf.svg'
 
 export function LoginPage() {
-  const { login } = useAuth()
+  const { login, sessionExpired } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [username, setUsername] = useState('')
@@ -53,7 +53,9 @@ export function LoginPage() {
               <Typography variant="h4" component="h2" id="login-title" className="login-title">Sign in to Clearshelf</Typography>
               <Typography color="text.secondary" className="login-copy">Use your workspace account to continue.</Typography>
             </Box>
-            {error && <Alert severity="error" role="alert" sx={{ mt: 2.5 }}>{error}</Alert>}
+            {error ? <Alert severity="error" role="alert" sx={{ mt: 2.5 }}>{error}</Alert> : sessionExpired && (
+              <Alert severity="warning" role="alert" sx={{ mt: 2.5 }}>Your session expired. Sign in again to continue.</Alert>
+            )}
             <Box component="form" onSubmit={handleSubmit} noValidate className="login-form">
               <TextField
                 label="Username"

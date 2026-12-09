@@ -75,7 +75,7 @@ it.each([false, true])('clears local access on logout even when remote logout fa
   expect(order).toEqual(['csrf', 'logout'])
   expect(validCsrf).toBe(true)
   expect(usesCookies()).toBe(true)
-  expect(screen.getByLabelText('Current route')).toHaveTextContent('/login')
+  await waitFor(() => expect(screen.getByLabelText('Current route')).toHaveTextContent('/login'))
   expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
 })
 

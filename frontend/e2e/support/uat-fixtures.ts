@@ -60,8 +60,10 @@ export const test = base.extend<UatFixtures, UatWorkerFixtures>({
   context: async ({ browser, personaStates }, provide, info) => {
     const title = info.title
     const role = /(?:^|@uat\s+)A[1-5](?=\s|\.)/.test(title)
+      || title === '@uat UAT1.admin-fixture'
       || /@uat\s+X1-dialog/.test(title) || /@uat\s+X2\./.test(title) ? 'ADMIN'
       : /(?:^|@uat\s+)U[1-5](?=\s|\.)/.test(title)
+        || title === '@uat UAT1.user-fixture'
         || /@uat\s+X[34]\./.test(title) ? 'USER' : undefined
     const context = await browser.newContext({
       baseURL: UI_ORIGIN,
@@ -72,14 +74,23 @@ export const test = base.extend<UatFixtures, UatWorkerFixtures>({
     await context.close()
   },
 
-  visitor: async ({ page }, provide) => provide(page),
-  user: async ({ page }, provide) => {
-    if (await page.getByRole('button', { name: 'Sign in', exact: true }).count()) await signIn(page, 'USER')
-    await provide(page)
+  visitor: async ({ context }, provide) => {
+    const page = await context.newPage()
+    try { await provide(page) } finally { await page.close() }
   },
-  admin: async ({ page }, provide) => {
-    if (await page.getByRole('button', { name: 'Sign in', exact: true }).count()) await signIn(page, 'ADMIN')
-    await provide(page)
+  user: async ({ context }, provide) => {
+    const page = await context.newPage()
+    try {
+      await page.goto('/dashboard')
+      await provide(page)
+    } finally { await page.close() }
+  },
+  admin: async ({ context }, provide) => {
+    const page = await context.newPage()
+    try {
+      await page.goto('/dashboard')
+      await provide(page)
+    } finally { await page.close() }
   },
 })
 
