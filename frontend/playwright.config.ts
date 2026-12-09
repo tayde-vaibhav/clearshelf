@@ -21,7 +21,11 @@ export default defineConfig({
     {
       name: 'default',
       testMatch: '**/*.e2e.ts',
-      testIgnore: '**/*.uat.e2e.ts',
+      testIgnore: ['**/*.uat.e2e.ts', '**/security-headers.e2e.ts'],
+    },
+    {
+      name: 'dev-security',
+      testMatch: '**/security-headers.e2e.ts',
     },
     {
       name: 'uat',

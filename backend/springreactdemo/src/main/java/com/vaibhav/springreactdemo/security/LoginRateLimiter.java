@@ -39,6 +39,18 @@ public final class LoginRateLimiter {
     public void checkAllowed(String clientKey) {
         Instant now = clock.instant();
         Deque<Instant> failures = attemptsByClient.get(clientKey);
+        if (failures == null) return;
+        synchronized (failures) {
+            prune(failures, now);
+            if (failures.size() >= MAX_ATTEMPTS) {
+                throw new LoginRateLimitException();
+            }
+        }
+    }
+
+    public void recordFailure(String clientKey) {
+        Instant now = clock.instant();
+        Deque<Instant> failures = attemptsByClient.get(clientKey);
         if (failures == null) {
             if (attemptsByClient.size() >= MAX_CLIENTS) {
                 removeExpiredClients();
@@ -52,9 +64,6 @@ public final class LoginRateLimiter {
         }
         synchronized (failures) {
             prune(failures, now);
-            if (failures.size() >= MAX_ATTEMPTS) {
-                throw new LoginRateLimitException();
-            }
             failures.addLast(now);
         }
     }

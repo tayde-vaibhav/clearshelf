@@ -202,6 +202,21 @@ class AuthAbuseSecurityIntegrationTest {
     }
 
     @Test
+    void successfulLoginsDoNotConsumeTheFailureBudget() throws Exception {
+        Csrf csrf = csrf();
+        RequestPostProcessor samePeer = peer();
+        String body = loginBody(password);
+
+        for (int attempt = 0; attempt < 6; attempt++) {
+            mockMvc.perform(loginRequest(body, csrf, samePeer))
+                    .andExpect(status().isOk());
+        }
+
+        verify(userRepository, times(6)).findByUsername(username);
+        verifyNoInteractions(productService);
+    }
+
+    @Test
     void unknownUserAndWrongPasswordReturnIdenticalProblems() throws Exception {
         Csrf csrf = csrf();
         String unknown = "qa-unknown-" + UUID.randomUUID();

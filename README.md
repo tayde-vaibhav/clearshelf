@@ -96,6 +96,11 @@ server restart to become visible. No backend or MongoDB restart is needed.
 Follow the [standalone launch instructions](#standalone-frontend-html-server-nonce-csp-candidate);
 do not start a second server on port 5173.
 
+The default browser E2E suite (`npm run test:e2e`, including
+`./scripts/verify.sh --e2e`) targets this standalone production server. Build
+the frontend and restart `npm start` after frontend source or build changes;
+backend-only changes require only the backend restart.
+
 ## Frontend development security headers
 
 `npm run dev` adds a development-only CSP, `X-Frame-Options: DENY` and
@@ -118,14 +123,20 @@ passwords and do not create products:
 ```bash
 cd frontend
 npm run test -- security-headers.test.ts
-npm run test:e2e -- e2e/security-headers.e2e.ts
+npm run test:e2e:dev-security
 ```
 
-The browser smoke requires the existing local frontend and cached Chromium; it
+The browser smoke requires the Vite development server (`npm run dev`) on port
+5173 and cached Chromium; it
 does not start services or download a browser. It tests real header/CSP behavior,
 rendering, chart navigation and state-preserving Fast Refresh with intercepted
 test-only API/module responses, without editing app source or contacting outside
 hosts. Screenshots, traces, videos and stored authentication state stay disabled.
+
+Stop `npm start` before launching `npm run dev` for this check, and use only one
+frontend server on port 5173. This dev-security project is intentionally
+separate from the production E2E project because the two servers emit different
+CSP policies and the dev server provides React Fast Refresh.
 
 Production builds and Vite preview do not install this dev policy. Static build
 files cannot set HTTP headers: the eventual HTTPS/static/reverse-proxy host

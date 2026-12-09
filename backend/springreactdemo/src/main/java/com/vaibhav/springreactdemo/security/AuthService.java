@@ -44,6 +44,7 @@ public final class AuthService {
             authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password()));
         } catch (AuthenticationException exception) {
+            rateLimiter.recordFailure(clientKey);
             throw new InvalidCredentialsException();
         }
 
