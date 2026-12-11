@@ -61,5 +61,6 @@ class SecurityComponentConstructionTest {
     void throwingComponentsCannotAcquireHostileSubclassFinalizers() {
         assertTrue(Modifier.isFinal(AuthService.class.getModifiers()));
         assertTrue(Modifier.isFinal(LoginRateLimiter.class.getModifiers()));
+        assertTrue(Modifier.isFinal(DemoUserBootstrap.class.getModifiers()));
     }
 }

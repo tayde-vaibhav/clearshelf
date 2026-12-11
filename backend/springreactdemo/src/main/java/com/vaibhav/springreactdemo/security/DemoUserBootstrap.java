@@ -17,7 +17,7 @@ import com.vaibhav.springreactdemo.user.UserRepository;
 @Component
 @Profile("demo")
 @Order(0)
-class DemoUserBootstrap implements CommandLineRunner {
+final class DemoUserBootstrap implements CommandLineRunner {
 
     private final UserRepository users;
     private final PasswordEncoder encoder;

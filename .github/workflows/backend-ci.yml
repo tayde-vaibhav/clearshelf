@@ -47,7 +47,7 @@ jobs:
         run: bash ./mvnw --batch-mode --no-transfer-progress clean verify
 
       - name: Run SpotBugs and FindSecBugs
-        run: bash ./mvnw --batch-mode --no-transfer-progress -Pstatic-analysis spotbugs:check
+        run: python3 ../../scripts/check-reviewed-spotbugs.py
 
   frontend-verify:
     name: Frontend lint, build and tests
