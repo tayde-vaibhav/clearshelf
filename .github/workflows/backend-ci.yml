@@ -122,6 +122,8 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
+      - name: Provision hosted rootless Docker prerequisites
+        run: bash scripts/prepare-hosted-rootless-qa.sh
       - name: Run existing isolated verifier and inventory guard
         run: bash scripts/verify-docker-guarded.sh
 
