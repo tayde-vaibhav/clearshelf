@@ -1,25 +1,12 @@
-# Clearshelf UAT manual sign-off
+# ClearShelf UAT sign-off
 
-Check each criterion after validating it manually against the running local
-application. Do not sign off items marked BLOCKED in the automated report until
-their runtime evidence is available.
+**Owner decision: ACCEPT** (9 December 2026). Phase 7 Item 0.1 is closed
+and passed on application baseline
+`d1aee71963a366aeaa857b9e594ec9ba3d58d604`.
 
-- [ ] V1 Visitor login, protected routes, wrong credentials, and 404
-- [ ] U1 User sign-in, reload, sign-out, and back navigation
-- [ ] U2 User pagination, sorting, debounced search, category/price filters, and empty state
-- [ ] U3 User dashboard counts and averages match the API
-- [ ] U4 User sees no write actions and direct write routes are blocked
-- [ ] U5 Expired user session redirects with a clear message
-- [ ] A1 Admin sees create, edit, and delete actions
-- [ ] A2 Admin create, validation, persistence, and search
-- [ ] A3 Admin edit persistence and conflict recovery
-- [ ] A4 Delete confirmation, cancel, confirm, and refresh
-- [ ] A5 Dashboard reflects created and deleted products
-- [ ] X1 Keyboard-only flows and dialog focus trap/restore/Escape
-- [ ] X2 360px layout, footer, and brand on every page
-- [ ] X3 Loading and friendly error when the backend is slow/unavailable
-- [ ] X4 User cannot perform writes through any UI path
+- Manual owner UAT: **15/15 passed**, zero failed, blocked or pending.
+- INR catalogue acceptance: **7/7 passed**.
+- [Automated UAT](uat-report.md): **57/57 passed**.
 
-Reviewer: ____________________  Date: ____________________
-
-Overall decision:  [ ] Accept   [ ] Accept with exceptions   [ ] Reject
+This is an acceptance summary, not publication or production deployment
+authorization. Raw evidence remains private.
