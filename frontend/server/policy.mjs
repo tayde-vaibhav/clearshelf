@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { isIP } from 'node:net'
 
 export const NONCE_MARKER = '__FRONTEND_STYLE_NONCE__'
 export const MAX_BODY_BYTES = 65_536
@@ -50,7 +51,7 @@ export function proxyHeaders(headers, incoming = false) {
   for (const [name, value] of Object.entries(headers)) {
     const key = name.toLowerCase()
     if (value === undefined || HOP_HEADERS.has(key) || connection.includes(key)
-      || (incoming && (key === 'host' || key === 'forwarded' || key.startsWith('x-forwarded-')))
+      || (incoming && (key === 'host' || key === 'forwarded' || key.startsWith('x-forwarded-') || key.startsWith('x-clearshelf-')))
       || (!incoming && ['server', 'x-powered-by'].includes(key))) continue
     Object.defineProperty(result, key, { value, enumerable: true, configurable: true })
   }
@@ -61,3 +62,29 @@ export const BASE_HEADERS = Object.freeze({
   'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY',
   'referrer-policy': 'no-referrer', 'cache-control': 'no-store',
 })
+
+export function trustedEdgeClient(request) {
+  const socket = request.socket
+  if (!socket?.authorized || !socket.getPeerX509Certificate()?.checkHost('clearshelf-edge', { subject: 'never' })) return null
+  const ip = request.headers['x-clearshelf-client']
+  if (!isIP(typeof ip === 'string' && !ip.includes('%') ? ip : '')
+    || request.headers['x-clearshelf-protocol'] !== 'https') return null
+  return {
+    'x-clearshelf-client': ip,
+    'x-clearshelf-protocol': 'https',
+  }
+}
+
+export function normalizePublicLocation(location, publicOrigin, upstreamOrigin) {
+  if (typeof location !== 'string' || location.includes('\\') || location.startsWith('//')) throw new Error('Invalid upstream location')
+  const absolute = /^[a-z]+:\/\/[^/?#]+(\/[^?#]*)/.exec(location)
+  const rawPath = location.startsWith('/') ? location.split(/[?#]/, 1)[0] : absolute?.[1]
+  if (!rawPath || !parseRequestPath(rawPath)) throw new Error('Invalid upstream location')
+  const url = new URL(location, publicOrigin)
+  if ((url.origin !== publicOrigin && url.origin !== upstreamOrigin) || url.username || url.password) {
+    throw new Error('Invalid upstream location')
+  }
+  if (url.pathname.startsWith('/clearshelf/')) return url.pathname + url.search + url.hash
+  if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) throw new Error('Invalid upstream location')
+  return '/clearshelf' + url.pathname + url.search + url.hash
+}

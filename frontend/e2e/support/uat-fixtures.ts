@@ -1,6 +1,7 @@
+import { requiredLabel } from './required-label.mjs'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { test as base, expect, credentialsFor } from './fixtures'
 import { QaApi, QaFailure, UI_ORIGIN } from './qa-api'
 
@@ -15,14 +16,19 @@ type UatWorkerFixtures = {
     ADMIN: Awaited<ReturnType<BrowserContext['storageState']>>
   }
 }
-export const UAT_ADMIN_STATE_PATH = resolve(process.cwd(), 'test-results', '.uat-admin-state.json')
+const UAT_RESULTS_DIRECTORY = resolve(import.meta.dirname, '../../test-results')
+export const UAT_ADMIN_STATE_PATH = resolve(UAT_RESULTS_DIRECTORY, '.uat-admin-state.json')
+
+export function hasUatAdminState(): boolean {
+  return existsSync(UAT_ADMIN_STATE_PATH)
+}
 
 async function signIn(page: Page, role: 'USER' | 'ADMIN'): Promise<void> {
   const username = role === 'ADMIN' ? 'admin' : 'user'
   const credentials = credentialsFor(role)
   await page.goto('/login')
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill(username)
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(credentials.password)
+  await requiredLabel(page, 'Username').fill(username)
+  await requiredLabel(page, 'Password').fill(credentials.password)
   const response = page.waitForResponse(item => new URL(item.url()).pathname === '/api/v1/auth/login'
     && item.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -47,7 +53,7 @@ Promise<Awaited<ReturnType<BrowserContext['storageState']>>> {
 export const test = base.extend<UatFixtures, UatWorkerFixtures>({
   personaStates: [async ({ browser }, provide) => {
     const states = { USER: await stateFor(browser, 'USER'), ADMIN: await stateFor(browser, 'ADMIN') }
-    mkdirSync(dirname(UAT_ADMIN_STATE_PATH), { recursive: true })
+    mkdirSync(UAT_RESULTS_DIRECTORY, { recursive: true })
     writeFileSync(UAT_ADMIN_STATE_PATH, JSON.stringify(states.ADMIN), { mode: 0o600 })
     await provide(states)
   }, { scope: 'worker' }],
@@ -68,7 +74,7 @@ export const test = base.extend<UatFixtures, UatWorkerFixtures>({
     const context = await browser.newContext({
       baseURL: UI_ORIGIN,
       serviceWorkers: 'block',
-      ...(role ? { storageState: personaStates[role] } : {}),
+      ...(role ? { storageState: role === 'ADMIN' ? personaStates.ADMIN : personaStates.USER } : {}),
     })
     await provide(context)
     await context.close()

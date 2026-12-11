@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import { test, expect } from './support/fixtures'
 import { QaFailure, UI_ORIGIN } from './support/qa-api'
 
@@ -41,8 +42,8 @@ test('4C2.admin-cookie-session-reads-and-logout', async ({ page, context }) => {
   })
   expect(servingCandidate).toBe(true)
   await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('admin')
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
+  await requiredLabel(page, 'Username').fill('admin')
+  await requiredLabel(page, 'Password').fill(password)
   const csrfResult = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/csrf'
     && response.request().method() === 'GET')
   const loginResult = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'

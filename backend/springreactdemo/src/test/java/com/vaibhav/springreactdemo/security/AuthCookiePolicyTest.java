@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
@@ -24,7 +25,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class AuthCookiePolicyTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"dev", "test", "production", "default"})
+    @ValueSource(strings = {"dev", "test", "production", "demo", "default"})
     void accessAndLogoutCookiesRetainProfilePolicy(String profile) {
         MockEnvironment environment = environment(profile);
         AuthService service = mock(AuthService.class);
@@ -55,7 +56,7 @@ class AuthCookiePolicyTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"dev", "test", "production", "default"})
+    @ValueSource(strings = {"dev", "test", "production", "demo", "default"})
     void csrfCookieRemainsReadableWithProfileAppropriateSecureFlag(String profile) {
         var repository = new SecurityConfiguration().csrfTokenRepository(environment(profile));
         var request = new MockHttpServletRequest();
@@ -75,6 +76,41 @@ class AuthCookiePolicyTest {
         assertTrue("Lax".equals(cookie.getAttribute("SameSite")), "CSRF SameSite must remain Lax");
         assertTrue(Objects.equals(cookie.getValue(), csrf.getToken()) && !cookie.getValue().isBlank(),
                 "CSRF cookie must contain the generated token");
+    }
+
+    @Test
+    void pathModeClearsTheSameHostOnlyCookieItIssues() {
+        var environment = environment("demo").withProperty("app.public-cookie-path", "/clearshelf/");
+        var service = mock(AuthService.class);
+        when(service.login(any(LoginRequest.class), anyString())).thenReturn(
+                new AuthService.LoginResult(UUID.randomUUID().toString(), new AuthUserResponse("demo", List.of("USER"))));
+        var controller = new AuthController(service, environment, 900);
+        var request = new MockHttpServletRequest();
+        var login = controller.login(new LoginRequest("demo", UUID.randomUUID().toString()), request);
+        var issued = cookie(login.getHeaders().getFirst(HttpHeaders.SET_COOKIE));
+        var cleared = cookie(controller.logout().getHeaders().getFirst(HttpHeaders.SET_COOKIE));
+        assertTrue("CLEARSHELF_ACCESS".equals(issued.getName()) && issued.getName().equals(cleared.getName()));
+        assertTrue("/clearshelf/".equals(issued.getPath()) && issued.getPath().equals(cleared.getPath()));
+        assertTrue(cleared.getMaxAge() == 0 && cleared.getSecure() && cleared.isHttpOnly());
+        assertTrue(issued.getDomain() == null && cleared.getDomain() == null);
+    }
+
+    @Test
+    void demoLoginUsesServletPeerRatherThanForwardingHeaders() {
+        var service = mock(AuthService.class);
+        var login = new LoginRequest("demo", UUID.randomUUID().toString());
+        when(service.login(login, "192.0.2.200")).thenReturn(new AuthService.LoginResult(
+                UUID.randomUUID().toString(), new AuthUserResponse("demo", List.of("USER"))));
+        var request = new MockHttpServletRequest();
+        request.setRemoteAddr("192.0.2.200");
+        request.addHeader("Forwarded", "for=198.51.100.11;proto=http");
+        request.addHeader("X-Forwarded-For", "198.51.100.12");
+        request.addHeader("X-Forwarded-Proto", "http");
+
+        var controller = new AuthController(service, environment("demo"), 900);
+        var response = controller.login(login, request);
+        assertTrue(cookie(response.getHeaders().getFirst(HttpHeaders.SET_COOKIE)).getSecure());
+        org.mockito.Mockito.verify(service).login(login, "192.0.2.200");
     }
 
     private static MockEnvironment environment(String profile) {

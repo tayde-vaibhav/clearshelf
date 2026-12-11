@@ -2,10 +2,10 @@ import type { Locator, Page, Response } from '@playwright/test'
 import type { Product, ProductRequest, ProductUpdateRequest } from '../src/api/client'
 import { test, expect } from './support/uat-fixtures'
 import { UI_ORIGIN } from './support/qa-api'
-import { formLabelPattern } from './support/form-label'
+import { requiredLabel } from './support/required-label.mjs'
 
 function field(page: Page, label: string): Locator {
-  return page.getByLabel(formLabelPattern(label))
+  return requiredLabel(page, label)
 }
 
 async function fillForm(page: Page, input: ProductRequest | ProductUpdateRequest): Promise<void> {

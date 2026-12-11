@@ -9,7 +9,6 @@ import { QaCounter } from './support/qa-counter.mjs'
 
 const origin = 'http://localhost:8080'
 const scope = `qa-g1-${randomUUID()}`
-const fields = ['name', 'description', 'category', 'price', 'stock', 'tags', 'specs', 'active']
 const cookies = new Map()
 const attemptedNames = new Set()
 const knownIds = new Set()
@@ -27,7 +26,8 @@ function safeError(error) {
   return error instanceof QaError ? error.message : 'QA_REQUEST_OR_RUNNER_FAILURE'
 }
 function writable(product) {
-  return Object.fromEntries(fields.map(key => [key, product[key]]))
+  const { name, description, category, price, stock, tags, specs, active } = product
+  return { name, description, category, price, stock, tags, specs, active }
 }
 function owned(product) {
   return product?.category === scope && attemptedNames.has(product?.name)
@@ -182,14 +182,15 @@ try {
     if (response.status === 201 && owned(response.body)) knownIds.add(response.body.id)
     return response
   }))
-  for (let index = 0; index < created.length; index++) {
-    check(created[index].status === 201, 'QA_PARALLEL_CREATE_FAILED')
-    verifySaved(created[index].body, inputs[index], 0)
-    const read = await request(`/api/v1/products/${encodeURIComponent(created[index].body.id)}`)
+  for (const [index, response] of created.entries()) {
+    const input = inputs.at(index)
+    check(response.status === 201, 'QA_PARALLEL_CREATE_FAILED')
+    verifySaved(response.body, input, 0)
+    const read = await request(`/api/v1/products/${encodeURIComponent(response.body.id)}`)
     check(read.status === 200, 'QA_CREATE_READ_FAILED')
-    verifySaved(read.body, inputs[index], 0, created[index].body.id)
-    check(Date.parse(read.body.createdAt) === Date.parse(created[index].body.createdAt)
-      && Date.parse(read.body.updatedAt) === Date.parse(created[index].body.updatedAt), 'QA_CREATE_AUDIT_MISMATCH')
+    verifySaved(read.body, input, 0, response.body.id)
+    check(Date.parse(read.body.createdAt) === Date.parse(response.body.createdAt)
+      && Date.parse(read.body.updatedAt) === Date.parse(response.body.updatedAt), 'QA_CREATE_AUDIT_MISMATCH')
   }
   check(knownIds.size === 5, 'QA_DUPLICATE_CREATE_IDS')
   const withFixtures = await inventory(505)
@@ -216,19 +217,20 @@ try {
       tally(metrics.updateStatuses, response.status)
       return response
     }))
-    const winners = responses.map((response, index) => response.status === 200 ? index : -1).filter(index => index >= 0)
+    const winners = [...responses.entries()].filter(([, response]) => response.status === 200)
     check(winners.length === 1, 'QA_NOT_EXACTLY_ONE_UPDATE_WINNER')
     for (const response of responses) if (response.status !== 200) conflict(response)
-    const winner = winners[0]
-    verifySaved(responses[winner].body, updates[winner], snapshot.version + 1, snapshot.id)
+    const [[winner, winningResponse]] = winners
+    const winningUpdate = updates.at(winner)
+    verifySaved(winningResponse.body, winningUpdate, snapshot.version + 1, snapshot.id)
     const read = await request(path)
     check(read.status === 200, 'QA_UPDATE_READ_FAILED')
-    verifySaved(read.body, updates[winner], snapshot.version + 1, snapshot.id)
+    verifySaved(read.body, winningUpdate, snapshot.version + 1, snapshot.id)
     check(read.body.createdAt === snapshot.createdAt
       && Date.parse(read.body.updatedAt) >= Date.parse(snapshot.updatedAt)
-      && Date.parse(read.body.updatedAt) === Date.parse(responses[winner].body.updatedAt), 'QA_UPDATE_AUDIT_MISMATCH')
+      && Date.parse(read.body.updatedAt) === Date.parse(winningResponse.body.updatedAt), 'QA_UPDATE_AUDIT_MISMATCH')
     // Explicit replay after all parallel responses: conflict must not mutate any field.
-    conflict(await request(path, 'PUT', updates[winner]))
+    conflict(await request(path, 'PUT', winningUpdate))
     const afterReplay = await request(path)
     check(afterReplay.status === 200 && isDeepStrictEqual(afterReplay.body, read.body), 'QA_REPLAY_MUTATED_PRODUCT')
     metrics.rounds.push({ round, attempted: 8, success: 1, conflicts: 7, version: read.body.version, staleReplay: 409 })
@@ -237,11 +239,12 @@ try {
 
   const after = await inventory(505)
   check(isDeepStrictEqual(after.filter(item => !owned(item)), baseline), 'QA_CONCURRENCY_CHANGED_SEEDED_RECORDS')
-  for (let index = 1; index < created.length; index++) {
-    const product = after.find(item => item.id === created[index].body.id)
-    verifySaved(product, inputs[index], 0, created[index].body.id)
-    check(Date.parse(product.createdAt) === Date.parse(created[index].body.createdAt)
-      && Date.parse(product.updatedAt) === Date.parse(created[index].body.updatedAt), 'QA_UNRELATED_FIXTURE_CHANGED')
+  for (const [offset, response] of created.slice(1).entries()) {
+    const input = inputs.at(offset + 1)
+    const product = after.find(item => item.id === response.body.id)
+    verifySaved(product, input, 0, response.body.id)
+    check(Date.parse(product.createdAt) === Date.parse(response.body.createdAt)
+      && Date.parse(product.updatedAt) === Date.parse(response.body.updatedAt), 'QA_UNRELATED_FIXTURE_CHANGED')
   }
 } catch (error) {
   failure = { stage, code: safeError(error) }

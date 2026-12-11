@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 // F2 regression: viewport checks only; no product writes or browser recordings.
 import { createRequire } from 'node:module'
 
@@ -109,8 +110,8 @@ async function loginFit(view) {
   await page.goto('/login')
   await page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true }).waitFor()
   await horizontalFit(view, 'login')
-  await controlFit(view, 'login', 'username-fit', page.getByLabel(/^Username(?:\s*\*)?\s*$/))
-  await controlFit(view, 'login', 'password-fit', page.getByLabel(/^Password(?:\s*\*)?\s*$/))
+  await controlFit(view, 'login', 'username-fit', requiredLabel(page, 'Username'))
+  await controlFit(view, 'login', 'password-fit', requiredLabel(page, 'Password'))
   await controlFit(view, 'login', 'submit-fit', page.getByRole('button', { name: 'Sign in', exact: true }))
 }
 
@@ -192,10 +193,10 @@ async function formFit(view, screen, path) {
     getComputedStyle(element).gridTemplateColumns.split(/\s+/).length)
   record(view, screen, 'form-columns', columns === (view.width <= 520 ? 1 : 2), { columns })
   for (const [name, locator] of [
-    ['name-fit', page.getByLabel(/^Product name(?:\s*\*)?\s*$/)],
-    ['category-fit', page.getByLabel(/^Category(?:\s*\*)?\s*$/)],
-    ['price-fit', page.getByLabel(/^Price(?:\s*\*)?\s*$/)],
-    ['stock-fit', page.getByLabel(/^Stock quantity(?:\s*\*)?\s*$/)],
+    ['name-fit', requiredLabel(page, 'Product name')],
+    ['category-fit', requiredLabel(page, 'Category')],
+    ['price-fit', requiredLabel(page, 'Price')],
+    ['stock-fit', requiredLabel(page, 'Stock quantity')],
     ['description-fit', page.getByLabel('Description', { exact: true })],
     ['tags-fit', page.getByLabel('Tags', { exact: true })],
     ['specifications-fit', page.getByLabel('Specifications (JSON)', { exact: true })],
@@ -237,8 +238,8 @@ try {
   })
   for (const view of views) await phase(view, 'login', () => loginFit(view))
   stage = 'authenticate-once'
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill(process.env.DEV_ADMIN_USERNAME || 'admin')
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
+  await requiredLabel(page, 'Username').fill(process.env.DEV_ADMIN_USERNAME || 'admin')
+  await requiredLabel(page, 'Password').fill(password)
   const loggedIn = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()

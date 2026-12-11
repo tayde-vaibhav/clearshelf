@@ -76,7 +76,7 @@ class SecurityAccessMatrixTest {
 
     @BeforeAll
     void openIsolatedSecurityContext() {
-        context = newContext("test");
+        context = newContext("demo");
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         products = context.getBean(ProductService.class);
     }
@@ -148,6 +148,38 @@ class SecurityAccessMatrixTest {
                             ? "urn:problem:authentication-required" : "urn:problem:access-denied"));
             verifyNoInteractions(products);
         }
+    }
+
+    @Test
+    void demoLoginCookieAllowsReadsButCannotMutateProducts() throws Exception {
+        String password = UUID.randomUUID().toString();
+        var encoder = context.getBean(org.springframework.security.crypto.password.PasswordEncoder.class);
+        when(context.getBean(DatabaseUserDetailsService.class).loadUserByUsername("demo"))
+                .thenReturn(org.springframework.security.core.userdetails.User.withUsername("demo")
+                        .password(encoder.encode(password)).roles("USER").build());
+
+        var login = post("/api/v1/auth/login").secure(true).contentType(MediaType.APPLICATION_JSON)
+                .content(JSON.writeValueAsString(new LoginRequest("demo", password)));
+        addCsrf(login);
+        Cookie access = mvc.perform(login).andExpect(status().isOk())
+                .andExpect(jsonPath("$.roles[0]").value("USER"))
+                .andReturn().getResponse().getCookie(CookieBearerTokenResolver.COOKIE_NAME);
+        assertNotNull(access);
+        assertTrue(access.getSecure() && access.isHttpOnly());
+        assertNull(access.getDomain());
+
+        mvc.perform(get("/api/v1/products").secure(true).cookie(access)).andExpect(status().isOk());
+        clearInvocations(products);
+        var writes = List.of(
+                post("/api/v1/products").contentType(MediaType.APPLICATION_JSON).content(PRODUCT_JSON),
+                put("/api/v1/products/qa-id").contentType(MediaType.APPLICATION_JSON).content(PRODUCT_JSON),
+                delete("/api/v1/products/qa-id"));
+        for (var write : writes) {
+            write.secure(true).cookie(access);
+            addCsrf(write);
+            mvc.perform(write).andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(products);
     }
 
     @Test
@@ -310,7 +342,7 @@ class SecurityAccessMatrixTest {
         result.getEnvironment().getPropertySources().addFirst(new MapPropertySource("qa-security", Map.of(
                 "app.security.jwt.secret", UUID.randomUUID().toString() + UUID.randomUUID(),
                 "app.security.jwt.expiry-seconds", "900",
-                "app.security.cors.allowed-origins", "http://localhost:5173")));
+                "app.security.cors.allowed-origins", profile.equals("demo") ? "https://catalogue.example" : "http://localhost:5173")));
         result.addBeanFactoryPostProcessor(factory ->
                 factory.setConversionService(new ApplicationConversionService()));
         result.register(IsolatedConfiguration.class);

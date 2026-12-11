@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 // F1 regression: localhost only, in-memory credentials, no product writes or recordings.
 import { createRequire } from 'node:module'
 
@@ -132,8 +133,8 @@ async function main() {
 
   step('login-navigation')
   await page.goto('/login')
-  const username = page.getByLabel(/^Username(?:\s*\*)?\s*$/)
-  const passwordInput = page.getByLabel(/^Password(?:\s*\*)?\s*$/)
+  const username = requiredLabel(page, 'Username')
+  const passwordInput = requiredLabel(page, 'Password')
   const signIn = page.getByRole('button', { name: 'Sign in', exact: true })
   await username.waitFor({ state: 'visible' })
   result('login-username-autofocus', await focused(username))
@@ -219,12 +220,12 @@ async function main() {
   result('keyboard-navigation-to-form', true)
   await scan('form')
   step('form-keyboard-tab-order')
-  const name = page.getByLabel(/^Product name(?:\s*\*)?\s*$/)
+  const name = requiredLabel(page, 'Product name')
   result('form-name-reachable-by-tab', await focusByTab(name))
   for (const [label, locator] of [
-    ['category', page.getByLabel(/^Category(?:\s*\*)?\s*$/)],
-    ['price', page.getByLabel(/^Price(?:\s*\*)?\s*$/)],
-    ['stock', page.getByLabel(/^Stock quantity(?:\s*\*)?\s*$/)],
+    ['category', requiredLabel(page, 'Category')],
+    ['price', requiredLabel(page, 'Price')],
+    ['stock', requiredLabel(page, 'Stock quantity')],
     ['description', page.getByLabel('Description', { exact: true })],
     ['tags', page.getByLabel('Tags', { exact: true })],
     ['specs', page.getByLabel('Specifications (JSON)', { exact: true })],

@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import type { Page } from '@playwright/test'
 import { test, expect } from './support/fixtures'
 import { QaFailure, UI_ORIGIN } from './support/qa-api'
@@ -46,8 +47,8 @@ test('4C3.user-read-access-and-direct-route-guards', async ({ page, context }) =
     return Boolean(nonce && nonce.length === 32) && !document.querySelector('script[src*="/@vite/client"]')
   })).toBe(true)
   await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('user')
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
+  await requiredLabel(page, 'Username').fill('user')
+  await requiredLabel(page, 'Password').fill(password)
   const loginResult = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()

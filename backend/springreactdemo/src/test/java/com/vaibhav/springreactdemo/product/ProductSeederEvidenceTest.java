@@ -52,6 +52,32 @@ class ProductSeederEvidenceTest {
     }
 
     @Test
+    void demoProfileDoesNotReadOrWriteProductsByDefault() {
+        var capture = fixture();
+        try (var context = context("demo", capture, Map.of())) {
+            context.getBean(ProductSeeder.class).run();
+            verifyNoInteractions(capture.repository());
+            assertTrue(capture.products().isEmpty());
+        }
+    }
+
+    @Test
+    void enabledDemoSeedsExactly500WithStableIdsAndSkipsAnExistingCatalogue() {
+        var capture = fixture();
+        when(capture.repository().count()).thenReturn(0L, 500L);
+        try (var context = context("demo", capture,
+                Map.of("app.seed.enabled", "true", "app.seed.products.count", "3"))) {
+            var seeder = context.getBean(ProductSeeder.class);
+            seeder.run();
+            seeder.run();
+            assertEquals(500, capture.products().size());
+            assertEquals(500, capture.products().stream().map(Product::getId).distinct().count());
+            assertEquals("demo-catalogue-1", capture.products().getFirst().getId());
+            assertEquals("demo-catalogue-500", capture.products().getLast().getId());
+        }
+    }
+
+    @Test
     void explicitCountPropertyControlsTheDevBeanWithoutLoadingApplicationYaml() {
         var capture = fixture();
         try (var context = context("dev", capture, Map.of("app.seed.products.count", "101"))) {

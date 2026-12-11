@@ -114,17 +114,18 @@ function fix(value) {
     && value.range[1] >= value.range[0] && typeof value.text === 'string')
 }
 function message(value, suppressed) {
+  const fields = new Map(Object.entries(value ?? {}))
   record(value, ['ruleId', 'severity', 'message'], ['messageId', 'nodeType', 'fatal',
     'line', 'column', 'endLine', 'endColumn', 'fix', 'suggestions', 'suppressions'])
   requireValue((value.ruleId === null || ruleId(value.ruleId)) && [0, 1, 2].includes(value.severity)
     && text(value.message))
   for (const key of ['messageId', 'nodeType']) {
-    if (Object.hasOwn(value, key)) requireValue(value[key] === null || text(value[key]))
+    if (Object.hasOwn(value, key)) requireValue(fields.get(key) === null || text(fields.get(key)))
   }
   if (Object.hasOwn(value, 'fatal')) requireValue(typeof value.fatal === 'boolean')
   for (const key of ['line', 'column', 'endLine', 'endColumn']) {
     // Missing/null/zero coordinates are retained, then explicitly blocked.
-    if (Object.hasOwn(value, key)) requireValue(value[key] === null || integer(value[key]))
+    if (Object.hasOwn(value, key)) requireValue(fields.get(key) === null || integer(fields.get(key)))
   }
   if (Object.hasOwn(value, 'fix')) fix(value.fix)
   if (Object.hasOwn(value, 'suggestions')) {
@@ -150,18 +151,19 @@ function message(value, suppressed) {
   }
 }
 function nativeResult(value) {
+  const fields = new Map(Object.entries(value ?? {}))
   record(value, ['filePath', 'messages', 'suppressedMessages', 'errorCount', 'warningCount',
     'fatalErrorCount', 'fixableErrorCount', 'fixableWarningCount'],
   ['source', 'output', 'usedDeprecatedRules'])
   // Native paths are matched to explicit reportPath identities, never guessed.
   requireValue(text(value.filePath))
   for (const key of ['errorCount', 'warningCount', 'fatalErrorCount', 'fixableErrorCount', 'fixableWarningCount']) {
-    requireValue(integer(value[key]))
+    requireValue(integer(fields.get(key)))
   }
   for (const item of list(value.messages)) message(item, false)
   for (const item of list(value.suppressedMessages)) message(item, true)
   for (const key of ['source', 'output']) {
-    if (Object.hasOwn(value, key)) requireValue(typeof value[key] === 'string')
+    if (Object.hasOwn(value, key)) requireValue(typeof fields.get(key) === 'string')
   }
   if (Object.hasOwn(value, 'usedDeprecatedRules')) {
     for (const use of list(value.usedDeprecatedRules)) {
@@ -226,13 +228,14 @@ function statements(source, spec) {
     tsconfigRootDir: '/virtual', project: false, projectService: false,
     programs: undefined, errorOnUnknownASTType: true, onUnsupportedTypeScriptVersion: 'error',
   })
-  const keys = spec.parser === 'espree' ? espree.VisitorKeys : tsVisitorKeys
+  const keys = new Map(Object.entries(spec.parser === 'espree' ? espree.VisitorKeys : tsVisitorKeys))
   const nodes = []
   function walk(node) {
     if (!node || typeof node.type !== 'string') return
     if (/(?:Statement|Declaration)$/u.test(node.type)) nodes.push(node)
-    for (const key of keys[node.type] ?? []) {
-      const child = node[key]
+    const children = new Map(Object.entries(node))
+    for (const key of keys.get(node.type) ?? []) {
+      const child = children.get(key)
       if (Array.isArray(child)) child.forEach(walk)
       else walk(child)
     }

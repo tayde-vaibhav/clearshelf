@@ -11,6 +11,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
   const headers = developmentSecurityHeaders({ mode, command, isPreview }, react.preambleCode)
 
   return {
+    base: process.env.VITE_PUBLIC_BASE || "/",
     plugins: [react()],
     ...(mode === 'development' && backendTarget
       ? { server: { proxy: { '/api': { target: backendTarget, changeOrigin: true } }, ...(headers ? { headers } : {}) } }

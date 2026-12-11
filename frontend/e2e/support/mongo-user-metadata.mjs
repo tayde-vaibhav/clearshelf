@@ -77,7 +77,8 @@ try {
     'duplicateUsernameGroups', 'uniqueUsernameIndex']
   if (Object.keys(result).length !== keys.length || !keys.every(key => Object.hasOwn(result, key))
     || typeof result.database !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(result.database)
-    || !keys.slice(1, -1).every(key => Number.isSafeInteger(result[key]) && result[key] >= 0)
+    || ![result.productsCount, result.usersCount, result.adminCount, result.userCount,
+      result.duplicateUsernameGroups].every(count => Number.isSafeInteger(count) && count >= 0)
     || typeof result.uniqueUsernameIndex !== 'boolean') throw new Error('QA_METADATA_RESULT_INVALID')
   console.log(JSON.stringify({ item: 'G4', ...result }))
 } catch (error) {

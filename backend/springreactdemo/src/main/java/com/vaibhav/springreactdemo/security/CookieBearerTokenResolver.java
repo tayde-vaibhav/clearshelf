@@ -9,6 +9,12 @@ public class CookieBearerTokenResolver implements BearerTokenResolver {
 
     public static final String COOKIE_NAME = "ACCESS_TOKEN";
 
+    private final String cookieName;
+
+    public CookieBearerTokenResolver() { this(COOKIE_NAME); }
+
+    CookieBearerTokenResolver(String cookieName) { this.cookieName = cookieName; }
+
     @Override
     public String resolve(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
@@ -21,7 +27,7 @@ public class CookieBearerTokenResolver implements BearerTokenResolver {
         }
         String found = null;
         for (Cookie cookie : cookies) {
-            if (COOKIE_NAME.equals(cookie.getName())) {
+            if (cookieName.equals(cookie.getName())) {
                 if (found != null) {
                     throw new InvalidBearerTokenException("Multiple access token cookies supplied");
                 }

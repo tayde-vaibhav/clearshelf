@@ -1,0 +1,248 @@
+name: Publish reviewed ARM64 release
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_source_commit:
+        description: Exact main SHA whose build contexts and public artifact exposure the owner reviewed
+        type: string
+        required: true
+      reviewed_run_id:
+        description: Leave empty to prepare; otherwise enter the reviewed prepare run ID
+        type: string
+      reviewed_bundle_sha256:
+        description: SHA-256 of the reviewed bundle.tar (required for publication)
+        type: string
+
+permissions: {}
+concurrency:
+  group: clearshelf-release
+  cancel-in-progress: false
+
+jobs:
+  gates:
+    if: github.repository == 'tayde-vaibhav/clearshelf' && github.ref == 'refs/heads/main' && github.ref_protected && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          test "$REVIEWED_SOURCE_COMMIT" = "$GITHUB_SHA"
+          if [[ -n $REVIEW_RUN || -n $REVIEW_SHA ]]; then
+            [[ $REVIEW_RUN =~ ^[1-9][0-9]*$ && $REVIEW_SHA =~ ^[a-f0-9]{64}$ ]] || {
+              echo '::error::Publication requires both a numeric prepare run ID and a lowercase bundle SHA-256.'
+              exit 1
+            }
+          fi
+          bash scripts/check-release-gates.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_SOURCE_COMMIT: ${{ inputs.reviewed_source_commit }}
+          REVIEW_RUN: ${{ inputs.reviewed_run_id }}
+          REVIEW_SHA: ${{ inputs.reviewed_bundle_sha256 }}
+          RELEASE_GATE_WORKFLOWS: ${{ vars.RELEASE_GATE_WORKFLOWS }}
+
+  prepare:
+    if: inputs.reviewed_run_id == '' && inputs.reviewed_bundle_sha256 == ''
+    needs: gates
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        image: [backend, frontend]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Test wire contract offline and build native image
+        env:
+          COMPONENT: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          node --test scripts/release-contract.test.mjs
+          test "$(uname -m)" = aarch64
+          if [[ $COMPONENT == backend ]]; then
+            docker build --platform linux/arm64 -t candidate-backend:review backend/springreactdemo
+            docker run --rm --network none --entrypoint java candidate-backend:review -version
+          else
+            docker build --platform linux/arm64 --build-arg VITE_PUBLIC_BASE=/clearshelf/ -t candidate-frontend:review frontend
+            docker run --rm --network none --entrypoint node candidate-frontend:review --version
+          fi
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "candidate-$COMPONENT:review")" = linux/arm64
+      - name: Scan vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: candidate-${{ matrix.image }}:review
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: json
+          output: vulnerability-review.json
+          cache: false
+      - name: Block image secret findings without printing them
+        env:
+          COMPONENT: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          report=$(mktemp)
+          trap 'rm -f "$report"' EXIT
+          if ! trivy image --scanners secret --exit-code 1 --format json --output "$report" "candidate-$COMPONENT:review" 2>/dev/null; then
+            echo "::error::Image secret scan failed or found sensitive material."
+            exit 1
+          fi
+      - name: Generate SPDX and preserve reviewed bytes
+        env:
+          COMPONENT: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          trivy image --scanners vuln --format json --severity HIGH,CRITICAL --output vulnerability-review.json "candidate-$COMPONENT:review"
+          trivy image --format spdx-json --output sbom.spdx.json "candidate-$COMPONENT:review"
+          docker save "candidate-$COMPONENT:review" -o image.tar
+          tar -cf "$COMPONENT.tar" image.tar sbom.spdx.json vulnerability-review.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-${{ matrix.image }}
+          path: ${{ matrix.image }}.tar
+          if-no-files-found: error
+          compression-level: 0
+
+  bundle:
+    needs: prepare
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: review-*
+          merge-multiple: true
+      - name: Native Compose health smoke of the exact reviewed images
+        run: bash scripts/smoke-release-images.sh
+      - run: tar -cf bundle.tar backend.tar frontend.tar
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-review-bundle
+          path: bundle.tar
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: inputs.reviewed_run_id != '' && inputs.reviewed_bundle_sha256 != ''
+    needs: gates
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify and recover exact reviewed bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_RUN: ${{ inputs.reviewed_run_id }}
+          REVIEW_SHA: ${{ inputs.reviewed_bundle_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ $REVIEW_RUN =~ ^[1-9][0-9]*$ && $REVIEW_SHA =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REVIEW_RUN" |
+            jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .event == "workflow_dispatch" and .head_branch == "main" and .head_sha == $sha
+              and .head_repository.full_name == $repo and .conclusion == "success"
+              and .path == ".github/workflows/publish-release.yml"' >/dev/null
+          printf "Reviewed prepare run: %s; bundle SHA-256: %s\n" "$REVIEW_RUN" "$REVIEW_SHA" >> "$GITHUB_STEP_SUMMARY"
+          gh run download "$REVIEW_RUN" --repo "$GITHUB_REPOSITORY" --name release-review-bundle --dir reviewed
+          printf '%s  reviewed/bundle.tar\n' "$REVIEW_SHA" | sha256sum --check --status
+          cd reviewed
+          tar -xf bundle.tar backend.tar frontend.tar
+          for component in backend frontend; do
+            mkdir "$component"
+            tar -xf "$component.tar" -C "$component" image.tar sbom.spdx.json
+            docker load -i "$component/image.tar"
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "candidate-$component:review")" = linux/arm64
+          done
+      - name: Require supported attestation verifier before publication
+        run: bash scripts/verify-release-attestations.sh --check-cli
+      - name: Push reviewed images and confirm registry child digests
+        id: images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for component in backend frontend; do
+            image="ghcr.io/$GITHUB_REPOSITORY-$component"
+            tag="$image:build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            docker tag "candidate-$component:review" "$tag"
+            docker push --platform linux/arm64 "$tag"
+            digest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest}}' | jq -er '.digest')
+            [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
+            config=$(docker image inspect --format '{{.Id}}' "candidate-$component:review")
+            docker buildx imagetools inspect "$image@$digest" --raw |
+              jq -e --arg config "$config" '.schemaVersion == 2 and
+                (.mediaType == "application/vnd.oci.image.manifest.v1+json" or
+                 .mediaType == "application/vnd.docker.distribution.manifest.v2+json") and
+                .config.digest == $config and (has("manifests") | not)' >/dev/null
+            docker buildx imagetools inspect "$image@$digest" --format '{{json .Image}}' |
+              jq -e '.os == "linux" and .architecture == "arm64"' >/dev/null
+            printf '%s=%s\n' "$component" "$digest" >> "$GITHUB_OUTPUT"
+          done
+      - name: Attest backend provenance
+        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        with:
+          subject-name: ghcr.io/tayde-vaibhav/clearshelf-backend
+          subject-digest: ${{ steps.images.outputs.backend }}
+      - name: Attest frontend provenance
+        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        with:
+          subject-name: ghcr.io/tayde-vaibhav/clearshelf-frontend
+          subject-digest: ${{ steps.images.outputs.frontend }}
+      - name: Attest backend SPDX
+        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        with:
+          subject-name: ghcr.io/tayde-vaibhav/clearshelf-backend
+          subject-digest: ${{ steps.images.outputs.backend }}
+          sbom-path: reviewed/backend/sbom.spdx.json
+      - name: Attest frontend SPDX
+        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        with:
+          subject-name: ghcr.io/tayde-vaibhav/clearshelf-frontend
+          subject-digest: ${{ steps.images.outputs.frontend }}
+          sbom-path: reviewed/frontend/sbom.spdx.json
+      - name: Verify both predicates and emit candidate manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKEND: ${{ steps.images.outputs.backend }}
+          FRONTEND: ${{ steps.images.outputs.frontend }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          bash scripts/verify-release-attestations.sh "ghcr.io/$GITHUB_REPOSITORY-backend@$BACKEND" "$GITHUB_SHA"
+          bash scripts/verify-release-attestations.sh "ghcr.io/$GITHUB_REPOSITORY-frontend@$FRONTEND" "$GITHUB_SHA"
+          node scripts/release-contract.mjs "$GITHUB_SHA" "$BACKEND" "$FRONTEND"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-manifest
+          path: release-manifest.json
+          if-no-files-found: error

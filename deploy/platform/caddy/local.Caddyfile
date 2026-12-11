@@ -1,0 +1,12 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+https://catalogue.test {
+	tls /run/clearshelf-edge/site.crt /run/clearshelf-edge/site.key
+	import /etc/caddy/ClearShelf.caddy
+	handle {
+		respond 404
+	}
+}

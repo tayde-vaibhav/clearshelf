@@ -8,12 +8,13 @@ import { execFile } from 'node:child_process'
 import { promisify, isDeepStrictEqual } from 'node:util'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { canonical } from './support/canonical.mjs'
 
 const execute = promisify(execFile)
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const baselineFile = new URL('../../docs/qa/g4-baseline.json', import.meta.url)
-const logFile = new URL('../../logs/backend-qa.log', import.meta.url)
+const baselineFile = resolve(import.meta.dirname, '../../docs/qa/g4-baseline.json')
+const logFile = resolve(import.meta.dirname, '../../logs/backend-qa.log')
 const cookies = new Map()
 let stage = 'startup'
 let failure

@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import { test, expect, credentialsFor } from './support/fixtures'
 import { QaFailure, UI_ORIGIN } from './support/qa-api'
 
@@ -29,8 +30,8 @@ test('E9.routing-boundary-offline-recovery', async ({ page, context }) => {
 
   const credentials = credentialsFor('USER')
   await page.goto('/login')
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill(credentials.username)
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(credentials.password)
+  await requiredLabel(page, 'Username').fill(credentials.username)
+  await requiredLabel(page, 'Password').fill(credentials.password)
   const login = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()

@@ -1,0 +1,22 @@
+# Layer over compose.prod.yml after approvals. The external Caddy is separate.
+services:
+  web:
+    environment:
+      CLEARSHELF_PUBLIC_ORIGIN: https://${CLEARSHELF_APP_HOST:?Set the canonical host}
+      CLEARSHELF_WEB_PROXY_TOKEN: ${CLEARSHELF_WEB_PROXY_TOKEN:?Set the private hop credential}
+    volumes:
+      - type: bind
+        source: ${CLEARSHELF_WEB_TLS_DIR:?Set the protected Node TLS directory}
+        target: /run/clearshelf-tls
+        read_only: true
+        bind:
+          create_host_path: false
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      APP_HOST: ${CLEARSHELF_APP_HOST:?Set the canonical host}
+      APP_PUBLIC_COOKIE_PATH: /clearshelf/
+      APP_WEB_PROXY_TOKEN: ${CLEARSHELF_WEB_PROXY_TOKEN:?Set the private hop credential}
+      DEMO_ADMIN_PASSWORD: ${CLEARSHELF_DEMO_ADMIN_PASSWORD:?Set the private admin password}
+      DEMO_USER_PASSWORD: ${CLEARSHELF_DEMO_USER_PASSWORD:?Set the demo password}
+      APP_SEED_ENABLED: ${CLEARSHELF_SEED_ENABLED:-false}

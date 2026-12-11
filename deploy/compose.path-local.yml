@@ -1,0 +1,22 @@
+# Disposable local edge only. Never layer with compose.local-test.yml.
+services:
+  caddy:
+    image: ${CLEARSHELF_CADDY_IMAGE:?Set the locally verified Caddy image digest}
+    environment:
+      CLEARSHELF_EDGE_ALIAS: ${CLEARSHELF_EDGE_ALIAS:?Set the web alias}
+    networks: [edge]
+    ports:
+      - target: 443
+        host_ip: 127.0.0.1
+    volumes:
+      - ./platform/caddy/local.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./platform/caddy/ClearShelf.caddy:/etc/caddy/ClearShelf.caddy:ro
+      - ${CLEARSHELF_EDGE_TLS_DIR:?Set the test Caddy TLS directory}:/run/clearshelf-edge:ro
+    tmpfs:
+      - /data
+      - /config
+    depends_on:
+      web:
+        condition: service_healthy
+networks:
+  edge: !override {}
