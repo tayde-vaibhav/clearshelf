@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import { randomUUID } from 'node:crypto'
 import type { Page } from '@playwright/test'
 import { test, expect, credentialsFor } from './support/fixtures'
@@ -14,8 +15,8 @@ test.beforeEach(async ({ context }) => {
 })
 
 async function submitLogin(page: Page, username: string, password: string): Promise<number> {
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill(username)
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
+  await requiredLabel(page, 'Username').fill(username)
+  await requiredLabel(page, 'Password').fill(password)
   const response = page.waitForResponse(item => new URL(item.url()).pathname === '/api/v1/auth/login'
     && item.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -57,7 +58,7 @@ test('E2.anonymous-invalid', async ({ page }) => {
   expect(await submitLogin(page, 'admin', randomUUID())).toBe(401)
   await expect(page.getByRole('alert')).toBeVisible()
   await expect(page).toHaveURL(`${UI_ORIGIN}/login`)
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill('')
+  await requiredLabel(page, 'Password').fill('')
 })
 
 test('E2.user-restore-logout', async ({ page, context }) => {

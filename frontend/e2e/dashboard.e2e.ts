@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import type { Locator, Page } from '@playwright/test'
 import type { CategoryStats } from '../src/api/client'
 import { test, expect, credentialsFor } from './support/fixtures'
@@ -59,8 +60,8 @@ test('E7.dashboard-live-charts-empty-error', async ({ page, context }) => {
 
   const credentials = credentialsFor('USER')
   await page.goto('/login')
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('user')
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(credentials.password)
+  await requiredLabel(page, 'Username').fill('user')
+  await requiredLabel(page, 'Password').fill(credentials.password)
   const login = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   const initialStats = statsResponse(page)
@@ -90,7 +91,9 @@ test('E7.dashboard-live-charts-empty-error', async ({ page, context }) => {
         const tooltip = chart.locator('.recharts-tooltip-wrapper')
         await expect(tooltip).toBeVisible()
         await expect(tooltip.locator('.recharts-tooltip-label')).toHaveText(item.category)
-        await expect(tooltip.locator('.recharts-tooltip-item-value')).toHaveText(values[index])
+        const value = values.at(index)
+        if (value === undefined) throw new Error('Tooltip fixture is missing an expected value')
+        await expect(tooltip.locator('.recharts-tooltip-item-value')).toHaveText(value)
       }
     }
     await expect(page.getByRole('alert')).toHaveCount(0)

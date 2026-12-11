@@ -2,7 +2,7 @@ import type {} from '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from './App'
-import { admin, catalogHandlers, product, reader, sessionHandler } from '../test/fixtures'
+import { admin, apiUrl, catalogHandlers, deferred, product, reader, sessionHandler } from '../test/fixtures'
 import { server } from '../test/server'
 
 const clients = vi.hoisted(() => ({ active: [] as Array<{ clear: () => void }> }))
@@ -44,8 +44,21 @@ it('redirects anonymous visitors away from protected products', async () => {
 })
 
 it('hides all product write controls for a restored USER', async () => {
-  showApp('/products', false)
-  expect(await screen.findByText(product.name)).toBeInTheDocument()
+  const catalogueResponse = deferred()
+  const onCatalogueResponse = ({ request }: { request: Request }) => {
+    const { origin, pathname } = new URL(request.url)
+    if (request.method === 'GET' && origin + pathname === `${apiUrl}/products`) catalogueResponse.resolve()
+  }
+  server.events.on('response:mocked', onCatalogueResponse)
+  try {
+    showApp('/products', false)
+    // Synchronize with the real mocked catalogue response rather than spending
+    // the DOM query's deadline on both session restoration and data fetching.
+    await catalogueResponse.promise
+    expect(await screen.findByText(product.name)).toBeInTheDocument()
+  } finally {
+    server.events.removeListener('response:mocked', onCatalogueResponse)
+  }
   expect(screen.queryByRole('button', { name: 'Add product' })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Add product' })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: `Edit ${product.name}` })).not.toBeInTheDocument()

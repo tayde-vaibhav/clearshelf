@@ -1,0 +1,17 @@
+spring:
+  data:
+    mongodb:
+      auto-index-creation: true
+  mongodb:
+    uri: ${MONGODB_URI}
+app:
+  seed:
+    enabled: ${APP_SEED_ENABLED:false}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:}
+    cors:
+      allowed-origins: https://${APP_HOST}
+server:
+  # Do not let the container or framework trust arbitrary forwarding headers.
+  forward-headers-strategy: none

@@ -72,7 +72,7 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || `${import.meta.env.BASE_URL}api`).replace(/\/$/, '')
 const UNAUTHORIZED_EVENT = 'app:unauthorized'
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

@@ -263,7 +263,8 @@ test('rejects duplicate, missing and out-of-inventory native result files', () =
 test('rejects native count/fixability tampering and inconsistent raw exits', () => {
   for (const field of ['warningCount', 'errorCount', 'fatalErrorCount', 'fixableErrorCount', 'fixableWarningCount']) {
     const input = fixture()
-    input.results[0][field]++
+    const counts = new Map(Object.entries(input.results[0]))
+    Object.assign(input.results[0], Object.fromEntries([[field, counts.get(field) + 1]]))
     blocked(input, 'NATIVE_COUNT_MISMATCH')
   }
   for (const exitCode of [0, 2, null]) {

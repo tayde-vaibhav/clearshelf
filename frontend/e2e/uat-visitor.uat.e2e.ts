@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import { randomUUID } from 'node:crypto'
 import { test, expect } from './support/uat-fixtures'
 import { UI_ORIGIN } from './support/qa-api'
@@ -12,8 +13,8 @@ test('@uat V1 visitor-login-protection-and-404', async ({ visitor }) => {
   })
 
   await test.step('wrong credentials show an error without a session', async () => {
-    await visitor.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('admin')
-    await visitor.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(randomUUID())
+    await requiredLabel(visitor, 'Username').fill('admin')
+    await requiredLabel(visitor, 'Password').fill(randomUUID())
     const response = visitor.waitForResponse(item => new URL(item.url()).pathname === '/api/v1/auth/login'
       && item.request().method() === 'POST')
     await visitor.getByRole('button', { name: 'Sign in', exact: true }).click()

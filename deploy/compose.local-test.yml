@@ -1,0 +1,12 @@
+# Local AMD64 smoke only. Do not use this override on a deployment host.
+services:
+  web:
+    ports:
+      - target: 3000
+        host_ip: 127.0.0.1
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: container-smoke
+
+networks:
+  edge: !override {}

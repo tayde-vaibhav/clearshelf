@@ -1,0 +1,97 @@
+x-restricted: &restricted
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  web:
+    <<: *restricted
+    image: ${CLEARSHELF_WEB_IMAGE:?Set the digest-pinned web image}
+    user: "10001:10001"
+    environment:
+      FRONTEND_API_PROXY_TARGET: http://backend:8080
+    networks:
+      edge:
+        aliases: ["${CLEARSHELF_EDGE_ALIAS:?Set a unique edge alias}"]
+      app: {}
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.15
+    pids_limit: 64
+
+  backend:
+    <<: *restricted
+    image: ${CLEARSHELF_BACKEND_IMAGE:?Set the digest-pinned backend image}
+    user: "10001:10001"
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      SPRING_MONGODB_URI: mongodb://clearshelf_app:${CLEARSHELF_DB_APP_PASSWORD:?Set the app database password}@mongo:27017/clearshelf?authSource=clearshelf
+      APP_SECURITY_JWT_SECRET: ${CLEARSHELF_JWT_SECRET:?Set a JWT signing secret}
+      APP_SECURITY_CORS_ALLOWED_ORIGINS: ${CLEARSHELF_ORIGIN:?Set the canonical HTTPS origin}
+    networks: [app, data]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpus: 0.55
+    pids_limit: 128
+
+  mongo:
+    <<: *restricted
+    image: docker.io/library/mongo:7.0.45@sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4
+    user: "999:999"
+    command: [mongod, --auth, --bind_ip_all, --wiredTigerCacheSizeGB, "0.5"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: clearshelf_root
+      MONGO_INITDB_ROOT_PASSWORD: ${CLEARSHELF_DB_ROOT_PASSWORD:?Set the root database password}
+      CLEARSHELF_DB_APP_PASSWORD: ${CLEARSHELF_DB_APP_PASSWORD:?Set the app database password}
+      HOME: /tmp
+    networks: [data]
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+      - ./mongo-init/01-create-app-user.js:/docker-entrypoint-initdb.d/01-create-app-user.js:ro
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777
+    healthcheck:
+      # Match the final mongod (not the temporary localhost bootstrap server)
+      # and authenticate with the same scoped principal the backend uses.
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --norc --quiet 'mongodb://mongo:27017/clearshelf'
+          --eval 'if (!db.auth("clearshelf_app", process.env.CLEARSHELF_DB_APP_PASSWORD).ok ||
+          db.runCommand({ping: 1}).ok !== 1) quit(1)' >/dev/null 2>&1
+      interval: 15s
+      timeout: 8s
+      start_period: 60s
+      retries: 4
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpus: 0.40
+    pids_limit: 128
+
+networks:
+  edge:
+    external: true
+    name: ${CLEARSHELF_EDGE_NETWORK:?Set the shared edge network name}
+  app:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  mongo-data:
+  mongo-config:

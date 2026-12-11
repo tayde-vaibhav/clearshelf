@@ -4,7 +4,9 @@ import { safeReason } from './qa-api'
 /** Never serialize raw errors, titles, call logs, stdout, bodies or headers. */
 export function resultRecord(title: string, status: TestResult['status'], durationMs: number,
   errors: readonly { message?: string }[]) {
-  const id = title.match(/^E[1-9](?:\.[a-z0-9-]{1,40})?(?=\s|$)/i)?.[0] ?? 'SETUP'
+  const [firstWord] = title.split(/\s/u, 1)
+  const id = /^E[1-9]$/i.test(firstWord) || /^E[1-9]\.[a-z0-9-]{1,40}$/i.test(firstWord)
+    ? firstWord : 'SETUP'
   return {
     id, status, durationMs,
     ...(status === 'failed' || status === 'timedOut' || status === 'interrupted'

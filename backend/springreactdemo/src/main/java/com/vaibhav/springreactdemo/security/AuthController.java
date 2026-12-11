@@ -43,11 +43,11 @@ public class AuthController {
     public ResponseEntity<AuthUserResponse> login(@Valid @RequestBody LoginRequest request,
             jakarta.servlet.http.HttpServletRequest servletRequest) {
         AuthService.LoginResult login = authService.login(request, servletRequest.getRemoteAddr());
-        ResponseCookie cookie = ResponseCookie.from(CookieBearerTokenResolver.COOKIE_NAME, login.token())
+        ResponseCookie cookie = ResponseCookie.from(PublicCookieScope.access(environment), login.token())
                 .httpOnly(true)
                 .secure(secureCookie())
                 .sameSite("Lax")
-                .path("/")
+                .path(PublicCookieScope.path(environment))
                 .maxAge(Duration.ofSeconds(expirySeconds))
                 .build();
         return ResponseEntity.ok()
@@ -57,11 +57,11 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
-        ResponseCookie cookie = ResponseCookie.from(CookieBearerTokenResolver.COOKIE_NAME, "")
+        ResponseCookie cookie = ResponseCookie.from(PublicCookieScope.access(environment), "")
                 .httpOnly(true)
                 .secure(secureCookie())
                 .sameSite("Lax")
-                .path("/")
+                .path(PublicCookieScope.path(environment))
                 .maxAge(Duration.ZERO)
                 .build();
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();

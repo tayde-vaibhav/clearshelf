@@ -1,6 +1,6 @@
 import http from 'node:http'
 import https from 'node:https'
-import { BASE_HEADERS, MAX_BODY_BYTES, MAX_RESPONSE_BYTES, htmlResponse, parseApiTarget, parseRequestPath, proxyHeaders } from './policy.mjs'
+import { BASE_HEADERS, MAX_BODY_BYTES, MAX_RESPONSE_BYTES, htmlResponse, parseApiTarget, parseRequestPath, proxyHeaders, trustedEdgeClient, normalizePublicLocation } from './policy.mjs'
 
 function readBody(request) {
   return new Promise((resolve, reject) => {
@@ -72,12 +72,14 @@ const METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
 const PAGES = new Set(['/', '/index.html', '/login', '/dashboard', '/products', '/products/new'])
 const RESERVED = ['/api', '/actuator', '/swagger-ui', '/swagger-ui.html', '/v3', '/app-test', '/src', '/node_modules', '/@vite']
 
-export function createFrontendHandler({ template, assets, apiTarget, transport = requestBackend }) {
+export function createFrontendHandler({ template, assets, apiTarget, transport = requestBackend, publicOrigin, webProxyToken }) {
   const target = parseApiTarget(apiTarget)
   htmlResponse(template) // Fail startup on an invalid/missing build marker.
   let pending = 0
   return async (request, response) => {
     const head = request.method === 'HEAD'
+    const metadata = publicOrigin ? trustedEdgeClient(request) : null
+    if (publicOrigin && (!metadata || request.headers.host !== new URL(publicOrigin).host)) return problem(response, 403, head)
     const pathname = parseRequestPath(request.url)
     if (!pathname) return problem(response, 400, head)
     if (pathname === '/api' || pathname.startsWith('/api/')) {
@@ -91,10 +93,14 @@ export function createFrontendHandler({ template, assets, apiTarget, transport =
         }
         const body = await readBody(request)
         const result = await transport({ target, method: request.method, path: request.url,
-          headers: proxyHeaders(request.headers, true), body })
+          headers: { ...proxyHeaders(request.headers, true), ...metadata,
+            ...(metadata ? { 'x-clearshelf-web': webProxyToken } : {}) }, body })
         if (!Number.isInteger(result.status) || result.status < 200 || result.status > 599
           || result.body.length > MAX_RESPONSE_BYTES) return problem(response, 502, head)
-        return send(response, result.status, { ...proxyHeaders(result.headers), 'cache-control': 'no-store' }, result.body, head)
+        const headers = proxyHeaders(result.headers)
+        const location = publicOrigin && headers.location !== undefined
+          ? { location: normalizePublicLocation(headers.location, publicOrigin, target) } : {}
+        return send(response, result.status, { ...headers, ...location, 'cache-control': 'no-store' }, result.body, head)
       } catch (error) {
         return problem(response, error instanceof Error && error.message === 'BODY_LIMIT' ? 413 : 502, head)
       } finally { pending-- }

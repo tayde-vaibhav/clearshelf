@@ -3,6 +3,7 @@ import { Dir, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFi
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { collectReviewInputs, REVIEW_INPUT_LIMITS } from './review-inputs.mjs'
 
 // Synthetic temporary repositories only. Never read environment/real local config.
@@ -91,6 +92,25 @@ describe('fixed-scope review input discovery (inactive)', () => {
       expect(() => collectReviewInputs(kind === 'missing-root' ? join(root, 'absent') : root)).toThrow()
     },
   )
+
+  it.skipIf(process.platform === 'win32')('rejects a fixed control FIFO without waiting for a writer', () => {
+    const root = fixture()
+    const control = join(root, 'frontend/package-lock.json')
+    rmSync(control)
+    execFileSync('mkfifo', [control], { timeout: 5_000, stdio: 'ignore' })
+    // Bound the child, since a regression would block synchronous open.
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import { collectReviewInputs } from ${JSON.stringify(new URL('./review-inputs.mjs', import.meta.url).href)}
+      try {
+        collectReviewInputs(process.argv[1])
+        process.exitCode = 1
+      } catch (error) {
+        if (error.message !== 'REVIEW_INPUTS_BLOCKED') throw error
+      }
+    `, root], { timeout: 5_000, stdio: 'ignore' })
+    expect(result.error).toBeUndefined()
+    expect(result.status).toBe(0)
+  })
 
   it('hashes configuration drift and rejects relative or linked repository roots', () => {
     const root = fixture()

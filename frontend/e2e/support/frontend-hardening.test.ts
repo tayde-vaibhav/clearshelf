@@ -1,38 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { formLabelPattern } from './form-label'
+import { requiredLabel } from './required-label.mjs'
+import type { Page } from '@playwright/test'
 import { QaCounter } from './qa-counter.mjs'
 import { resultRecord } from './safe-reporter'
+
+function literalLabelMatches(label: string) {
+  const alternatives = new Set<string>()
+  const locator = { or: () => locator }
+  const page = { getByLabel: (text: string, options: { exact: boolean }) => {
+    expect(options.exact).toBe(true)
+    alternatives.add(text)
+    return locator
+  } } as unknown as Page
+  requiredLabel(page, label)
+  return (value: string) => alternatives.has(value.trim().replace(/\s+/g, ' '))
+}
 
 describe('literal form labels (offline)', () => {
   it('preserves all existing label and required-marker variants', () => {
     for (const label of ['Username', 'Password', 'Product name', 'Category', 'Price', 'Stock quantity', 'Description', 'Tags']) {
-      const pattern = formLabelPattern(label)
+      const matches = literalLabelMatches(label)
       for (const suffix of ['', ' ', '*', ' * ', '\u2009*\u00a0', '\t*\n']) {
-        expect(pattern.test(label + suffix)).toBe(true)
+        expect(matches(label + suffix)).toBe(true)
       }
       for (const value of ['prefix ' + label, label + ' suffix', label + '**', label.toLowerCase()]) {
-        expect(pattern.test(value)).toBe(false)
+        expect(matches(value)).toBe(false)
       }
     }
   })
 
   it('treats every regexp metacharacter in a label literally', () => {
     for (const label of ['Specifications (JSON)', 'Price [USD]', 'a.b', 'a+b?', '^name$', 'a|b', '{2}', 'a\\b', '[.*]']) {
-      const pattern = formLabelPattern(label)
-      expect(pattern.test(label)).toBe(true)
-      expect(pattern.test(label + ' *')).toBe(true)
-      expect(pattern.test('prefix ' + label)).toBe(false)
-      expect(pattern.test(label + ' suffix')).toBe(false)
+      const matches = literalLabelMatches(label)
+      expect(matches(label)).toBe(true)
+      expect(matches(label + ' *')).toBe(true)
+      expect(matches('prefix ' + label)).toBe(false)
+      expect(matches(label + ' suffix')).toBe(false)
     }
-    expect(formLabelPattern('a|b').test('a')).toBe(false)
-    expect(formLabelPattern('[.*]').test('anything')).toBe(false)
-    expect(formLabelPattern('a.b').test('axb')).toBe(false)
+    expect(literalLabelMatches('a|b')('a')).toBe(false)
+    expect(literalLabelMatches('[.*]')('anything')).toBe(false)
+    expect(literalLabelMatches('a.b')('axb')).toBe(false)
   })
 
   it('does not reinterpret a regex-looking long label', () => {
     const label = '(a+)+$' + 'x'.repeat(1_000)
-    expect(formLabelPattern(label).test(label)).toBe(true)
-    expect(formLabelPattern(label).test('a'.repeat(1_000))).toBe(false)
+    expect(literalLabelMatches(label)(label)).toBe(true)
+    expect(literalLabelMatches(label)('a'.repeat(1_000))).toBe(false)
   })
 })
 

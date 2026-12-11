@@ -5,11 +5,11 @@ import { MAX_BODY_BYTES, MAX_RESPONSE_BYTES, NONCE_MARKER } from './policy.mjs'
 
 const template = `<html><meta name="app-style-nonce" content="${NONCE_MARKER}"><div id="root"></div></html>`
 const assets = new Map([['/assets/app-test.js', { body: Buffer.from('export {}'), type: 'text/javascript' }]])
-function setup(transport = vi.fn(async () => ({ status: 200, headers: {}, body: Buffer.from('{}') }))) {
-  const handler = createFrontendHandler({ template, assets, apiTarget: 'http://localhost:8080', transport })
-  async function call(url, { method = 'GET', headers = {}, chunks = [] } = {}) {
+function setup(transport = vi.fn(async () => ({ status: 200, headers: {}, body: Buffer.from('{}') })), options = {}) {
+  const handler = createFrontendHandler({ template, assets, apiTarget: 'http://localhost:8080', transport, ...options })
+  async function call(url, { method = 'GET', headers = {}, chunks = [], socket } = {}) {
     const request = Readable.from(chunks)
-    Object.assign(request, { url, method, headers })
+    Object.assign(request, { url, method, headers, socket })
     const response = { status: 0, headers: {}, body: Buffer.alloc(0),
       writeHead(status, values) { this.status = status; this.headers = values },
       end(body) { this.body = body === undefined ? Buffer.alloc(0) : Buffer.from(body) },
@@ -77,6 +77,26 @@ describe('standalone frontend request handler (mock transport only)', () => {
     const { call, transport } = setup()
     expect((await call(path)).status).toBe(400)
     expect(transport).not.toHaveBeenCalled()
+  })
+
+  it('returns a prefixed Location from the authenticated API hop', async () => {
+    const origin = 'https://catalogue.example'
+    const token = 'a'.repeat(64)
+    const transport = vi.fn(async () => ({
+      status: 201,
+      headers: { location: origin + '/api/v1/products/one' },
+      body: Buffer.from('{}'),
+    }))
+    const { call } = setup(transport, { publicOrigin: origin, webProxyToken: token })
+    const headers = { host: 'catalogue.example', 'x-clearshelf-client': '192.0.2.5',
+      'x-clearshelf-protocol': 'https', 'x-clearshelf-web': 'untrusted' }
+    const result = await call('/api/v1/products', {
+      method: 'POST', headers,
+      socket: { authorized: true, getPeerX509Certificate: () => ({ checkHost: () => 'clearshelf-edge' }) },
+    })
+    expect(result.status).toBe(201)
+    expect(result.headers.location).toBe('/clearshelf/api/v1/products/one')
+    expect(transport.mock.calls[0][0].headers['x-clearshelf-web'] === token).toBe(true)
   })
 
   it('forwards API method/path/query/body to only the configured target and preserves cookie metadata', async () => {

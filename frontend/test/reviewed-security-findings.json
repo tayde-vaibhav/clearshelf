@@ -1,0 +1,684 @@
+{
+  "version": 1,
+  "amendmentSha256": "16187896c399d414024ea248d5218e7de8526c03f2e5b53e49ea3adc18a6ddaa",
+  "anchors": {
+    "server/assets.mjs": "252b4cc5189aec1f84c7dde18a2a7d14bdf596d71b73785cd8797ae9aec495ef",
+    "server/assets.test.mjs": "4d79bfda448539dfce118d2275fe3fbf675ddb636ea7579f79ca3df8eb35f603",
+    "server/start.mjs": "e27d6e7c3c6dcccc4178a8b14dca71f967a554b0b5f5568b91f22db5b8922f0c",
+    "server/app.mjs": "9f71771b3e73a6b583a9a1dfa86f15798674a04f9de8dc144ad81d6b024a13d2",
+    "e2e/proxy-csrf-recovery.e2e.ts": "269d81e7f2983c4cbc5dfa498456fec2355f0fa4c3440db55648b2f2c7394e56",
+    "e2e/support/review-inputs.mjs": "c0f229fb8e90552cd77457bb84406310062bdc9e8a75ce6eb69d57f895742da5",
+    "e2e/support/review-inputs.test.mjs": "7c7be193a8eb11c0025bc92549c153da7a46ae1265eb683fe943a5720c1d386c",
+    "e2e/support/4c4-diagnostics.mjs": "8d1a55b0fbb09137089d3abf1ceb1d78bc6fd3d5915baa008ad3424b3f2de045",
+    "playwright.config.ts": "0bbb3a8517fa616f462a9385989d3be5469a8c1f15f7e40b4eb2656061481860",
+    "eslint.config.js": "5a5ed0d6eac44dcfc2dd679a85dc5b7bfa525a0a6105f7557664ade09acc1ad9",
+    "eslint.security.config.js": "257509a2327b2a9fa38cd52983b885c80a741ddb7d8a049c4eb226bf4c12abfc",
+    "package-lock.json": "4f2fef384d195a412ae5db60719e55f97f2e174d21aeadce485b69a27b5728d6",
+    "src/auth/AuthContext.tsx": "b2d2ec4598d45dc988539e5bddc25c60f5df58f4ccaa0403817dc0a39954d0a8",
+    "node_modules/eslint/lib/api.js": "d970a38ce77982fe2c68c6eef1f5f852925f63f9276c14d43033bc18c1f842a2",
+    "node_modules/eslint-plugin-security/index.js": "d031cc4610036b72c9cfac0d4729180da743c9b80b79c0e8f1fb67d23afb3a8e",
+    "node_modules/@eslint/js/src/index.js": "eda1bbf9d8857cc961633a39704100ab5a97f81429d8d6164b7be0ea6c61f029",
+    "node_modules/typescript-eslint/dist/index.js": "8831139a2b6ae08c9802ab7c75928f7e7facc00b8cc1d02af357bc91594d4752",
+    "node_modules/@typescript-eslint/parser/dist/index.js": "78b5cda211c60ef6305ddebaf0ec39cdef2fb591810028d9e39ea5745508560d",
+    "node_modules/eslint-plugin-react-hooks/index.js": "7cce2b0ba4dc59bd3ecb4e1b132aed72668d83be39ee011cc52be6c4af69fdcb",
+    "node_modules/eslint-plugin-react-refresh/index.js": "53f1aad8cb5dd876f0186225f24a9b2bab45b2de40ad1e08bab67b9511467b49",
+    "node_modules/globals/index.js": "2998fa25447dc5e0032334703ccec8604d66b750afb5b84e13eb778bf66fbb38",
+    "node_modules/typescript/lib/typescript.js": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39",
+    "node_modules/eslint-plugin-security/rules/detect-non-literal-fs-filename.js": "8bd69bb0d4dd002d1d691a7e519febee7da6ac8b064fb82cf659973f3ce63907"
+  },
+  "requiredScope": [
+    "e2e/accessibility.mjs",
+    "e2e/auth.e2e.ts",
+    "e2e/browser-security.e2e.ts",
+    "e2e/concurrency.mjs",
+    "e2e/dashboard.e2e.ts",
+    "e2e/delete.e2e.ts",
+    "e2e/load-smoke.mjs",
+    "e2e/mongo-outage.mjs",
+    "e2e/nonce-csp.e2e.ts",
+    "e2e/product-form.e2e.ts",
+    "e2e/product-list.e2e.ts",
+    "e2e/proxy-admin.e2e.ts",
+    "e2e/proxy-anonymous.e2e.ts",
+    "e2e/proxy-csrf-recovery.e2e.ts",
+    "e2e/proxy-user.e2e.ts",
+    "e2e/responsive.mjs",
+    "e2e/restart-idempotence.mjs",
+    "e2e/roles.e2e.ts",
+    "e2e/routing-errors.e2e.ts",
+    "e2e/security-headers.e2e.ts",
+    "e2e/support/4c4-diagnostics.mjs",
+    "e2e/support/4c4-diagnostics.offline.mjs",
+    "e2e/support/canonical.mjs",
+    "e2e/support/canonical.test.mjs",
+    "e2e/support/fixtures.ts",
+    "e2e/support/frontend-hardening.test.ts",
+    "e2e/support/mongo-user-metadata.mjs",
+    "e2e/support/qa-api.ts",
+    "e2e/support/qa-counter.mjs",
+    "e2e/support/qa-safety.test.ts",
+    "e2e/support/required-label.mjs",
+    "e2e/support/review-guard.mjs",
+    "e2e/support/review-guard.test.ts",
+    "e2e/support/review-inputs.mjs",
+    "e2e/support/review-inputs.test.mjs",
+    "e2e/support/review-native-frontend.mjs",
+    "e2e/support/review-native-frontend.test.mjs",
+    "e2e/support/safe-reporter.ts",
+    "e2e/support/security-analyzer-fixtures.mjs",
+    "e2e/support/security-analyzer.test.mjs",
+    "e2e/support/uat-fixtures.ts",
+    "e2e/support/uat-global-teardown.ts",
+    "e2e/uat-admin.uat.e2e.ts",
+    "e2e/uat-cross-cutting.uat.e2e.ts",
+    "e2e/uat-foundation.uat.e2e.ts",
+    "e2e/uat-user.uat.e2e.ts",
+    "e2e/uat-visitor.uat.e2e.ts",
+    "eslint.config.js",
+    "eslint.security.config.js",
+    "playwright.config.ts",
+    "security-headers.test.ts",
+    "security-headers.ts",
+    "server/app.mjs",
+    "server/app.test.mjs",
+    "server/assets.mjs",
+    "server/assets.test.mjs",
+    "server/policy.mjs",
+    "server/policy.test.mjs",
+    "server/start.mjs",
+    "server/upstream.test.mjs",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/api/client.test.ts",
+    "src/api/client.ts",
+    "src/auth/AuthContext.test.tsx",
+    "src/auth/AuthContext.tsx",
+    "src/components/AppLayout.tsx",
+    "src/components/AppShell.test.tsx",
+    "src/components/AppShell.tsx",
+    "src/components/Footer.test.tsx",
+    "src/components/Footer.tsx",
+    "src/components/FormCard.tsx",
+    "src/components/LoginProductStory.tsx",
+    "src/components/PageHeader.tsx",
+    "src/components/PublicShellHeader.tsx",
+    "src/components/StatusMessage.tsx",
+    "src/config/brand.ts",
+    "src/format/currency.test.ts",
+    "src/format/currency.ts",
+    "src/main.tsx",
+    "src/pages/DashboardPage.test.tsx",
+    "src/pages/DashboardPage.tsx",
+    "src/pages/LoginPage.test.tsx",
+    "src/pages/LoginPage.tsx",
+    "src/pages/NotFoundPage.tsx",
+    "src/pages/ProductFormPage.test.tsx",
+    "src/pages/ProductFormPage.tsx",
+    "src/pages/ProductsPage.test.tsx",
+    "src/pages/ProductsPage.tsx",
+    "src/style-cache.test.ts",
+    "src/style-cache.ts",
+    "src/theme.ts",
+    "src/validation/productPrice.test.ts",
+    "src/validation/productPrice.ts",
+    "test/fixtures.ts",
+    "test/pagination-regression.test.tsx",
+    "test/render.ts",
+    "test/requests.ts",
+    "test/reviewed-security-lint.mjs",
+    "test/reviewed-security-policy.mjs",
+    "test/reviewed-security-policy.test.mjs",
+    "test/server.ts",
+    "test/setup.test.tsx",
+    "test/setup.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
+  "findings": [
+    {
+      "id": "A3-01",
+      "file": "server/assets.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found realpathSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 12,
+        "column": 7,
+        "endLine": 12,
+        "endColumn": 25
+      }
+    },
+    {
+      "id": "A3-02",
+      "file": "server/assets.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found lstatSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 12,
+        "column": 39,
+        "endLine": 12,
+        "endColumn": 54
+      }
+    },
+    {
+      "id": "A3-03",
+      "file": "server/assets.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found lstatSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 16,
+        "column": 21,
+        "endLine": 16,
+        "endColumn": 36
+      }
+    },
+    {
+      "id": "A3-04",
+      "file": "server/assets.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found openSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 19,
+        "column": 16,
+        "endLine": 19,
+        "endColumn": 96
+      }
+    },
+    {
+      "id": "A3-05",
+      "file": "server/assets.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found lstatSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 45,
+        "column": 23,
+        "endLine": 45,
+        "endColumn": 43
+      }
+    },
+    {
+      "id": "A3-06",
+      "file": "e2e/support/review-inputs.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found realpathSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 50,
+        "column": 7,
+        "endLine": 50,
+        "endColumn": 25
+      }
+    },
+    {
+      "id": "A3-07",
+      "file": "e2e/support/review-inputs.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found lstatSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 50,
+        "column": 39,
+        "endLine": 50,
+        "endColumn": 54
+      }
+    },
+    {
+      "id": "A3-08",
+      "file": "e2e/support/review-inputs.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found lstatSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 68,
+        "column": 11,
+        "endLine": 68,
+        "endColumn": 29
+      }
+    },
+    {
+      "id": "A3-09",
+      "file": "e2e/support/review-inputs.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found realpathSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 70,
+        "column": 9,
+        "endLine": 70,
+        "endColumn": 29
+      }
+    },
+    {
+      "id": "A3-10",
+      "file": "e2e/support/review-inputs.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found openSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 79,
+        "column": 24,
+        "endLine": 79,
+        "endColumn": 106
+      }
+    },
+    {
+      "id": "A3-11",
+      "file": "e2e/support/review-inputs.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found lstatSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 111,
+        "column": 10,
+        "endLine": 111,
+        "endColumn": 30
+      }
+    },
+    {
+      "id": "A3-12",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 13,
+        "column": 3,
+        "endLine": 13,
+        "endColumn": 60
+      }
+    },
+    {
+      "id": "A3-13",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 14,
+        "column": 3,
+        "endLine": 14,
+        "endColumn": 40
+      }
+    },
+    {
+      "id": "A3-14",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found readFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 43,
+        "column": 78,
+        "endLine": 43,
+        "endColumn": 108
+      }
+    },
+    {
+      "id": "A3-15",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found readFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 44,
+        "column": 41,
+        "endLine": 44,
+        "endColumn": 71
+      }
+    },
+    {
+      "id": "A3-16",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 68,
+        "column": 7,
+        "endLine": 68,
+        "endColumn": 64
+      }
+    },
+    {
+      "id": "A3-17",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found symlinkSync from package \"node:fs\" with non literal argument at index 0,1",
+        "line": 69,
+        "column": 7,
+        "endLine": 69,
+        "endColumn": 75
+      }
+    },
+    {
+      "id": "A3-18",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found symlinkSync from package \"node:fs\" with non literal argument at index 0,1",
+        "line": 79,
+        "column": 5,
+        "endLine": 79,
+        "endColumn": 113
+      }
+    },
+    {
+      "id": "A3-19",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found symlinkSync from package \"node:fs\" with non literal argument at index 0,1",
+        "line": 124,
+        "column": 5,
+        "endLine": 124,
+        "endColumn": 46
+      }
+    },
+    {
+      "id": "A3-20",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 132,
+        "column": 5,
+        "endLine": 132,
+        "endColumn": 56
+      }
+    },
+    {
+      "id": "A3-21",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 134,
+        "column": 5,
+        "endLine": 134,
+        "endColumn": 47
+      }
+    },
+    {
+      "id": "A3-22",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 147,
+        "column": 7,
+        "endLine": 147,
+        "endColumn": 62
+      }
+    },
+    {
+      "id": "A3-23",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 150,
+        "column": 7,
+        "endLine": 150,
+        "endColumn": 76
+      }
+    },
+    {
+      "id": "A3-24",
+      "file": "e2e/support/review-inputs.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 159,
+        "column": 7,
+        "endLine": 159,
+        "endColumn": 68
+      }
+    },
+    {
+      "id": "A3-25",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 13,
+        "column": 3,
+        "endLine": 13,
+        "endColumn": 39
+      }
+    },
+    {
+      "id": "A3-26",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 14,
+        "column": 3,
+        "endLine": 14,
+        "endColumn": 106
+      }
+    },
+    {
+      "id": "A3-27",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 15,
+        "column": 3,
+        "endLine": 15,
+        "endColumn": 75
+      }
+    },
+    {
+      "id": "A3-28",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 22,
+        "column": 5,
+        "endLine": 22,
+        "endColumn": 71
+      }
+    },
+    {
+      "id": "A3-29",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 30,
+        "column": 5,
+        "endLine": 30,
+        "endColumn": 72
+      }
+    },
+    {
+      "id": "A3-30",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found symlinkSync from package \"node:fs\" with non literal argument at index 0,1",
+        "line": 36,
+        "column": 5,
+        "endLine": 36,
+        "endColumn": 85
+      }
+    },
+    {
+      "id": "A3-31",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found symlinkSync from package \"node:fs\" with non literal argument at index 0,1",
+        "line": 42,
+        "column": 5,
+        "endLine": 42,
+        "endColumn": 78
+      }
+    },
+    {
+      "id": "A3-32",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 48,
+        "column": 5,
+        "endLine": 48,
+        "endColumn": 66
+      }
+    },
+    {
+      "id": "A3-33",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 54,
+        "column": 5,
+        "endLine": 54,
+        "endColumn": 79
+      }
+    },
+    {
+      "id": "A3-34",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFileSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 60,
+        "column": 5,
+        "endLine": 60,
+        "endColumn": 92
+      }
+    },
+    {
+      "id": "A3-35",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 67,
+        "column": 68,
+        "endLine": 67,
+        "endColumn": 85
+      }
+    },
+    {
+      "id": "A3-36",
+      "file": "server/assets.test.mjs",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found mkdirSync from package \"node:fs\" with non literal argument at index 0",
+        "line": 73,
+        "column": 36,
+        "endLine": 73,
+        "endColumn": 86
+      }
+    },
+    {
+      "id": "A3-37",
+      "file": "e2e/proxy-csrf-recovery.e2e.ts",
+      "kind": "warning",
+      "diagnostic": {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found writeFile from package \"node:fs/promises\" with non literal argument at index 0",
+        "line": 14,
+        "column": 13,
+        "endLine": 15,
+        "endColumn": 86
+      }
+    },
+    {
+      "id": "A3-REFRESH",
+      "file": "src/auth/AuthContext.tsx",
+      "kind": "suppressed",
+      "directive": {
+        "line": 1,
+        "column": 1,
+        "text": "/* eslint-disable react-refresh/only-export-components */",
+        "justification": "Owner-approved unchanged nonsecurity Fast Refresh directive for the existing context/provider-and-hook module; no security suppression authorized."
+      },
+      "diagnostic": {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 2,
+        "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+        "line": 80,
+        "column": 17,
+        "messageId": "namedExport",
+        "endLine": 80,
+        "endColumn": 24,
+        "suppressions": [
+          {
+            "kind": "directive",
+            "justification": ""
+          }
+        ]
+      }
+    }
+  ]
+}

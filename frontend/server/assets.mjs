@@ -1,4 +1,4 @@
-import { constants, lstatSync, openSync, fstatSync, readFileSync, closeSync, opendirSync, realpathSync } from 'node:fs'
+import { constants, lstatSync, openSync, fstatSync, readSync, closeSync, opendirSync, realpathSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { NONCE_MARKER } from './policy.mjs'
 
@@ -15,14 +15,25 @@ export function loadBuild(directory) {
   function read(path, limit) {
     const initial = lstatSync(path)
     if (initial.isSymbolicLink() || !initial.isFile()) throw new Error('Invalid frontend build')
-    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW)
+    // If a FIFO replaces the file after lstat, still reach the fstat check.
+    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     try {
       const stat = fstatSync(fd)
-      if (!stat.isFile() || stat.size > limit) throw new Error('Invalid frontend build')
-      const body = readFileSync(fd)
-      bytes += body.length
-      if (body.length > limit || bytes > 64 * 1024 * 1024) throw new Error('Invalid frontend build')
-      return body
+      if (!stat.isFile() || stat.size > limit || stat.size + bytes > 64 * 1024 * 1024) {
+        throw new Error('Invalid frontend build')
+      }
+      // Do not allocate based on bytes appended after fstat; reject a length
+      // change instead of consuming memory past the verified asset budget.
+      const body = Buffer.alloc(stat.size + 1)
+      let offset = 0
+      while (offset < body.length) {
+        const count = readSync(fd, body, offset, body.length - offset, null)
+        if (count === 0) break
+        offset += count
+      }
+      if (offset !== stat.size) throw new Error('Invalid frontend build')
+      bytes += offset
+      return body.subarray(0, offset)
     } finally { closeSync(fd) }
   }
   const template = read(join(root, 'index.html'), 256 * 1024).toString('utf8')
@@ -31,7 +42,7 @@ export function loadBuild(directory) {
   }
   const assets = new Map()
   function walk(directory, prefix, depth) {
-    if (depth > 8 || lstatSync(directory).isSymbolicLink()) throw new Error('Invalid frontend build')
+    if (depth > 8 || !lstatSync(directory).isDirectory()) throw new Error('Invalid frontend build')
     const handle = opendirSync(directory, { bufferSize: 1 })
     try {
       let entry

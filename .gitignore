@@ -55,6 +55,8 @@ docs/*
 docs/architecture/*
 !docs/architecture/application-architecture.md
 !docs/architecture/backend-test-isolation.md
+!docs/architecture/phase7-oci-architecture.md
+!docs/architecture/phase7-deployment-adr.md
 
 # Exclude QA credentials and authentication state.
 docs/qa/**/.env

@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { Footer } from './Footer'
 
-it('renders the configured author and fixed copyright year in a footer landmark', () => {
+it('renders the developer attribution and fixed year in a footer landmark', () => {
   render(<Footer />)
-  expect(screen.getByRole('contentinfo')).toHaveTextContent('Written By: Vaibhav Tayde')
-  expect(screen.getByRole('contentinfo')).toHaveTextContent('© 2026')
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('Developed By: Vaibhav Tayde')
+  expect(screen.getByRole('contentinfo')).toHaveTextContent('@ 2026')
 })

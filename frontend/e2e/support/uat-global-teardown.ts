@@ -1,10 +1,10 @@
-import { existsSync, rmSync } from 'node:fs'
+import { rmSync } from 'node:fs'
 import { request } from '@playwright/test'
 import { API_ORIGIN, BASELINE_COUNT, QaFailure } from './qa-api'
-import { UAT_ADMIN_STATE_PATH } from './uat-fixtures'
+import { hasUatAdminState, UAT_ADMIN_STATE_PATH } from './uat-fixtures'
 
 export default async function globalTeardown(): Promise<void> {
-  if (!existsSync(UAT_ADMIN_STATE_PATH)) return
+  if (!hasUatAdminState()) return
   const api = await request.newContext({ baseURL: API_ORIGIN, storageState: UAT_ADMIN_STATE_PATH })
   try {
     const response = await api.get('/api/v1/products?page=0&size=1')

@@ -5,8 +5,8 @@ export function Footer() {
   return (
     <Box component="footer" className="app-footer">
       <Box className="footer-inner">
-        <Typography variant="caption">Written By: {AUTHOR}</Typography>
-        <Typography variant="caption">© {COPYRIGHT_YEAR}</Typography>
+        <Typography variant="caption">Developed By: {AUTHOR}</Typography>
+        <Typography variant="caption">@ {COPYRIGHT_YEAR}</Typography>
       </Box>
     </Box>
   )

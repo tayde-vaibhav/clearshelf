@@ -8,7 +8,7 @@
     "start": "node server/start.mjs",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint .",
-    "lint:security": "eslint . --config eslint.security.config.js --max-warnings 0",
+    "lint:security": "node test/reviewed-security-lint.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck:test": "tsc -p tsconfig.test.json",

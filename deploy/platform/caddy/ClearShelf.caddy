@@ -1,0 +1,14 @@
+# Import inside the approved HTTPS site block (not a standalone Caddyfile).
+redir /clearshelf /clearshelf/ 308
+handle_path /clearshelf/* {
+	reverse_proxy https://{$CLEARSHELF_EDGE_ALIAS}:3000 {
+		header_up X-ClearShelf-Client {http.request.remote.host}
+		header_up X-ClearShelf-Protocol {http.request.scheme}
+		header_up -X-ClearShelf-Web
+		transport http {
+			tls_server_name clearshelf-web
+			tls_trust_pool file /run/clearshelf-edge/web-ca.crt
+			tls_client_auth /run/clearshelf-edge/edge.crt /run/clearshelf-edge/edge.key
+		}
+	}
+}

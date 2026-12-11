@@ -111,28 +111,32 @@ public class SecurityConfiguration {
     @Bean
     CookieCsrfTokenRepository csrfTokenRepository(Environment environment) {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        repository.setCookieName(PublicCookieScope.csrf(environment));
         boolean secure = !environment.acceptsProfiles(Profiles.of("dev"));
         repository.setCookieCustomizer(cookie -> cookie
-                .path("/")
+                .path(PublicCookieScope.path(environment))
                 .secure(secure)
                 .sameSite("Lax"));
         return repository;
     }
 
     @Bean
-    BearerTokenResolver bearerTokenResolver() {
-        return new CookieBearerTokenResolver();
+    BearerTokenResolver bearerTokenResolver(Environment environment) {
+        return new CookieBearerTokenResolver(PublicCookieScope.access(environment));
     }
 
     @Bean
     @Order(2)
-    SecurityFilterChain securityFilterChain(HttpSecurity http,
+    SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment,
             CookieCsrfTokenRepository csrfTokenRepository,
             BearerTokenResolver bearerTokenResolver,
             AuthenticationEntryPoint problemAuthenticationEntryPoint,
             AccessDeniedHandler problemAccessDeniedHandler,
             org.springframework.core.convert.converter.Converter<Jwt, JwtAuthenticationToken> jwtAuthenticationConverter,
             CorsConfigurationSource corsConfigurationSource) throws Exception {
+        if (!"/".equals(PublicCookieScope.path(environment))) {
+            http.addFilterBefore(new TrustedWebProxyFilter(environment), org.springframework.web.filter.CorsFilter.class);
+        }
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf
@@ -144,7 +148,7 @@ public class SecurityConfiguration {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(problemAuthenticationEntryPoint)
                         .accessDeniedHandler(problemAccessDeniedHandler))
-                .addFilterBefore(new CookieCsrfHeaderFilter(problemAccessDeniedHandler), CsrfFilter.class)
+                .addFilterBefore(new CookieCsrfHeaderFilter(problemAccessDeniedHandler, PublicCookieScope.csrf(environment)), CsrfFilter.class)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/auth/csrf", "/api/v1/auth/login", "/actuator/health").permitAll()
                         .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout", "/api/v1/products/stats")
@@ -198,6 +202,9 @@ public class SecurityConfiguration {
             throw new IllegalStateException("CORS_ALLOWED_ORIGINS must be configured outside dev and test profiles");
         }
         CorsConfiguration configuration = new CorsConfiguration();
+        if (environment.acceptsProfiles(Profiles.of("demo"))) {
+            DemoConfigurationValidation.requireHttpsOrigin(configuredOrigins);
+        }
         List<String> allowedOrigins = Arrays.stream(configuredOrigins.split(","))
                 .map(String::trim).filter(origin -> !origin.isEmpty()).toList();
         if (allowedOrigins.contains("*")) {

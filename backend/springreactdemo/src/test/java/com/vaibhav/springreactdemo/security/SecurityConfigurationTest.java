@@ -55,6 +55,25 @@ class SecurityConfigurationTest {
                 "Missing origins must fail with the actionable configuration message");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"http://catalogue.example", "https://catalogue.example/",
+            "https://catalogue.example,https://other.example", "https://name@catalogue.example"})
+    void demoCorsRejectsAnythingOtherThanOneBareHttpsOrigin(String origin) {
+        var environment = new MockEnvironment();
+        environment.setActiveProfiles("demo");
+        assertThrows(IllegalStateException.class,
+                () -> new SecurityConfiguration().corsConfigurationSource(environment, origin));
+    }
+
+    @Test
+    void demoCorsAllowsOnlyTheConfiguredHttpsHost() {
+        var environment = new MockEnvironment();
+        environment.setActiveProfiles("demo");
+        var source = new SecurityConfiguration().corsConfigurationSource(environment, "https://catalogue.example");
+        var configuration = source.getCorsConfiguration(new MockHttpServletRequest("GET", "/api/v1/products"));
+        assertTrue(configuration != null && List.of("https://catalogue.example").equals(configuration.getAllowedOrigins()));
+    }
+
     @Test
     void corsAcceptsExplicitOriginsOutsideDevAndTest() {
         var environment = new MockEnvironment();

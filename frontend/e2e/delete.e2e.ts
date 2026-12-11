@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import type { ProductPage } from '../src/api/client'
 import { test as base, expect, credentialsFor } from './support/fixtures'
 import { QaApi, QaFailure, UI_ORIGIN } from './support/qa-api'
@@ -27,8 +28,8 @@ test('E6.delete-cancel-confirm-refresh', async ({ page, context, qaProducts, adm
 
   const credentials = credentialsFor('ADMIN')
   await page.goto('/login')
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('admin')
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(credentials.password)
+  await requiredLabel(page, 'Username').fill('admin')
+  await requiredLabel(page, 'Password').fill(credentials.password)
   const login = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()

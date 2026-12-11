@@ -17,14 +17,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /** Enforces the SPA double-submit cookie/header contract for state-changing requests. */
 final class CookieCsrfHeaderFilter extends OncePerRequestFilter {
 
-    private static final String CSRF_COOKIE = "XSRF-TOKEN";
+    private final String csrfCookie;
     private static final String CSRF_HEADER = "X-XSRF-TOKEN";
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "TRACE", "OPTIONS");
 
     private final AccessDeniedHandler accessDeniedHandler;
 
     CookieCsrfHeaderFilter(AccessDeniedHandler accessDeniedHandler) {
+        this(accessDeniedHandler, "XSRF-TOKEN");
+    }
+
+    CookieCsrfHeaderFilter(AccessDeniedHandler accessDeniedHandler, String csrfCookie) {
         this.accessDeniedHandler = accessDeniedHandler;
+        this.csrfCookie = csrfCookie;
     }
 
     @Override
@@ -57,7 +62,7 @@ final class CookieCsrfHeaderFilter extends OncePerRequestFilter {
 
         String token = null;
         for (Cookie cookie : cookies) {
-            if (CSRF_COOKIE.equals(cookie.getName())) {
+            if (csrfCookie.equals(cookie.getName())) {
                 if (token != null) {
                     return null;
                 }

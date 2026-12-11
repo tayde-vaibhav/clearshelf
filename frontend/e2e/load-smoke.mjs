@@ -16,7 +16,7 @@ const cookies = new Map()
 const latencies = []
 const statuses = new QaCounter()
 const errors = new QaCounter()
-const perWorker = Array(virtualUsers).fill(0)
+const perWorker = Array.from({ length: virtualUsers }, () => ({ requests: 0 }))
 let baseline
 let expectedPage
 let loadCookie
@@ -96,7 +96,7 @@ async function worker(index, deadline) {
       errorCode = error?.name === 'TimeoutError' ? 'TIMEOUT' : 'REQUEST_OR_JSON_ERROR'
     }
     latencies.push(performance.now() - start)
-    perWorker[index]++
+    perWorker.at(index).requests++
     if (errorCode) {
       tally(errors, errorCode)
       stop = true // Drain in-flight requests; do not hammer a failing backend.
@@ -136,7 +136,7 @@ try {
   loadElapsedMs = performance.now() - start
   clearInterval(timer)
   check(settled.every(result => result.status === 'fulfilled'), 'QA_WORKER_FAILURE')
-  check(!stop && loadElapsedMs >= durationMs && perWorker.every(count => count > 0), 'QA_LOAD_INTERRUPTED')
+  check(!stop && loadElapsedMs >= durationMs && perWorker.every(worker => worker.requests > 0), 'QA_LOAD_INTERRUPTED')
   check(errors.size === 0, 'QA_LOAD_ERRORS')
 } catch (error) {
   failure = { stage, code: safeError(error) }
@@ -167,6 +167,6 @@ console.log(JSON.stringify({ item: 'G2', status: failure ? 'FAILED' : 'PASSED',
   latencyMs: { p50: rounded(percentile(sorted, 0.50)), p95: rounded(percentile(sorted, 0.95)),
     p99: rounded(percentile(sorted, 0.99)), max: rounded(sorted.at(-1) ?? null) },
   failedRequests, errorRatePercent: latencies.length ? rounded(failedRequests * 100 / latencies.length) : null,
-  statuses, errors, perWorkerRequests: { min: Math.min(...perWorker), max: Math.max(...perWorker) },
+  statuses, errors, perWorkerRequests: { min: Math.min(...perWorker.map(worker => worker.requests)), max: Math.max(...perWorker.map(worker => worker.requests)) },
   finalInventoryVerified: Boolean(finalInventory), productWrites: 0 }))
 if (failure) process.exitCode = 1

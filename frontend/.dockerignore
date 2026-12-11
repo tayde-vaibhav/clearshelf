@@ -1,0 +1,51 @@
+# Context root is frontend. Deny everything by default.
+**
+
+# Locked dependency and build inputs.
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!security-headers.ts
+
+# TypeScript checks include source tests and shared test helpers.
+!src/
+!src/**
+!test/
+!test/**
+!public/
+!public/**
+
+# Exact production server modules.
+!server/
+!server/start.mjs
+!server/app.mjs
+!server/assets.mjs
+!server/policy.mjs
+
+# Defense in depth.
+**/.git*
+**/.env*
+**/.npmrc
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/.idea
+**/.vscode
+**/*credential*
+**/*secret*
+**/*auth-state*
+**/*.log
+**/*.key
+**/*.pem
+**/*.crt
+**/*.cer
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/id_rsa*
+**/id_ed25519*

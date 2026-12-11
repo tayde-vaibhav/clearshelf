@@ -72,8 +72,8 @@ async function request(path, { method = 'GET', body, token, timeout = 8000, anon
 
 function sanitized(body) {
   const text = JSON.stringify(body)
-  const secretMatch = ['DEV_ADMIN_PASSWORD', 'DEV_USER_PASSWORD']
-    .some(key => process.env[key] && text.includes(process.env[key]))
+  const secretMatch = [process.env.DEV_ADMIN_PASSWORD, process.env.DEV_USER_PASSWORD]
+    .some(password => password && text.includes(password))
   return !secretMatch && !/eyJ[A-Za-z0-9_-]{8,}|mongodb(?:\+srv)?:\/\/|27017|localhost|127\.0\.0\.1|stackTrace|\bstack\b|com\.vaibhav|org\.springframework|com\.mongodb|java\.lang|Mongo\w*Exception|\bat\s+\S+\(/i.test(text)
 }
 

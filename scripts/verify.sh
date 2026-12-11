@@ -13,6 +13,7 @@ RUN_UAT=0
 usage() {
   cat <<'EOF'
 Usage: scripts/verify.sh [--backend-only | --frontend-only] [--e2e] [--uat]
+       bash scripts/verify-docker.sh (complete isolated rootless suite)
 
 Runs backend verification, then frontend lint, typecheck, unit tests and build.
 Use --e2e to add the standard Playwright suite after the frontend build.
@@ -69,6 +70,13 @@ for arg in "$@"; do
   esac
 done
 
+if (( ! RUN_BACKEND && ! RUN_FRONTEND )); then
+  fail '--backend-only and --frontend-only are mutually exclusive'
+fi
+if (( ! RUN_FRONTEND && (RUN_E2E || RUN_UAT) )); then
+  fail '--e2e and --uat require the frontend stage'
+fi
+
 check_command bash
 
 if (( RUN_BACKEND )); then
@@ -81,13 +89,13 @@ if (( RUN_FRONTEND )); then
   [[ -d "$FRONTEND_DIR/node_modules" ]] || fail "frontend dependencies are missing; run npm ci in $FRONTEND_DIR"
   check_command npm
   run_step 'frontend lint' bash -c "cd \"$FRONTEND_DIR\" && npm run lint"
-  run_step 'frontend typecheck' bash -c "cd \"$FRONTEND_DIR\" && npm run typecheck:e2e"
-  run_step 'frontend unit tests' bash -c "cd \"$FRONTEND_DIR\" && npm run test"
+  run_step 'frontend test typecheck' bash -c "cd \"$FRONTEND_DIR\" && npm run typecheck:test"
+  run_step 'frontend E2E typecheck' bash -c "cd \"$FRONTEND_DIR\" && npm run typecheck:e2e"
+  run_step 'frontend tests and coverage' bash -c "cd \"$FRONTEND_DIR\" && npm run test:coverage"
   run_step 'frontend build' bash -c "cd \"$FRONTEND_DIR\" && npm run build"
 fi
 
 if (( RUN_E2E )); then
-  [[ "$RUN_FRONTEND" == 1 ]] || fail '--e2e requires the frontend stage'
   [[ -n "${DEV_ADMIN_PASSWORD:-}" ]] || fail 'DEV_ADMIN_PASSWORD is missing; export it without reading .env'
   [[ -n "${DEV_USER_PASSWORD:-}" ]] || fail 'DEV_USER_PASSWORD is missing; export it without reading .env'
   check_command curl
@@ -97,7 +105,6 @@ if (( RUN_E2E )); then
 fi
 
 if (( RUN_UAT )); then
-  [[ "$RUN_FRONTEND" == 1 ]] || fail '--uat requires the frontend stage'
   [[ -n "${DEV_ADMIN_PASSWORD:-}" ]] || fail 'DEV_ADMIN_PASSWORD is missing; export it without reading .env'
   [[ -n "${DEV_USER_PASSWORD:-}" ]] || fail 'DEV_USER_PASSWORD is missing; export it without reading .env'
   check_command curl

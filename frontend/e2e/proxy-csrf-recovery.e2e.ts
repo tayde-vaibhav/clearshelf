@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import type { Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { test as guardedTest, expect } from './support/fixtures'
@@ -11,7 +12,7 @@ const test = guardedTest.extend<{ diagnostics: Safe4C4Diagnostics }>({
     try { await provide(diagnostics) } finally {
       // Generated, ignored test artifact. Never serialize the test/error/context.
       await writeFile(info.outputPath('4c4-safe-summary.json'),
-        JSON.stringify(diagnostics.snapshot(), null, 2), { mode: 0o600 })
+        JSON.stringify(diagnostics.snapshot(), null, 2), { flag: 'wx', mode: 0o600 })
     }
   },
 })
@@ -22,8 +23,8 @@ function notLimited(status: number) {
 
 async function signIn(page: Page, password: string, diagnostics: Safe4C4Diagnostics) {
   await expect(page.getByRole('heading', { name: 'Sign in to Clearshelf', exact: true })).toBeVisible()
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('admin')
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(password)
+  await requiredLabel(page, 'Username').fill('admin')
+  await requiredLabel(page, 'Password').fill(password)
   const result = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()

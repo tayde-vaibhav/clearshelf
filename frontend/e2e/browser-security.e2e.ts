@@ -1,3 +1,4 @@
+import { requiredLabel } from './support/required-label.mjs'
 import type { Page } from '@playwright/test'
 import type { ProductPage } from '../src/api/client'
 import { test as base, expect, credentialsFor } from './support/fixtures'
@@ -63,8 +64,8 @@ test('E8.cookie-storage-and-inert-xss', async ({ page, context, qaProducts, admi
 
   const credentials = credentialsFor('USER')
   await page.goto('/login')
-  await page.getByLabel(/^Username(?:\s*\*)?\s*$/).fill('user')
-  await page.getByLabel(/^Password(?:\s*\*)?\s*$/).fill(credentials.password)
+  await requiredLabel(page, 'Username').fill('user')
+  await requiredLabel(page, 'Password').fill(credentials.password)
   const login = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/auth/login'
     && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()

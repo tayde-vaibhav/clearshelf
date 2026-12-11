@@ -74,7 +74,9 @@ export function collectReviewInputs(repositoryRoot) {
   function read(name, destination, hashes) {
     if (destination.has(name)) fail()
     const target = checkedPath(name)
-    const descriptor = openSync(target, constants.O_RDONLY | constants.O_NOFOLLOW)
+    // A fixed control can be a FIFO. Do not wait for a writer before fstat
+    // rejects it; regular files are unaffected by O_NONBLOCK.
+    const descriptor = openSync(target, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     try {
       const before = fstatSync(descriptor)
       if (!before.isFile() || before.size > maxFileBytes || ++files > maxFiles) fail()
@@ -142,8 +144,11 @@ export function collectReviewInputs(repositoryRoot) {
     const content = read(`frontend/node_modules/${name}/package.json`, controls, controlHashes)
     const manifest = JSON.parse(content)
     if (manifest.name !== name || typeof manifest.version !== 'string'
-      || manifest.version.length === 0 || manifest.version.length > REVIEW_INPUT_LIMITS.maxVersionLength
-      || !/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/u.test(manifest.version)) fail()
+      || manifest.version.length === 0 || manifest.version.length > REVIEW_INPUT_LIMITS.maxVersionLength) fail()
+    const separator = manifest.version.indexOf('-')
+    const version = separator < 0 ? manifest.version : manifest.version.slice(0, separator)
+    if (!/^\d+\.\d+\.\d+$/u.test(version) ||
+      (separator >= 0 && !/^[A-Za-z0-9.-]+$/u.test(manifest.version.slice(separator + 1)))) fail()
     versions.set(name, manifest.version)
   }
   return { sources, controls, sourceHashes, controlHashes, versions }
