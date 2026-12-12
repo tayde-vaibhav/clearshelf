@@ -24,6 +24,15 @@ RUN ./mvnw --batch-mode --no-transfer-progress -DskipTests clean package \
 FROM docker.io/library/eclipse-temurin:25-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd AS runtime
 WORKDIR /app
 
+# Ubuntu Noble security tracker fixes CVE-2026-136270 in glibc
+# 2.39-0ubuntu8.13. Keep the update exact, distribution-native and bounded.
+RUN apt-get -o APT::Update::Error-Mode=any update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libc-bin=2.39-0ubuntu8.13 \
+        libc6=2.39-0ubuntu8.13 \
+        locales=2.39-0ubuntu8.13 \
+    && dpkg-query -W -f='${Package}=${Version}\n' libc-bin libc6 locales
+
 COPY --from=package /build/extracted/dependencies/ ./
 COPY --from=package /build/extracted/spring-boot-loader/ ./
 COPY --from=package /build/extracted/snapshot-dependencies/ ./
