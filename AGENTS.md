@@ -2,6 +2,8 @@
 
 ## Agent instructions
 
+- Follow [Engineering Governance v1.0](ENGINEERING-GOVERNANCE.md). See the
+  [approval record](docs/governance/EG-V1.0-APPROVAL.md) for integration status.
 - Before making code changes, read [`.codex/project-rules.md`](.codex/project-rules.md).
 - Before running the repository's gated QA checklist, also read
   [`.codex/qa-protocol.md`](.codex/qa-protocol.md).
