@@ -207,23 +207,23 @@ jobs:
             printf '%s=%s\n' "$component" "$digest" >> "$GITHUB_OUTPUT"
           done
       - name: Attest backend provenance
-        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-name: ghcr.io/tayde-vaibhav/clearshelf-backend
           subject-digest: ${{ steps.images.outputs.backend }}
       - name: Attest frontend provenance
-        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-name: ghcr.io/tayde-vaibhav/clearshelf-frontend
           subject-digest: ${{ steps.images.outputs.frontend }}
       - name: Attest backend SPDX
-        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-name: ghcr.io/tayde-vaibhav/clearshelf-backend
           subject-digest: ${{ steps.images.outputs.backend }}
           sbom-path: reviewed/backend/sbom.spdx.json
       - name: Attest frontend SPDX
-        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-name: ghcr.io/tayde-vaibhav/clearshelf-frontend
           subject-digest: ${{ steps.images.outputs.frontend }}
