@@ -1,4 +1,4 @@
-FROM docker.io/library/node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
+FROM docker.io/library/node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
 
 WORKDIR /build
 
@@ -18,7 +18,7 @@ COPY test/ test/
 ARG VITE_PUBLIC_BASE=/
 RUN VITE_PUBLIC_BASE="$VITE_PUBLIC_BASE" npm run build
 
-FROM docker.io/library/node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
+FROM docker.io/library/node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS runtime
 
 WORKDIR /app
 
