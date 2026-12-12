@@ -14,6 +14,7 @@ repo=tayde-vaibhav/clearshelf
 rules=$(gh api --paginate --slurp "repos/$repo/rules/branches/main?per_page=100")
 checks=$(jq -ec '[.[][] | select(.type == "required_status_checks") |
   .parameters.required_status_checks[]] | unique | select(length > 0)' <<< "$rules")
+jq -e 'any(.[]; .context == "Required CI Gate" and .integration_id == 15368)' <<< "$checks" >/dev/null
 suites='[]'
 main_suite=
 while IFS= read -r workflow; do
@@ -32,7 +33,7 @@ jq -e --argjson required "$checks" --argjson suites "$suites" --argjson main_sui
        "Docker-only release QA", "Required CI Gate"][]; . as $name |
     [$runs[] | select(.name == $name and .check_suite.id == $main_suite)] |
     length == 1 and (.[0] | .status == "completed" and .conclusion == "success"
-      and .app.slug == "github-actions"))
+      and .app.slug == "github-actions" and .app.id == 15368))
   and all($required[]; . as $rule |
     [$runs[] | select(.name == $rule.context)] as $matched |
     ($matched | length) == 1 and
@@ -40,3 +41,6 @@ jq -e --argjson required "$checks" --argjson suites "$suites" --argjson main_sui
       .app.slug == "github-actions" and
       ($rule.integration_id == null or .app.id == $rule.integration_id) and
       (.check_suite.id as $suite | $suites | index($suite) != null)))' <<< "$runs" >/dev/null
+
+# Recheck after resolving all protection and check-suite evidence.
+[[ $(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha) == "$GITHUB_SHA" ]]

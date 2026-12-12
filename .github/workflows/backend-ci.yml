@@ -114,7 +114,16 @@ jobs:
 
   docker-verify:
     name: Docker-only release QA
-    if: github.event_name == 'push'
+    # Forks and unapproved heads never enter the sudo-capable job. The gate
+    # below rejects a skip; it is not an alternative route to main.
+    if: >-
+      github.repository == 'tayde-vaibhav/clearshelf' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.base.ref == 'main' &&
+        github.event.pull_request.base.repo.full_name == github.repository &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.head.sha == vars.HOSTED_ROOTLESS_QA_PR_HEAD))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -123,9 +132,13 @@ jobs:
           persist-credentials: false
           ref: ${{ github.sha }}
       - name: Provision hosted rootless Docker prerequisites
+        env:
+          APPROVED_PR_HEAD: ${{ vars.HOSTED_ROOTLESS_QA_PR_HEAD }}
         run: bash scripts/prepare-hosted-rootless-qa.sh
       - name: Run existing isolated verifier and inventory guard
-        run: bash scripts/verify-docker-guarded.sh
+        run: |
+          bash scripts/verify-docker-guarded.sh
+          git diff --quiet HEAD -- || { echo '::error::Hosted QA checkout changed.'; exit 1; }
 
   required-ci-gate:
     name: Required CI Gate
@@ -150,15 +163,9 @@ jobs:
           echo "Frontend result: $FRONTEND_RESULT"
           echo "Docker result: $DOCKER_RESULT"
 
-          case "$GITHUB_EVENT_NAME" in
-            push) expected_docker=success ;;
-            pull_request) expected_docker=skipped ;;
-            *) echo "::error::Unexpected CI event."; exit 1 ;;
-          esac
-
           if [[ "$BACKEND_RESULT" != "success" ||
                 "$FRONTEND_RESULT" != "success" ||
-                "$DOCKER_RESULT" != "$expected_docker" ]]; then
+                "$DOCKER_RESULT" != "success" ]]; then
             echo "::error::Required CI validation did not succeed."
             exit 1
           fi

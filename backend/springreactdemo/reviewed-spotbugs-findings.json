@@ -305,7 +305,7 @@
   "maven_plugin_version": "4.10.5.0",
   "schema": 1,
   "source_sha256": {
-    ".github/workflows/backend-ci.yml": "551bf05064bbcb4f30154893a0d6f02758d311bde0cb1e012c0a31f61d6cba53",
+    ".github/workflows/backend-ci.yml": "1bbf8660da61365fac5cc200c42241e0a0ac50d131b85541ef61a12cfc341176",
     "backend/springreactdemo/.mvn/wrapper/maven-wrapper.properties": "03e1f35df3e20ff2341e05980c8258a4ce94923884822fc2bab922060989862c",
     "backend/springreactdemo/mvnw": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02",
     "backend/springreactdemo/pom.xml": "dc9c5c220821ca4ce924377ffd93e3037f1c0adcb500ae9fcab02f83ca4f709f",
@@ -389,6 +389,7 @@
     "frontend/server/app.mjs": "9f71771b3e73a6b583a9a1dfa86f15798674a04f9de8dc144ad81d6b024a13d2",
     "frontend/server/assets.mjs": "252b4cc5189aec1f84c7dde18a2a7d14bdf596d71b73785cd8797ae9aec495ef",
     "frontend/server/policy.mjs": "4580c79b55dc064064b689771064198bdd5098350e63836e1d7f99882eb5802a",
-    "frontend/server/start.mjs": "e27d6e7c3c6dcccc4178a8b14dca71f967a554b0b5f5568b91f22db5b8922f0c"
+    "frontend/server/start.mjs": "e27d6e7c3c6dcccc4178a8b14dca71f967a554b0b5f5568b91f22db5b8922f0c",
+    "scripts/prepare-hosted-rootless-qa.sh": "e75b1eeb5fbb3705a3e9840aa98abf2a77d78174f8f9ecc2e2443526a2eb7d31"
   }
 }
