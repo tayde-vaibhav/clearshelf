@@ -56,6 +56,7 @@ jobs:
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         image: [backend, frontend]
     steps:
@@ -78,6 +79,7 @@ jobs:
           fi
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "candidate-$COMPONENT:review")" = linux/arm64
       - name: Scan vulnerabilities
+        id: vulnerability_scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: candidate-${{ matrix.image }}:review
@@ -88,6 +90,51 @@ jobs:
           format: json
           output: vulnerability-review.json
           cache: false
+      - name: Capture sanitized vulnerability failure evidence
+        if: ${{ failure() && steps.vulnerability_scan.outcome == 'failure' }}
+        id: vulnerability_diagnostic
+        env:
+          COMPONENT: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          mkdir -p diagnostic-vulnerability
+          summary="diagnostic-vulnerability/${COMPONENT}.json"
+          report='vulnerability-review.json'
+          if [[ ! -s "$report" ]] || ! jq -e '
+            type == "object" and
+            (.Results | type == "array") and
+            all(.Results[]?; type == "object")
+          ' "$report" >/dev/null 2>&1; then
+            jq -n --arg component "$COMPONENT" --arg image "candidate-$COMPONENT:review" \
+              --arg result "diagnostic_failure" \
+              --arg reason "missing_or_invalid_vulnerability_report" \
+              '{component: $component, image: $image, scanner: "trivy", result: $result, reason: $reason, vulnerabilities: []}' \
+              > "$summary"
+            echo "::error::Vulnerability report is missing or invalid; diagnostic evidence is incomplete."
+            exit 1
+          fi
+          scanner_version=$(trivy --version | sed -n '1p' | cut -c1-80)
+          jq --arg component "$COMPONENT" \
+             --arg image "candidate-$COMPONENT:review" \
+             --arg scanner_version "$scanner_version" \
+             '{component: $component, image: $image, scanner: "trivy", scanner_version: $scanner_version,
+               result: "scan_failed", vulnerabilities: [
+                 .Results[]? as $result |
+                 ($result.Vulnerabilities // [])[] |
+                 {id: (.VulnerabilityID // ""), package: (.PkgName // ""),
+                  installed_version: (.InstalledVersion // ""), fixed_version: (.FixedVersion // ""),
+                  severity: (.Severity // ""), status: (.Status // ""),
+                  target: ($result.Target // "")}
+               ]}' "$report" > "$summary"
+          jq -e 'type == "object" and (.vulnerabilities | type == "array")' "$summary" >/dev/null
+      - name: Upload sanitized vulnerability failure evidence
+        if: ${{ always() && steps.vulnerability_scan.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: diagnostic-vulnerability-${{ matrix.image }}
+          path: diagnostic-vulnerability/${{ matrix.image }}.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Block image secret findings without printing them
         env:
           COMPONENT: ${{ matrix.image }}
