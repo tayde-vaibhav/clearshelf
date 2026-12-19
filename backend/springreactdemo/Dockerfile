@@ -1,4 +1,4 @@
-FROM docker.io/library/eclipse-temurin:25-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f AS package
+FROM docker.io/library/eclipse-temurin:25-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210 AS package
 WORKDIR /build
 
 # Keep the checksum-pinned Maven ZIP distribution; without unzip,
@@ -21,7 +21,7 @@ RUN ./mvnw --batch-mode --no-transfer-progress -DskipTests clean package \
     && java -Djarmode=tools -jar /build/application.jar extract --layers --destination /build/extracted \
     && mkdir -p /build/extracted/snapshot-dependencies
 
-FROM docker.io/library/eclipse-temurin:25-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd AS runtime
+FROM docker.io/library/eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e AS runtime
 WORKDIR /app
 
 # Ubuntu Noble security tracker fixes CVE-2026-136270 in glibc
